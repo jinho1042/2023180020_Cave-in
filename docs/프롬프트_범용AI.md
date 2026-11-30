@@ -59,7 +59,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 
 | 상태 | 장 | 완료 | 비고 |
 |---|---|---|---|
-| 🔶 진행 중 | 1. 구역 배경 | 24 / 28 | R0 광산·R1 회랑·R2 이끼 동굴·R3 수정 광맥·R4 침수 신전·R6 왕의 묘실 완료 (최종 보스방 때문에 R6을 먼저 함). 다음: B5 R5 그림자 둥지 |
+| ✅ | 1. 구역 배경 | 28 / 28 | 7구역 모두 완료 (최종 보스방 때문에 R6을 먼저 함). 다음 장: T1 타일 R0·R1 |
 | 🔶 진행 중 | 2. 구역 타일 | 3 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 R6 묘실 완료 (최종 보스방 때문에 T4를 먼저 함). 다음: T1 타일 R0·R1 |
 | 🔶 진행 중 | 3. 환경 · 숨 | 5 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함 |
 | 🔶 진행 중 | 4. 기믹 | 1 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함 |
@@ -76,7 +76,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ✅ | B2. R2 이끼 동굴 배경 | `bg/moss/` 4장 |
 | ✅ | B3. R3 수정 광맥 배경 | `bg/crystal/` 4장 |
 | ✅ | B4. R4 침수 신전 배경 | `bg/temple/` 4장 |
-| ⬜ | B5. R5 그림자 둥지 배경 | `bg/nest/` 4장 |
+| ✅ | B5. R5 그림자 둥지 배경 | `bg/nest/` 4장 |
 | ✅ | B6. R6 왕의 묘실 배경 | `bg/tomb/` 4장 |
 | ✅ | X1. 최종 보스방 기믹 (사용자 요청) | `lever_gate`(+눕힌 `lever_gate_h`) `water` `water_top` `spring` + 그리기 코드 |
 | ⬜ | T1. 타일 R0·R1 (그리기 코드는 T4 때 만듦) | `tile/mine/` `tile/corridor/` 각 3장 |
@@ -201,7 +201,10 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | ✅ | R4 침수 신전 | `far` | `8b9d3a21-5eb8-406a-ac9d-31d022fe3f54` (R3처럼 '바닥에서 솟은' 문구: 부러진 기둥·작은 사당 지붕 2개·수초 줄기, 뒤에 옅은 회색 아치 띠·아래에 벽돌 바닥 띠·위에 매달린 수초가 딸려 옴). 회색 아치는 `--max-bright`로는 기둥 밝은 칸(≈25~58)과 안 갈려서 **무채색 칸(최댓값 ≥28, 채널 차 ≤8)을 미리 지운 뒤** `--erase 466,0,30,18 496,0,16,99 245,0,104,99 --crop-y 0,99 --keep-edge bottom --seamless --haze 9,20,21,0.78` (세로 198). 245,0,104,99는 '기운 거대 석상'이 엎드려 기는 사람처럼 보여 지운 것 |
 | ✅ | R4 침수 신전 | `near_top` | `b29cd73c-8788-4631-a481-42369a41c253` (돌 천장 띠·종유석·수초·뿌리 줄기, 프롬프트에 `No walls, no pillars, no floor, no lamps` 넣음). `--keep-edge top --seamless --dim 0.5 --desat 0.4 --haze 10,24,26,0.4` (원본이 갈색 기운 검정이라 청록 haze, 밝기 17). 뿌리가 아래 끝까지 내려와 세로 256 |
 | ✅ | R4 침수 신전 | `near_bottom` | `fea5047d-f46d-4610-8a84-90e306d316f6` (돌무더기·기둥 그루터기·갈대, 낮게 깔림). `--crop-y 72,128 --keep-edge bottom --seamless --dim 0.4 --desat 0.5` (세로 112, 밝기 20). 1차 `2f7145f1…`는 기둥·벽돌 벽이 띠 전체를 꽉 채워 버림 → 물건 수를 줄이고 `the upper half completely empty and transparent. No walls, no background` 넣으니 됨 |
-| ⬜ | R5 그림자 둥지 | 4장 | |
+| ✅ | R5 그림자 둥지 | `back` | `746e74d2-25e7-4aff-83ce-273148cfcdc4` (벽 전체에 크고 작은 검은 고치·그 사이로 얽힌 청회색 실·늘어진 실 가닥). `--dim 0.4 --desat 0.35 --haze 12,15,34,0.35` (밝기 26, 평균색 16,18,26). 실이 하늘색(숨 색)에 가까워 desat·haze로 낮춤. 1차 `76b5a577…`는 벽돌 선반이 가로로 지나가고 흰 뼈가 있어, 2차 `78ee3fc1…`는 계단식 벽돌 구조물이 발판처럼 보여 버림 → `Only rock, cocoons and silk, no bricks, no stone blocks, no stairs` 넣으니 됨 |
+| ✅ | R5 그림자 둥지 | `far` | `319a73f2-5462-49a6-b86b-d477b3ab46fc` (R3처럼 '바닥에서 솟은' 문구 + `the upper part completely empty and transparent. No walls, no background`: 고치 더미·실 감긴 부러진 기둥·실 첨탑·실 천막). 양 끝에서 잘린 고치 더미·천막이 이음새에서 맞지 않아 `--erase 0,0,41,128 474,0,38,128 --keep-edge bottom --seamless --haze 11,12,19,0.75` (back 평균색보다 어둡게). 한 번에 됨 |
+| ✅ | R5 그림자 둥지 | `near_top` | `733c0080-b660-41e8-a804-149213d1622c` (바위 천장 띠·처진 실 휘장·실에 매달린 고치). `--crop-y 0,112 --keep-edge top --seamless --dim 0.5 --desat 0.4 --haze 10,12,24,0.3` (세로 224, 밝기 14). 한 번에 됨 |
+| ✅ | R5 그림자 둥지 | `near_bottom` | `3c14a820-83f9-429a-b45d-76306243f043` (실 덮인 바위 더미·실 감긴 기둥·고치, 아래 바닥 띠로 모두 이어짐). 원본이 초록빛이라 `--keep-edge bottom --seamless --dim 0.4 --desat 0.85 --haze 10,12,24,0.3` (밝기 24). 1차 `34fa51e4…`는 작은 고치 더미가 웅크린 사람처럼 보여, 3차 `081b8690…`는 휘장 덩어리가 허공에 떠서 버림 |
 | ✅ | R6 왕의 묘실 | `back` | `5c6c3372-1d1f-4c92-80ff-1fc1ff5acdff` (벽: 왕 부조·기둥·늘어진 깃발·석관 벽감, 비스듬한 빛줄기). 원본이 회갈색 쪽이라 `--dim 0.42 --desat 0.1 --haze 34,24,10,0.25`로 황토빛을 살림 (밝기 28, 평균색 28,21,13). 가로 처마 줄이 하나 있지만 어두워서 발판처럼 안 보임 |
 | ✅ | R6 왕의 묘실 | `far` | `3101529c-1e7d-4aa0-871b-7126e5a0f306` (오벨리스크·왕 좌상·열주·작은 신전, 아래에 계단 있는 바닥 띠). 작은 항아리 3개가 사람처럼 보여 `--erase 175,86,24,15 350,86,16,15 395,86,28,15`, 바닥 띠 위까지 `--crop-y 0,101 --keep-edge bottom --seamless --haze 16,12,7,0.8` (세로 202) |
 | ✅ | R6 왕의 묘실 | `near_top` | `8f4b4b01-5697-43f7-8fb8-7269157f440f` (천장 띠·찢긴 깃발·사슬·종유석). 흰 네모 선 `--max-bright 243`, 바닥까지 내려온 기둥 2개·올가미 묶음·고리 달린 밧줄 `--erase 172,13,34,115 476,13,36,115 252,13,60,95 196,13,34,95`, `--crop-y 0,108 --keep-edge top --seamless --dim 0.5 --desat 0.4`. 1차 `7f238530…`는 벽·기둥이 아래까지 꽉 차고 흰 거미줄·밝은 등불이 있어 버림 → 프롬프트에 `No walls, no pillars, no lamps, no cobwebs` 추가 |
@@ -215,6 +218,7 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 - R3 `near_top`은 좌우 반전으로 이었다 (1912px마다 대칭). R3 `back`의 매달린 수정·책장이 가로로 비슷하게 반복된다. `near_bottom` 책장 위의 회백색 얼룩(원본의 수정 조각)은 어둡게 해 눈에 띄지 않는다.
 - 게임 화면 확인: 안전지대가 있는 방(R3_01 등)은 초록 빛이 덮여 배경이 밝고 푸르게 보인다. 구역 색은 안전지대가 없는 방(R3_02)에서 본다.
 - R4 `near_top`·`near_bottom`은 좌우 반전으로 이었다. `near_bottom`은 낮은 돌무더기·그루터기가 비슷하게 반복되지만 대부분 발판에 가려진다. `far`는 석상을 지워 기둥 2개·사당 2개·갈대만 남아 조금 단출하다.
+- R5 `near_top`·`near_bottom`은 좌우 반전으로 이었다. `near_bottom` 기둥 사이에 가로 실이 걸려 있지만 어둡고 대부분 발판에 가려진다. `back`의 실 줄이 조금 촘촘해 화면이 바쁘게 보일 수 있다 (밝기는 26으로 낮음).
 - R6 `near_top`·`near_bottom`은 좌우 반전으로 이었다. R6 `far`의 열주 들보가 화면 가운데쯤 가로로 있지만 haze로 어두워 발판처럼 보이진 않는다. `near_bottom`의 네모난 기둥 그루터기는 대부분 바닥 발판에 가려진다.
 - Pixen 투명 띠는 **위아래 두 줄로 나뉜 그림**이 자주 나온다 (R1 `far`·`near_top`). 다시 뽑기 전에 `--crop-y`로 한 줄만 쓸 수 있는지 본다. **뒤가 꽉 찬 장면**(R2 `far`)이면 `--max-bright`.
 
