@@ -19,6 +19,26 @@ IDLE, CHASE, TELEGRAPH, WINDUP, ACTIVE, RECOVER, STAGGER, FLINCH, DEAD = (
 safe_zones = []
 
 
+class EnemyCorpse:
+    # 적 사망 그림 (config.ENEMY_SPRITES의 dead): 죽은 자리에서 한 번 재생하고 마지막 프레임을 hold초 보인 뒤 사라진다
+    # 판정·충돌 없음 (그림만). 방을 나가면 game_world.clear()로 같이 지워진다
+    def __init__(self, x, y, face_dir, spec, cell):
+        self.x, self.y, self.face_dir = x, y, face_dir
+        self.spec, self.cell = spec, cell
+        self.t = 0.0
+
+    def update(self):
+        self.t += game_framework.frame_time
+        if self.t >= sum(self.spec['durations']) + self.spec['hold']:
+            game_world.remove_object(self)
+
+    def draw(self):
+        image = sprite_image(self.spec['path'])
+        if image:
+            frame = sprite_frame(self.spec['durations'], self.t, loop=False)
+            draw_frame(image, frame, self.cell, self.x, self.y, self.face_dir)
+
+
 def set_safe_zones(bbs):
     global safe_zones
     safe_zones = list(bbs)
@@ -181,6 +201,10 @@ class EnemyBase:
         self.set_state(DEAD)
         game_world.remove_object(self)
         effect.enemy_killed(self.x, self.y + self.h / 2, self.color)
+        dead = self.sprite_spec('dead')
+        if dead and sprite_image(dead['path']):
+            cell = config.ENEMY_SPRITES[self.sprite_key]['cell']
+            game_world.add_object(EnemyCorpse(self.x, self.y, self.face_dir, dead, cell), config.DEPTH_ENEMY)
         pickup.spill(self.x, self.y + self.h / 2, self.ore, self.player)
 
     def update(self):
