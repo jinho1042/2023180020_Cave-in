@@ -1,4 +1,5 @@
 import json
+import os
 import random
 
 import config
@@ -29,6 +30,7 @@ from objects.exit_zone import ExitZone
 from objects.gate import Gate
 from objects.hazard import BoltTarget, BoltTrap, Hazard, Rockfall, ThornVine
 from objects.npc import Npc
+from objects.item import ItemPickup
 from objects.platform import Platform
 from objects.safe_zone import SafeZone
 from objects.switch import Switch
@@ -45,6 +47,9 @@ BOSS_TYPES = {'borer': RockshellBorer, 'moss_warden': MossWarden, 'archsage': Cr
               'colossus': TempleColossus, 'scythe': ScytheSovereign, 'king': FallenKing}
 # 정예 (10.4): objects ["elite", x, y, 종류, id]
 ELITE_TYPES = {'shell_captain': ShellCaptain, 'temple_golem': TempleGolem}
+ITEMS_PATH = os.path.join(os.path.dirname(__file__), '..', config.ITEMS_PATH)
+with open(ITEMS_PATH, encoding='utf-8') as _f:
+    ITEM_KINDS = {k: v['kind'] for k, v in json.load(_f).items()}   # 아이템 id → kind (방 item 객체, T61)
 ARENA_ZONE_ID = 'arena'   # 처치 후 아레나 전체를 덮는 안전지대 id (앉는 자리 없음, 11.2)
 
 
@@ -134,6 +139,14 @@ class Room:
         self.air_vent_objects = [AirVent(self.id, *v, self.region) for v in self.air_vents]
         # NPC·석판·룬지기 (2.5): ↑로 말 걸기. 지형이 아니라 곡괭이에도 맞지 않는다
         self.npc_objects = [Npc(*o[:4]) for o in self.objects if o[0] in ('npc', 'tablet', 'warning_tablet', 'carver')]
+        # 실종 광부 (T61): 구출 전에만 그 자리에. 구출한 광부는 보름 캠프(MINER_CAMP.room)에 차례로 선다
+        self.npc_objects += [Npc(*o[:4]) for o in self.objects
+                             if o[0] == 'miner' and o[3] not in state.miners_rescued]
+        if self.id == config.MINER_CAMP['room']:
+            self.npc_objects += self.camp_miners(state)
+        # 방 아이템 (T61, 12.5): 주운 것(collected)은 만들지 않는다. items.json에 없는 id는 검증 스크립트가 잡는다
+        self.item_objects = [ItemPickup(o[1], o[2], o[3], ITEM_KINDS.get(o[3])) for o in self.objects
+                             if o[0] == 'item' and o[3] not in state.collected]
         # 숨샘 (2.4, T59): 보스를 처치한 뒤에만 (처치 순간에는 reveal_springs)
         if defeated:
             self.npc_objects += self.spring_objects()
@@ -162,6 +175,11 @@ class Room:
         self.safe_zone_objects.append(zone)
         enemy_base.set_safe_zones(z.get_bb() for z in self.safe_zone_objects)
         return zone
+
+    def camp_miners(self, state):
+        camp = config.MINER_CAMP
+        return [Npc('camp_miner', camp['x'] + i * camp['gap'], camp['y'], mid)
+                for i, mid in enumerate(sorted(state.miners_rescued))]
 
     def spring_objects(self):
         return [Npc(*o[:4]) for o in self.objects if o[0] == 'spring']

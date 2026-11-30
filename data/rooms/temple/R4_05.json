@@ -27,15 +27,13 @@
   "breath_gates": [
     [0, 0, 3840, 720, "deep", 3]
   ],
-  "breakables": [
-    [3220, 64, 56, 56, "ore_chunk", "chunk_a"]
-  ],
   "exits": [
     {"id": "U", "rect": [300, 704, 200, 16], "to": "R4_04", "to_exit": "D"}
   ],
   "spawns": [],
   "objects": [
-    ["item", 3120, 64, "rare_ore_r4_a"]
+    ["item", 3120, 64, "rare_ore_r4_a"],
+    ["item", 3248, 64, "last_stand"]
   ],
   "safe_points": [
     [400, 64],

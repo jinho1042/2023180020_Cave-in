@@ -1,0 +1,33 @@
+{
+  "id": "R3_G1",
+  "region": "crystal",
+  "size": [2, 1],
+  "map_cell": [8, 6],
+  "music": "crystal",
+  "air": null,
+  "hub": false,
+  "platforms": [
+    [0, 0, 2560, 64, "solid"],
+    [0, 680, 2560, 40, "solid"],
+    [0, 264, 40, 416, "solid"],
+    [2520, 64, 40, 616, "solid"],
+    [700, 64, 80, 140, "solid"],
+    [1300, 64, 80, 180, "solid"],
+    [1680, 220, 240, 16, "oneway"],
+    [2100, 64, 420, 120, "solid"]
+  ],
+  "breath_gates": [
+    [0, 0, 2560, 720, "crystal_a", 3]
+  ],
+  "exits": [
+    {"id": "L", "rect": [0, 64, 16, 200], "to": "R3_11", "to_exit": "R2"}
+  ],
+  "objects": [
+    ["item", 2380, 184, "thrifty_breath"]
+  ],
+  "spawns": [],
+  "safe_points": [
+    [200, 64],
+    [2380, 184]
+  ]
+}

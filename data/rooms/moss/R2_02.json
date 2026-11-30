@@ -27,15 +27,16 @@
   ],
   "breakables": [
     [540, 480, 48, 200, "crack", "crack_a"],
-    [200, 480, 56, 56, "ore_chunk", "chunk_a"],
-    [1800, 160, 220, 24, "floor", "floor_a"],
-    [1880, 64, 56, 56, "ore_chunk", "chunk_floor"]
+    [1800, 160, 220, 24, "floor", "floor_a"]
   ],
   "exits": [
     {"id": "L", "rect": [0, 64, 16, 200], "to": "R2_01", "to_exit": "R"},
     {"id": "R", "rect": [2544, 64, 16, 200], "to": "R2_03", "to_exit": "L"}
   ],
-  "objects": [],
+  "objects": [
+    ["item", 228, 480, "wind_step"],
+    ["miner", 1908, 64, "miner_r2_a"]
+  ],
   "spawns": [
     ["crawler", 470, 114],
     ["crawler", 800, 206],

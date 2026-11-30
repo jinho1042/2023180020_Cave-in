@@ -1,0 +1,13 @@
+{
+  "name": "보름",
+  "name_en": "Borum",
+  "pages": [
+    ["네가 보낸 녀석들, 무사히 캠프에 왔어.", "다들 너한테 꼭 전해 달래. 받아."],
+    ["떨어지면서 건진 것들도 아직 있어. 골라 봐."]
+  ],
+  "pages_en": [
+    ["The miners you sent made it to camp safe.", "They all wanted you to have this. Here."],
+    ["I've still got the stuff I grabbed on the way down. Take a look."]
+  ],
+  "shop": true
+}

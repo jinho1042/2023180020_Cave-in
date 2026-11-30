@@ -32,7 +32,9 @@
     {"id": "R", "rect": [2544, 64, 16, 200], "to": "R3_05", "to_exit": "L"},
     {"id": "U", "rect": [300, 704, 200, 16], "to": "R3_12", "to_exit": "D"}
   ],
-  "objects": [],
+  "objects": [
+    ["miner", 400, 466, "miner_r3_a"]
+  ],
   "spawns": [
     ["crystal_sage", 2150, 260],
     ["crawler", 400, 266]

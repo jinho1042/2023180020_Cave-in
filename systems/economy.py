@@ -110,6 +110,31 @@ def buy(key):
     return True
 
 
+def miner_rewards_due():
+    # 실종 광부 보상 (13.3, T61): 구출 수가 채워졌지만 아직 받지 않은 단계 (config.MINER_REWARDS 키, 오름차순)
+    state = world.state
+    rescued = len(state.miners_rescued)
+    return [n for n in sorted(config.MINER_REWARDS) if n <= rescued and n not in state.miner_rewards_taken]
+
+
+def take_miner_rewards():
+    # 받을 보상을 모두 준다. 반환: 받은 보상 [(종류, 값), ...]. 저장은 부른 쪽
+    state = world.state
+    p = state.player
+    given = []
+    for n in miner_rewards_due():
+        kind, value = config.MINER_REWARDS[n]
+        if kind == 'ore':
+            p.ore_banked += value
+        elif kind == 'engraving':
+            p.engravings_owned.add(value)
+        elif kind == 'rare_ore':
+            p.rare_ore += value
+        state.miner_rewards_taken.add(n)
+        given.append((kind, value))
+    return given
+
+
 def armor_hp(level):
     # 갑옷 레벨의 최대 체력 칸 (6.7, 13.3): Lv1 = HP_START, 한 레벨마다 +1칸
     return config.HP_START + level - 1

@@ -19,8 +19,7 @@
     [2000, 460, 520, 24, "solid"]
   ],
   "breakables": [
-    [2200, 484, 40, 196, "crack", "crack_a"],
-    [2380, 484, 56, 56, "ore_chunk", "chunk_a"]
+    [2200, 484, 40, 196, "crack", "crack_a"]
   ],
   "exits": [
     {"id": "L", "rect": [0, 64, 16, 200], "to": "R5_01", "to_exit": "R"},
@@ -31,7 +30,8 @@
     ["vine_lurker", 1210, 194]
   ],
   "objects": [
-    ["tablet", 300, 64, "tablet_r5_a"]
+    ["tablet", 300, 64, "tablet_r5_a"],
+    ["item", 2408, 484, "quick_hands"]
   ],
   "safe_points": [
     [200, 64],

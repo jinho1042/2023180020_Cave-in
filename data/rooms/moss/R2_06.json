@@ -26,7 +26,6 @@
   "breakables": [
     [492, 480, 48, 200, "soil", "soil_a"],
     [260, 480, 48, 200, "soil", "soil_b"],
-    [180, 480, 56, 56, "ore_chunk", "chunk_a"],
     [60, 480, 56, 56, "ore_chunk", "chunk_b"],
     [1800, 64, 100, 120, "ore_vein", "vein_a"]
   ],
@@ -36,7 +35,8 @@
     {"id": "U", "rect": [1100, 704, 200, 16], "to": "R2_10", "to_exit": "D"}
   ],
   "objects": [
-    ["warning_tablet", 980, 64, "tablet_r2_gate_b"]
+    ["warning_tablet", 980, 64, "tablet_r2_gate_b"],
+    ["item", 208, 480, "map_stone_r2"]
   ],
   "spawns": [
     ["vine_lurker", 600, 64],

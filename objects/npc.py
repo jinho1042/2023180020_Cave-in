@@ -10,9 +10,11 @@ class Npc:
     # ["carver", x, y, id] = 새김터의 룬지기 오람. 말을 걸면 대화 대신 carver_mode.talk() (T43)
     # ["spring", x, y, id] = 숨샘 (2.4, T59). B6를 처치한 뒤에만 있다 (room.spring_objects). 대사 data/dialog/<id>.json
     #   대사 끝 선택지(봉인/개방)를 고르면 script.start_ending (T60, 2.4)
-    # T39는 보름(상점)과 석판. 하르(T62)는 대사 har.json의 forge로 대장간 목록 (dialog_mode), 숫돌 첫 대사 har_whetstone(T64). 실종 광부는 T61
+    # T39는 보름(상점)과 석판. 하르(T62)는 대사 har.json의 forge로 대장간 목록 (dialog_mode), 숫돌 첫 대사 har_whetstone(T64)
+    # ["miner", x, y, 광부 id] = 실종 광부 (T61). 말을 걸면 대사(MINER_DIALOG) 뒤 구출 → 방에서 사라지고 보름 캠프에 선다
+    #   구출한 광부는 room.build가 만들지 않는다. 캠프의 광부는 kind 'camp_miner' (말을 걸 수 없는 장식)
     def __init__(self, kind, x, y, npc_id):
-        self.kind = kind          # 'npc' | 'tablet' | 'warning_tablet' | 'carver' | 'spring'
+        self.kind = kind          # 'npc' | 'tablet' | 'warning_tablet' | 'carver' | 'spring' | 'miner' | 'camp_miner'
         self.x, self.y = x, y
         self.id = npc_id
         if kind in ('tablet', 'warning_tablet'):
@@ -27,6 +29,13 @@ class Npc:
         pass
 
     def dialog_id(self, state):
+        if self.kind == 'miner':
+            return config.MINER_DIALOG
+        # 실종 광부 보상 (13.3, T61): 받을 보상이 있으면 보름이 먼저 보상을 건넨다 (대사 뒤 상점은 그대로)
+        if self.id == 'borum':
+            from systems import economy
+            if economy.miner_rewards_due():
+                return config.MINER_REWARD_DIALOG
         # 보름 힌트 (7.5): 숨의 룬 없이 숨막이 갱에서 HINT_FAIL_COUNT번 기절하면 바람 소리 이야기
         if (self.id == 'borum' and state.hint_fail_count >= config.HINT_FAIL_COUNT
                 and not state.player.runes.get('breath', 0)):
@@ -38,7 +47,7 @@ class Npc:
         return self.id
 
     def can_talk(self, player):
-        if not player.on_ground or player.is_locked():
+        if self.kind == 'camp_miner' or not player.on_ground or player.is_locked():
             return False
         return abs(player.x - self.x) <= config.NPC_TALK_RADIUS and abs(player.y - self.y) <= self.h
 
@@ -49,6 +58,8 @@ class Npc:
             self.draw_carver()
         elif self.kind == 'spring':
             self.draw_spring()
+        elif self.kind in ('miner', 'camp_miner'):
+            self.draw_miner()
         else:
             self.draw_npc()
         if self.prompt:
@@ -62,6 +73,16 @@ class Npc:
         camera.draw_rect(l, b, r, t, *config.COLOR_NPC.get(self.id, config.COLOR_NPC_DEFAULT), filled=True)
         lamp = config.NPC_LAMP / 2
         camera.draw_rect(self.x - lamp, t, self.x + lamp, t + config.NPC_LAMP, *config.COLOR_NPC_LAMP, filled=True)
+
+    def draw_miner(self):
+        # 실종 광부: 광부 모양이지만 랜턴이 꺼져 있다. 구출 전에는 주저앉아 있다 (키 절반)
+        l, b, r, t = self.get_bb()
+        if self.kind == 'miner':
+            t = b + self.h / 2
+        camera.draw_rect(l, b, r, t, *config.COLOR_MINER, filled=True)
+        lamp = config.NPC_LAMP / 2
+        lamp_color = config.COLOR_NPC_LAMP if self.kind == 'camp_miner' else config.COLOR_MINER_LAMP
+        camera.draw_rect(self.x - lamp, t, self.x + lamp, t + config.NPC_LAMP, *lamp_color, filled=True)
 
     def draw_carver(self):
         # 몸 절반이 돌이 된 룬지기 (2.5): 아래 절반은 돌 색, 위는 몸 색

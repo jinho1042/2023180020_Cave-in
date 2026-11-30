@@ -18,8 +18,7 @@
     [540, 416, 178, 24, "solid"]
   ],
   "breakables": [
-    [540, 440, 48, 240, "crack", "crack_a"],
-    [120, 440, 56, 56, "ore_chunk", "chunk_a"]
+    [540, 440, 48, 240, "crack", "crack_a"]
   ],
   "gates": [
     [880, 0, 200, 64, "seal", "seal"]
@@ -35,7 +34,8 @@
   ],
   "objects": [
     ["item", 330, 440, "rare_ore_r1_b"],
-    ["warning_tablet", 1160, 64, "tablet_r1_seal"]
+    ["warning_tablet", 1160, 64, "tablet_r1_seal"],
+    ["item", 148, 440, "third_strike"]
   ],
   "safe_points": [
     [300, 64],

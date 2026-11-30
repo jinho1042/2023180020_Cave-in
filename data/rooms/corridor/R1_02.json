@@ -24,15 +24,15 @@
   "breakables": [
     [1460, 64, 56, 56, "ore_chunk", "chunk_a"],
     [2420, 64, 56, 56, "ore_chunk", "chunk_b"],
-    [1550, 190, 200, 24, "floor", "floor_a"],
-    [1622, 64, 56, 56, "ore_chunk", "chunk_floor"]
+    [1550, 190, 200, 24, "floor", "floor_a"]
   ],
   "exits": [
     {"id": "L", "rect": [0, 64, 16, 200], "to": "R1_01", "to_exit": "R"},
     {"id": "R", "rect": [2544, 64, 16, 200], "to": "R1_03", "to_exit": "L"}
   ],
   "objects": [
-    ["tablet", 480, 64, "tablet_r1_carver_a"]
+    ["tablet", 480, 64, "tablet_r1_carver_a"],
+    ["miner", 1650, 64, "miner_r1"]
   ],
   "spawns": [
     ["crawler", 1190, 200],

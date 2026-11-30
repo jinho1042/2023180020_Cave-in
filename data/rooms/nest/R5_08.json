@@ -40,7 +40,8 @@
     ["scythe_mantis", 3200, 64]
   ],
   "objects": [
-    ["item", 3500, 464, "rare_ore_r5_b"]
+    ["item", 3500, 464, "rare_ore_r5_b"],
+    ["item", 3700, 464, "dash_strike"]
   ],
   "safe_points": [
     [300, 64],

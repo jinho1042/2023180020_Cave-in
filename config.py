@@ -1190,6 +1190,21 @@ SHOP = dict(               # 보름 상점: (가격, 판매 조건). 조건 'reg
     long_handle=(450, 'miners_2'), rare_ore_a=(600, None), rare_ore_b=(1200, 'miners_6'),
 )
 SHOP_RARE_ORE = 1          # 각인이 아닌 상품(rare_ore_*) 하나에 든 희귀 광석 수
+# 실종 광부 (T61, 2.5·13.3): 구출 n명이 되면 보름에게 말을 걸 때 받는다. ('ore', 보관 광석) / ('engraving', id) / ('rare_ore', 개수)
+MINER_REWARDS = {2: ('ore', 300), 4: ('engraving', 'stone_skin'), 6: ('rare_ore', 1), 8: ('rare_ore', 2)}
+MINER_REWARD_DIALOG = 'borum_reward'   # 받을 보상이 있을 때 보름의 대사 (상점 목록은 그대로 이어짐)
+MINER_DIALOG = 'miner'                 # 실종 광부에게 말을 걸면 이 대사 뒤 구출 (보름 캠프로 이동)
+MINER_CAMP = dict(room='R1_04', x=700, gap=32, y=64)   # 구출한 광부가 서 있는 곳 (보름 캠프, 말은 걸지 않음)
+COLOR_MINER = (130, 110, 85)           # 실종 광부 몸 (헬멧 랜턴은 꺼진 색)
+COLOR_MINER_LAMP = (110, 95, 70)
+# 방에 놓인 아이템 (T61, 12.5 objects "item"): 몸에 닿으면 줍는다. (x, y) = 아래쪽 중심, 떠 있는 높이는 ITEM_HOVER
+ITEM_W, ITEM_H = 28, 28    # px
+ITEM_HOVER = 12            # px, 바닥에서 띄우는 높이
+ITEM_BOB = (6, 1.6)        # 위아래 흔들림 (진폭 px, 주기 s)
+ITEM_GLOW = 10             # px, 뒤쪽 빛 테두리
+COLOR_ITEM = dict(rare_ore=(170, 120, 220), engraving=(120, 200, 230), map_stone=(170, 150, 110))
+COLOR_ITEM_GLOW = (255, 220, 120)
+ITEM_GET_SPARK = dict(count=10, speed=(80, 220), life=0.4, size=5)   # 주울 때. 색은 COLOR_ITEM
 # 대장간 하르 (T62, 13.3). (보관 광석, 희귀 광석). 인덱스 0 = Lv1→2. 목록은 상점과 같은 카드 화면 (data/dialog/har.json의 forge)
 FORGE_PICKAXE_COST = [(250, 1), (800, 1), (2000, 1), (4000, 1)]  # 임시. Lv2~5. 피해 PICKAXE_DAMAGE, 각인 홈 PICKAXE_ENGRAVE_SLOTS
 FORGE_PICKAXE_UNLOCK_FLAG = 'whetstone'  # B3 처치 보상 '수정 숫돌'. 없으면 곡괭이 강화 목록 숨김
