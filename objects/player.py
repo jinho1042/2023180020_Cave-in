@@ -1192,10 +1192,13 @@ class Player:
         # (시트 이름, 고정 프레임 또는 None=시간으로 돌림). 시트가 없는 상태는 None (도형으로 그린다)
         if (self.dead or self.sitting
                 or self.is_skill_active() or self.is_breaking() or self.is_dashing()
-                or self.is_parrying() or self.is_parry_stunned() or self.is_hard_landing()
+                or self.is_parrying() or self.is_parry_stunned()
                 or self.is_wall_sliding() or self.is_hit()
                 or self.is_mending() or self.break_charging):
             return None
+        if self.is_hard_landing():
+            elapsed = config.HARD_LAND_LOCK - self.hard_land_timer
+            return 'hard_land', sprite_frame(config.PLAYER_SPRITES['hard_land']['durations'], elapsed, loop=False)
         if self.attack_anim > 0:
             name = self.attack_sprite()
             elapsed = self.sprite_time(name) - self.attack_anim

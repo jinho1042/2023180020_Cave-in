@@ -214,6 +214,8 @@ PLAYER_ATTACK_DURATIONS = [0.03, 0.07, 0.2]
 PLAYER_SPRITES = {'idle': dict(path='assets/images/player/idle.png', durations=[0.15] * 4),
                   'run': dict(path='assets/images/player/run.png', durations=[0.1] * 6),
                   'jump': dict(path='assets/images/player/jump.png', durations=[0, 0]),   # 상승·낙하 프레임 고정
+                  # 강착지: 웅크림 → 일어남 → 섬. 합이 HARD_LAND_LOCK(입력 잠금)과 같다
+                  'hard_land': dict(path='assets/images/player/hard_land.png', durations=[0.1, 0.08, 0.07]),
                   **{name: dict(path=f'assets/images/player/{name}.png', durations=PLAYER_ATTACK_DURATIONS,
                                 trail=f'assets/images/player/{name}_trail.png')
                      for name in ('attack_a', 'attack_b', 'attack_up', 'attack_down')}}
