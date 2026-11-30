@@ -1167,13 +1167,13 @@ class Player:
 
     def sprite_anim(self):
         # 시트로 그릴 동작 이름. 시트가 없는 상태는 None (도형으로 그린다)
-        if (self.on_ground and self.vx == 0 and not self.dead and not self.sitting
-                and not (self.is_skill_active() or self.is_breaking() or self.is_dashing()
-                         or self.is_parrying() or self.is_parry_stunned() or self.is_hard_landing()
-                         or self.is_wall_sliding() or self.is_hit() or self.is_attacking()
-                         or self.is_mending() or self.break_charging)):
-            return 'idle'
-        return None
+        if (not self.on_ground or self.dead or self.sitting
+                or self.is_skill_active() or self.is_breaking() or self.is_dashing()
+                or self.is_parrying() or self.is_parry_stunned() or self.is_hard_landing()
+                or self.is_wall_sliding() or self.is_hit() or self.is_attacking()
+                or self.is_mending() or self.break_charging):
+            return None
+        return 'idle' if self.vx == 0 else 'run'
 
     def draw_sprite(self, name):
         # 성공하면 True. 이미지는 처음 그릴 때 한 번만 불러온다 (헤드리스 측정은 draw를 부르지 않음)
