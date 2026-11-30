@@ -46,6 +46,7 @@ def enter_room(new_room, arrival):
     game_world.add_objects(room.exits, config.DEPTH_MAP)
     game_world.add_objects(room.gimmicks, config.DEPTH_MAP)
     game_world.add_objects(room.npc_objects, config.DEPTH_MAP)
+    game_world.add_objects(room.item_objects, config.DEPTH_MAP)
     world.place_player(player, room, arrival)
     game_world.add_object(player, config.DEPTH_PLAYER)
     # 투사체는 생성될 때 b쪽에 스스로 등록한다
@@ -206,6 +207,7 @@ def update():
     game_framework.frame_time = dt
     enemies = [e for e in enemies if e.is_alive()]
     check_hazards()
+    check_items()
     if check_npcs():
         return   # 대화를 열었다 (dialog_mode가 위에 올라와 월드·숨 정지)
     check_seals()
@@ -256,11 +258,82 @@ def check_npcs():
     from modes import dialog_mode
     if near.kind == 'tablet':
         world.state.collected.add(config.TABLET_READ_PREFIX + near.id)   # 읽은 석판 = 수집률 (T60, 12.7)
-    # 숨샘: 대사 끝 선택지(봉인/개방)를 고르면 엔딩 (T60, 2.4)
-    then = script.start_ending if near.kind == 'spring' else None
-    dialog_mode.start(near.dialog_id(world.state), then)
+    dialog_id = near.dialog_id(world.state)
+    # 숨샘: 대사 끝 선택지(봉인/개방)를 고르면 엔딩 (T60, 2.4). 실종 광부: 대사가 끝나면 구출 (T61)
+    then = None
+    if near.kind == 'spring':
+        then = script.start_ending
+    elif near.kind == 'miner':
+        then = lambda: rescue_miner(near)
+    elif dialog_id == config.MINER_REWARD_DIALOG:
+        give_miner_rewards()   # 보상 대사를 여는 순간 받는다 (대사 뒤 상점 목록에서 바로 쓸 수 있게)
+    dialog_mode.start(dialog_id, then)
     game_framework.push_mode(dialog_mode)
     return True
+
+
+def check_items():
+    # 방 아이템 (T61, 12.5): 몸에 닿으면 줍는다 → 종류별 효과 → collected → 저장 (13.6 '아이템 획득')
+    if player.dead or player.blackout or world.phase is not None:
+        return
+    for item in list(room.item_objects):
+        if game_world.collide(player, item):
+            collect_item(item)
+
+
+def collect_item(item):
+    state = world.state
+    room.item_objects.remove(item)
+    game_world.remove_object(item)
+    state.collected.add(item.id)
+    if item.kind == 'rare_ore':
+        state.player.rare_ore += 1
+    elif item.kind == 'engraving':
+        state.player.engravings_owned.add(item.id)
+    elif item.kind == 'map_stone':
+        state.map_stones.add(room.region)   # 그 구역의 미방문 방도 지도에 윤곽 (13.4)
+    cx, cy = item.x, item.y + config.ITEM_HOVER + config.ITEM_H / 2
+    effect.burst(cx, cy, config.ITEM_GET_SPARK, config.COLOR_ITEM.get(item.kind, config.COLOR_ITEM['rare_ore']))
+    sound.play('select')
+    save_game()
+    name = engravings.item_name(item.id)
+    if item.kind == 'engraving':
+        hud.show_message(font.text(f'각인 「{name}」 — 안전지대에 앉아 새긴다', f'Engraving: {name} — set it at a safe zone'),
+                         config.HUD_MESSAGE_TIME * 2)
+    else:
+        hud.show_message(font.text(f'{name} 획득', f'Got {name}'))
+
+
+def rescue_miner(miner):
+    # 실종 광부 구출 (2.5, T61): 대사가 끝나면 방에서 사라지고 보름 캠프로. 보상은 보름에게 (13.3)
+    state = world.state
+    state.miners_rescued.add(miner.id)
+    if miner in room.npc_objects:
+        room.npc_objects.remove(miner)
+        game_world.remove_object(miner)
+    save_game()
+    n = len(state.miners_rescued)
+    due = economy.miner_rewards_due()
+    text = font.text(f'광부를 구했다 ({n}명) — 보름 캠프로 갔다', f"Miner rescued ({n}) — went to Borum's camp")
+    if due:
+        text += font.text(' · 보름에게 보상', ' · reward at Borum')
+    hud.show_message(text, config.HUD_MESSAGE_TIME * 2)
+
+
+def give_miner_rewards():
+    given = economy.take_miner_rewards()
+    if not given:
+        return
+    save_game()
+    parts = []
+    for kind, value in given:
+        if kind == 'ore':
+            parts.append(font.text(f'광석 {value}', f'{value} ore'))
+        elif kind == 'engraving':
+            parts.append(font.text(f'각인 「{engravings.item_name(value)}」', f'Engraving: {engravings.item_name(value)}'))
+        else:
+            parts.append(font.text(f'희귀 광석 +{value}', f'Rare ore +{value}'))
+    hud.show_message(' · '.join(parts), config.HUD_MESSAGE_TIME * 2)
 
 
 def check_seals():

@@ -1,0 +1,12 @@
+{
+  "name": "실종 광부",
+  "name_en": "Lost Miner",
+  "pages": [
+    ["...누구야? 사람이야?", "무너질 때 여기까지 굴러떨어졌어. 숨이 차서 꼼짝도 못 했지."],
+    ["보름이 위에 캠프를 차렸다고? 바람 드는 길로 가 볼게.", "고마워. 이 은혜는 보름 편에 꼭 갚을게."]
+  ],
+  "pages_en": [
+    ["...Who's there? A person?", "I tumbled all the way down here in the collapse. Too short of breath to move."],
+    ["Borum set up camp above? I'll follow the wind there.", "Thank you. I'll repay you through Borum."]
+  ]
+}
