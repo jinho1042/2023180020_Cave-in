@@ -60,7 +60,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | 상태 | 장 | 완료 | 비고 |
 |---|---|---|---|
 | 🔶 진행 중 | 1. 구역 배경 | 16 / 28 | R0 광산·R1 회랑·R2 이끼 동굴·R6 왕의 묘실 완료 (최종 보스방 때문에 R6을 먼저 함). 다음: B3 R3 수정 광맥 |
-| ⬜ | 2. 구역 타일 | 0 / 21 | 코드가 아직 발판을 도형으로 그린다. T1에서 타일 그리기 코드도 만든다 |
+| 🔶 진행 중 | 2. 구역 타일 | 3 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 R6 묘실 완료 (최종 보스방 때문에 T4를 먼저 함). 다음: T1 타일 R0·R1 |
 | ⬜ | 3. 환경 · 숨 | 0 / 11 | |
 | ⬜ | 4. 기믹 | 0 / 16 | |
 | ⬜ | 5. 아이템 | 0 / 7 | |
@@ -78,10 +78,10 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ⬜ | B4. R4 침수 신전 배경 | `bg/temple/` 4장 |
 | ⬜ | B5. R5 그림자 둥지 배경 | `bg/nest/` 4장 |
 | ✅ | B6. R6 왕의 묘실 배경 | `bg/tomb/` 4장 |
-| ⬜ | T1. 타일 R0·R1 + 타일 그리기 코드 | `tile/mine/` `tile/corridor/` 각 3장 |
+| ⬜ | T1. 타일 R0·R1 (그리기 코드는 T4 때 만듦) | `tile/mine/` `tile/corridor/` 각 3장 |
 | ⬜ | T2. 타일 R2·R3 | `tile/moss/` `tile/crystal/` 각 3장 |
 | ⬜ | T3. 타일 R4·R5 | `tile/temple/` `tile/nest/` 각 3장 |
-| ⬜ | T4. 타일 R6 | `tile/tomb/` 3장 |
+| ✅ | T4. 타일 R6 + 타일 그리기 코드 | `tile/tomb/` 3장 |
 | ⬜ | E1. 숨 · 물 | `seat` `air_vent` `air_vent_moss` `water` `water_top` |
 | ⬜ | E2. 위험 · 석판 | `spike` `acid` `tablet` |
 | ⬜ | E3. NPC 소품 | `carver_altar` `camp` `forge` |
@@ -212,15 +212,21 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 
 ## 2. 구역 타일 — `assets/images/tile/<폴더>/`
 
-발판은 크기가 제각각인 사각형이라 코드가 타일을 **반복해서 채운다.** 이음새가 보이면 다시 뽑는다. 지금 코드는 발판을 도형(`COLOR_SOLID`·`COLOR_ONEWAY`)으로 그린다 — T1에서 타일 그리기를 만든다.
+발판은 크기가 제각각인 사각형이라 코드(`systems/tiles.py`)가 타일을 **반복해서 채운다.** 가로는 월드 격자에 맞춰 옆 발판과 이어지고, 세로는 발판 윗면에서 아래로 쌓는다. 배경과 같은 픽셀 크기가 되게 **2배로 그린다** (`config.TILE_SCALE`, 32px 그림 = 화면 64px). 그림이 없는 구역은 예전처럼 도형(`COLOR_SOLID`·`COLOR_ONEWAY`)으로 그린다.
 
 | 파일 | 크기 | 내용 |
 |---|---|---|
-| `solid.png` | 32×32 | 바닥·벽 안쪽 채움 |
-| `solid_top.png` | 32×32 | 바닥 윗면 (위쪽 8px에 구역 장식) |
-| `oneway.png` | 32×16 | 아래에서 뚫고 올라갈 수 있는 얇은 발판 |
+| `solid.png` | 32×32 | 바닥·벽 안쪽 채움. 위아래·좌우로 이어져야 한다 |
+| `solid_top.png` | 32×32 | 발판 맨 위 한 칸 (위쪽에 구역 장식, 아래 끝이 `solid` 위 끝과 이어짐). 천장에 붙은 벽(윗면이 방 꼭대기)에는 안 그린다 |
+| `oneway.png` | 32×(그림 높이) | 아래에서 뚫고 올라갈 수 있는 얇은 발판. 충돌 높이(16)와 상관없이 그림 높이만큼 그린다 (R6은 32×11) |
 
-도구 후보 `create_sidescroller_tileset` (`tile_size` 32, `lower_description` = 몸통 재료, `transition_description` = 윗면 장식). 결과에서 `solid`·`solid_top`을 잘라 쓴다. `oneway`는 `create_image_pixen` 32×16을 쓴다 (32 미만 변은 정사각형만 되므로 32×32로 뽑아 자른다).
+**만드는 법 (R6에서 정함)**
+- `create_sidescroller_tileset` (standard, `tile_size` 32, `transition_size` 0.25, `lower_description` = 몸통 재료, `transition_description` = 윗면 장식). 그림 주소는 `.../sidescroller-tilesets/<id>/image` (리다이렉트라 `curl -L`), 칸 위치는 `/metadata`의 `bounding_box`.
+- 결과는 **모서리 기준(wang) 4×4**다. 네 모서리가 모두 `lower`인 칸(`wang_0`) = 몸통, 위 두 모서리가 `upper`인 칸(`wang_12`) = 윗면인데 **윗면 칸의 위쪽 절반이 비어 있다.** 그래서
+  - `solid` = `wang_0`을 세로로 16px 돌린 것 (아래 절반 + 위 절반),
+  - `solid_top` = `wang_12`의 아래 절반(장식 + 돌) + `wang_0`의 위 절반. 이렇게 하면 `solid_top` 아래 끝 → `solid` 위 끝이 원본 그대로 이어진다.
+- 색: 원본 금색이 광석 색(0.1)과 겹칠 만큼 밝아서 HLS로 밝기 ×0.75, 채도 ×0.65.
+- `oneway`는 `create_image_pixen` 32×32 (투명)로 뽑아 그림이 있는 줄만 잘라 쓴다. 색은 같은 방법으로 맞춘다.
 
 | 구역 | 몸통 재료 (`solid`) | 윗면 장식 (`solid_top`) | 발판 재료 (`oneway`) | 상태 |
 |---|---|---|---|---|
@@ -230,9 +236,13 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | R3 수정 광맥 | `dark violet-gray rock` | `small violet crystal sprouts` | `a flat crystal slab` | ⬜ ⬜ ⬜ |
 | R4 침수 신전 | `dark carved teal stone` | `wet stone with a thin waterline` | `a carved temple ledge` | ⬜ ⬜ ⬜ |
 | R5 그림자 둥지 | `dark navy rock` | `sticky black silk strands` | `a taut bundle of silk threads` | ⬜ ⬜ ⬜ |
-| R6 왕의 묘실 | `dark golden-ochre stone blocks` | `a carved golden trim` | `a gilded stone beam` | ⬜ ⬜ ⬜ |
+| R6 왕의 묘실 | `dark golden-ochre stone blocks` | `a carved golden trim` | `a gilded stone beam` | ✅ ✅ ✅ |
 
 (상태 칸 순서: `solid` `solid_top` `oneway`)
+
+| 구역 | PixelLab job / 처리 |
+|---|---|
+| R6 왕의 묘실 | 타일셋 `26c40b9c-917e-4d0e-bf2b-efc5bb9babe0` (base tile `0a76ddf0-fabc-4ce3-8125-f24082b0aa3f`, 몸통 문구에 `, muted, low saturation` 덧붙임) → 위 방법으로 `solid`·`solid_top`. `oneway` = pixen `f5f0d622-679b-45d4-b943-88b30a0b53f9` (`horizontal gilded stone beam ... seamless tileable left and right`), y 11~22만 잘라 32×11. 게임에서 몸통 밝기 ≈75로 배경(28)보다 확실히 밝고, 벽돌 크기가 배경과 맞음 |
 
 ---
 
