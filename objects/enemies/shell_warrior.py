@@ -3,7 +3,7 @@ import random
 from pico2d import *
 
 import config
-from objects.enemy_base import ACTIVE, RECOVER, TELEGRAPH, WINDUP, Attack, EnemyBase
+from objects.enemy_base import ACTIVE, FLINCH, RECOVER, STAGGER, TELEGRAPH, WINDUP, Attack, EnemyBase
 from objects.sprite import sprite_frame
 from systems import camera
 
@@ -13,7 +13,7 @@ SLASH_FRAMES = {TELEGRAPH: 0, WINDUP: 1, ACTIVE: 2, RECOVER: 3}
 
 class ShellWarrior(EnemyBase):
     # 갑각 전사 (10.2, ← v2 근거리 병사): 접근해서 베기 2연타 (흰색 예고). 확률적으로 방패 돌진 (빨간색 예고, 패링 불가)
-    sprite_key = 'shell_warrior'   # idle·walk·slash 시트 (docs/프롬프트_픽셀아트.md 2.3)
+    sprite_key = 'shell_warrior'   # idle·walk·slash·rush·stagger·dead 시트 (docs/프롬프트_픽셀아트.md 2.3)
 
     def __init__(self, x, y, player, platforms):
         super().__init__(x, y, STATS, player, platforms)
@@ -40,10 +40,18 @@ class ShellWarrior(EnemyBase):
         super().move(dt)
 
     def sprite_anim(self):
-        # 베기 = 상태별 slash 한 장, 움직이면 walk, 그 밖에는 idle 숨쉬기
-        # (방패 돌진·비틀거림·움찔은 시트가 생길 때까지 idle — rush·stagger 시트는 다음 묶음)
+        # 베기 = 상태별 slash 한 장, 방패 돌진 = rush (후딜레이는 idle), 비틀거림·움찔 = stagger,
+        # 움직이면 walk, 그 밖에는 idle 숨쉬기
+        if self.attack is self.shield_rush and self.state in (TELEGRAPH, WINDUP, ACTIVE):
+            if self.state != ACTIVE:
+                return 'rush', SLASH_FRAMES[self.state]
+            charge = self.sprite_spec('rush')['durations'][2:]
+            return 'rush', 2 + sprite_frame(charge, self.attack.active - self.state_timer, loop=True)
         if self.attack is not None and self.attack is not self.shield_rush and self.state in SLASH_FRAMES:
             return 'slash', SLASH_FRAMES[self.state]
+        if self.state in (STAGGER, FLINCH):
+            total = config.ENEMY_STAGGER_TIME if self.state == STAGGER else config.ENEMY_FLINCH_TIME
+            return 'stagger', sprite_frame(self.sprite_spec('stagger')['durations'], total - self.state_timer, loop=False)
         if self.vx and self.state not in SLASH_FRAMES:
             return 'walk', sprite_frame(self.sprite_spec('walk')['durations'], self.walk_t, loop=True)
         return 'idle', sprite_frame(self.sprite_spec('idle')['durations'], self.anim_t, loop=True)
