@@ -35,7 +35,8 @@
     {"id": "U", "rect": [1000, 704, 200, 16], "to": "R3_05", "to_exit": "D"}
   ],
   "objects": [
-    ["tablet", 1700, 64, "tablet_r3_switch"]
+    ["tablet", 1700, 64, "tablet_r3_switch"],
+    ["miner", 180, 284, "miner_r3_b"]
   ],
   "spawns": [
     ["crystal_sprite", 150, 64],

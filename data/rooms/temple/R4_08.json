@@ -57,7 +57,8 @@
     ["ruin_golem", 1000, 200]
   ],
   "objects": [
-    ["item", 200, 464, "rare_ore_r4_b"]
+    ["item", 200, 464, "rare_ore_r4_b"],
+    ["miner", 300, 464, "miner_r4"]
   ],
   "safe_points": [
     [3600, 200],

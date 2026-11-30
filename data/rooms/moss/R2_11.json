@@ -24,9 +24,7 @@
   ],
   "breakables": [
     [440, 480, 48, 200, "crack", "crack_a"],
-    [150, 480, 56, 56, "ore_chunk", "chunk_a"],
-    [800, 64, 40, 120, "hard_soil", "hard_soil_a"],
-    [960, 64, 56, 56, "ore_chunk", "chunk_hard"]
+    [800, 64, 40, 120, "hard_soil", "hard_soil_a"]
   ],
   "gates": [
     [16, 64, 32, 200, "arena", "lock_l"],
@@ -46,7 +44,10 @@
       [["bat", 300, 330], ["crawler", 950, 224], ["vine_lurker", 1170, 64]]
     ]
   },
-  "objects": [],
+  "objects": [
+    ["item", 988, 64, "thorn_shell"],
+    ["miner", 178, 480, "miner_r2_b"]
+  ],
   "spawns": [
     ["shell_warrior", 450, 64],
     ["thorn_flower", 1000, 224]

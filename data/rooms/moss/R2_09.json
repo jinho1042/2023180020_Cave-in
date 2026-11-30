@@ -20,7 +20,8 @@
     {"id": "R", "rect": [1264, 64, 16, 200], "to": "R2_B2", "to_exit": "L"}
   ],
   "objects": [
-    ["seat", 640, 64, "safe_c"]
+    ["seat", 640, 64, "safe_c"],
+    ["tablet", 950, 64, "tablet_r2_b2"]
   ],
   "spawns": [],
   "safe_points": [

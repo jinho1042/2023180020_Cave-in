@@ -24,7 +24,8 @@
     {"id": "U", "rect": [1040, 704, 200, 16], "to": "R2_12", "to_exit": "D"}
   ],
   "objects": [
-    ["seat", 500, 64, "safe_a"]
+    ["seat", 500, 64, "safe_a"],
+    ["tablet", 250, 64, "tablet_r2_camp"]
   ],
   "spawns": [],
   "safe_points": [

@@ -355,6 +355,12 @@ def count_ore_veins(rooms, region):
     return sum(1 for r in region_rooms(rooms, region) for b in rooms[r].get('breakables', []) if b[4] == 'ore_vein')
 
 
+def count_elite_engravings(rooms, region):
+    # 정예 처치 보상 각인도 그 구역 몫으로 센다 (12.7 'R2 각인 5개에는 정예 갑각 대장 보상 2개', T61)
+    return sum(len(config.ELITE_REWARD_ENGRAVINGS.get(o[3], [])) for r in region_rooms(rooms, region)
+               for o in rooms[r].get('objects', []) if o[0] == 'elite')
+
+
 def check_collectibles(rooms, complete, items):
     table = config.COLLECTIBLE_COUNTS[config.SCOPE]
     for kind, per_region in table.items():
@@ -365,6 +371,8 @@ def check_collectibles(rooms, complete, items):
                        if collectible_kind(o, items) == kind)
             if kind == 'rare_ore':
                 have += count_ore_veins(rooms, region)
+            elif kind == 'engraving':
+                have += count_elite_engravings(rooms, region)
             if have != need:
                 report(COLLECTIBLE_STRICT and complete[region], region, f'{kind} {have}개 (12.7 표 {need}개)')
 

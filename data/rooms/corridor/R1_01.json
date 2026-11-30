@@ -24,7 +24,8 @@
     {"id": "R", "rect": [1264, 64, 16, 200], "to": "R1_02", "to_exit": "L"}
   ],
   "objects": [
-    ["seat", 240, 64, "safe_a"]
+    ["seat", 240, 64, "safe_a"],
+    ["tablet", 520, 64, "tablet_r1_cave"]
   ],
   "spawns": [],
   "triggers": [

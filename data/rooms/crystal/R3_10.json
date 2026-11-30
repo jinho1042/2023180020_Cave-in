@@ -22,7 +22,8 @@
   ],
   "objects": [
     ["item", 200, 64, "map_stone_r3"],
-    ["item", 1100, 64, "rare_ore_r3_a"]
+    ["item", 1100, 64, "rare_ore_r3_a"],
+    ["item", 1180, 64, "mirror_crystal"]
   ],
   "spawns": [
     ["crawler", 300, 64]

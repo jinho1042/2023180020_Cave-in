@@ -1,0 +1,12 @@
+{
+  "name": "석판",
+  "name_en": "Tablet",
+  "pages": [
+    ["숨샘에서 솟은 공기는 룬을 따라 집집마다 흘렀다.", "누구도 숨을 사고팔지 않았다.", "숨은 왕국 모두의 것이었다."],
+    ["그날, 땅 위에서 재앙이 내려왔다.", "왕은 모든 문을 닫으라 명했다."]
+  ],
+  "pages_en": [
+    ["Air rising from the Breathspring flowed along the runes to every home.", "No one bought or sold breath.", "Breath belonged to all the kingdom."],
+    ["Then, one day, calamity came down from above.", "The king commanded every door be shut."]
+  ]
+}

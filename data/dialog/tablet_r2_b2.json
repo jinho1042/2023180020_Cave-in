@@ -1,0 +1,12 @@
+{
+  "name": "석판",
+  "name_en": "Tablet",
+  "pages": [
+    ["수문장은 돌로 빚은 몸에 이끼를 두르고", "물길을 막아 이끼 밭이 잠기지 않게 했다."],
+    ["백성이 모두 떠난 뒤에도", "그는 명령을 거둬 줄 이를 기다리며 수문을 버틴다."]
+  ],
+  "pages_en": [
+    ["The sluice warden, a body of stone clad in moss,", "held back the water so the fields would not drown."],
+    ["Long after the people were gone,", "it still holds the gate, waiting for someone to lift the order."]
+  ]
+}

@@ -22,8 +22,7 @@
   ],
   "breakables": [
     [900, 64, 48, 240, "crack", "crack_a"],
-    [150, 64, 48, 240, "crack", "crack_b"],
-    [60, 64, 56, 56, "ore_chunk", "chunk_a"]
+    [150, 64, 48, 240, "crack", "crack_b"]
   ],
   "gates": [
     [300, 0, 200, 64, "arena", "lock_d"],
@@ -45,7 +44,8 @@
     ]
   },
   "objects": [
-    ["item", 1100, 64, "rare_ore_r3_b"]
+    ["item", 1100, 64, "rare_ore_r3_b"],
+    ["item", 88, 64, "miners_grit"]
   ],
   "spawns": [
     ["crawler", 700, 64]
