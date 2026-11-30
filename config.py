@@ -225,6 +225,10 @@ PLAYER_SPRITES = {'idle': dict(path='assets/images/player/idle.png', durations=[
                   # 벽 매달리기: 곡괭이를 머리 위로 들어 벽에 박은 자세 반복. 벽점프: 합이 WALL_JUMP_LOCK과 같다 (뒤는 jump)
                   'wall_slide': dict(path='assets/images/player/wall_slide.png', durations=[0.2, 0.2]),
                   'wall_jump': dict(path='assets/images/player/wall_jump.png', durations=[0.05, 0.07]),
+                  # 룬 시전: 손을 앞으로 내밂. 합이 SKILL_CAST_TIME과 같다
+                  'cast': dict(path='assets/images/player/cast.png', durations=[0.04, 0.06, 0.1]),
+                  # 낙반 낙하: 곡괭이를 들었다가 아래로 내리꽂고, 착지까지 마지막 프레임 유지
+                  'rockfall': dict(path='assets/images/player/rockfall.png', durations=[0.05, 0.05, 0.1]),
                   **{name: dict(path=f'assets/images/player/{name}.png', durations=PLAYER_ATTACK_DURATIONS,
                                 trail=f'assets/images/player/{name}_trail.png')
                      for name in ('attack_a', 'attack_b', 'attack_up', 'attack_down')}}
