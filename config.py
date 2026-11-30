@@ -918,6 +918,9 @@ GATE_TEXTURE = dict(v='assets/images/gimmick/lever_gate.png', h='assets/images/g
 WATER_TEXTURE = dict(body='assets/images/env/water.png', top='assets/images/env/water_top.png')   # 물 (TILE_SCALE배)
 SPRING_IMAGE = 'assets/images/env/spring.png'   # 숨샘 수반 (TILE_SCALE배, 공기 줄은 코드가 위에 그린다)
 TABLET_IMAGE = 'assets/images/env/tablet.png'   # 석판·경고 석판 (TILE_SCALE배 = TABLET_W×TABLET_H)
+NPC_PROP = dict(oram=('assets/images/env/carver_altar.png', -110),   # NPC id → (소품 그림, 가운데 x 오프셋 px). TILE_SCALE배,
+                borum=('assets/images/env/camp.png', -150),          # 바닥 = NPC 발. 새김터 작업대·보름 캠프·하르 대장간 (보름 R0는 없음)
+                har=('assets/images/env/forge.png', 80))
 SEAT_IMAGE = dict(off='assets/images/env/seat.png', lit='assets/images/env/seat_lit.png')   # 안전지대 앉는 자리 (TILE_SCALE배, lit = 마지막으로 앉은 자리)
 HAZARD_IMAGE = dict(spike='assets/images/env/spike.png', acid='assets/images/env/acid.png')   # 가시·산성 (32×12, 영역 높이에 맞춰 늘려 가로 반복)
 SAFE_ZONE_IMAGE = dict(glow='assets/images/env/safe_glow.png',   # 영역 전체에 늘려 그리는 초록 공기 빛

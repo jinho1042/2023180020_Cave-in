@@ -53,6 +53,7 @@ class Npc:
         return abs(player.x - self.x) <= config.NPC_TALK_RADIUS and abs(player.y - self.y) <= self.h
 
     def draw(self):
+        self.draw_prop()
         if self.kind in ('tablet', 'warning_tablet'):
             self.draw_tablet()
         elif self.kind == 'carver':
@@ -67,6 +68,16 @@ class Npc:
             self.draw_prompt(self.x, self.y + self.h + config.TALK_PROMPT_GAP)
         if game_world.show_hitbox:
             camera.draw_rect(*self.get_bb(), *config.COLOR_TALK_PROMPT)
+
+    def draw_prop(self):
+        # NPC 옆 소품 (새김터 작업대·보름 캠프·하르 대장간). 몸보다 먼저 그려 뒤에 놓는다. 그림이 없으면 안 그림
+        prop = config.NPC_PROP.get(self.id) if self.kind in ('npc', 'carver') else None
+        image = sprite_image(prop[0]) if prop else None
+        if image is None:
+            return
+        k = config.TILE_SCALE
+        sx, sy = camera.to_screen(self.x + prop[1] - image.w * k / 2, self.y)
+        image.draw_to_origin(int(sx), int(sy), image.w * k, image.h * k)
 
     def draw_npc(self):
         # 몸 사각형 + 헬멧 랜턴 (14.5 도형 규칙의 광부 모양)

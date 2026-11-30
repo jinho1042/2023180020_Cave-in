@@ -61,7 +61,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 |---|---|---|---|
 | ✅ | 1. 구역 배경 | 28 / 28 | 7구역 모두 완료 (최종 보스방 때문에 R6을 먼저 함) |
 | ✅ | 2. 구역 타일 | 21 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 7구역 모두 완료 (R6을 최종 보스방 때문에 먼저 함) |
-| 🔶 진행 중 | 3. 환경 · 숨 | 9 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함. 다음: E3 NPC 소품 (`carver_altar` `camp` `forge`) |
+| ✅ | 3. 환경 · 숨 | 12 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함. NPC 소품까지 완료. 다음: G1 부서지는 벽 |
 | 🔶 진행 중 | 4. 기믹 | 1 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함 |
 | ⬜ | 5. 아이템 | 0 / 7 | |
 | ⬜ | 6. 아이콘 | 0 / 34 | |
@@ -85,7 +85,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ✅ | T4. 타일 R6 + 타일 그리기 코드 | `tile/tomb/` 3장 |
 | ✅ | E1. 숨 · 물 | `seat` `air_vent` `air_vent_moss` `water` `water_top` (`seat` `water` `water_top`은 보스방 묶음·사용자 요청으로 먼저 끝냄) |
 | ✅ | E2. 위험 · 석판 | `spike` `acid` `tablet` (`tablet`은 사용자 요청으로 먼저 끝냄) |
-| ⬜ | E3. NPC 소품 | `carver_altar` `camp` `forge` |
+| ✅ | E3. NPC 소품 | `carver_altar` `camp` `forge` |
 | ⬜ | G1. 부서지는 벽 | `crack_wall` `soil_wall` `hard_soil_wall` `ore_vein_wall` |
 | ⬜ | G2. 부서지는 것 (나머지) | `ore_chunk` `break_floor` `air_crystal` `thorn_vine_wall` |
 | 🔶 | G3. 문 | ~~`lever_gate`~~ (보스방 묶음에서 끝냄) `one_way` `shadow_curtain` `seal_door` |
@@ -283,9 +283,9 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | ✅ | `spike.png` | 32×12 (화면 높이 = 가시 영역 높이, 24면 TILE_SCALE배) | 가시 (`config.HAZARD_IMAGE`, 영역 높이에 맞춰 늘려 왼쪽 끝부터 가로 반복). pixen 32×32 job `82a126be-64f9-424e-99d6-45853c2524a6` (`A seamless horizontal row of short wide triangular dark gray stone spikes pointing straight up, solid chunky cone shapes with light edge on the left and shadow on the right, sitting on a flat bottom edge, tiles left and right seamlessly.`, single color outline). 첫 판(`5ac47111…`, `four sharp dark gray stone spikes ... thin rocky base strip`)은 가시가 가늘고 지저분해 버림. 가시 줄(y 15~24) + 받침 밝은 띠(25) + 받침 외곽선(30)만 남겨 12줄. 가시 몸통은 어두운 배경에서 보이게 ×1.3, 흰빛에 가까운 받침 띠는 ×0.72 |
 | ✅ | `acid.png` | 32×12 | 산성 (`config.HAZARD_IMAGE`, 가시와 같은 방식으로 그림). pixen 32×32 job `d2b2845b-bf20-4f93-9b00-6d8887b410b8` (`A seamless horizontal strip of bubbling murky yellow-green acid pool, a bright wavy surface line with small bubbles on top and darker murky liquid below ...`, lineless)이 위아래에 돌 띠가 낀 형광 노랑으로 나와 수면 선~액체(y 7~18)만 자르고, 밝기 순서대로 초록 6단계(34,50,22 ~ 180,212,108)로 다시 칠함 (흰 거품도 연두로). 지금 산성을 쓰는 방은 없음 |
 | ✅ | `tablet.png` | 28×40 (화면 56×80 = `TABLET_W×H`) | 석판·경고 석판 (TILE_SCALE배, `config.TABLET_IMAGE`). pixen 32×48 job `83d19715-2da5-4729-8bbc-4be634f4c13d` (`An ancient gray-blue stone tablet standing upright on a small base, rounded top, covered in carved rune symbols (unreadable glyphs, not letters) faintly glowing pale blue, slightly cracked with a chipped corner, front view.`), 여백 자름. 흰빛에 가까운 룬 빛(68픽셀)을 `COLOR_TABLET_RUNE` 쪽 하늘색(150,190,225 등)으로 바꿈 |
-| ⬜ | `carver_altar.png` | 128×96 | `A small hidden carving workshop corner: a stone workbench with chisels and rune stencils, faint pale-blue rune glow.` (숨은 새김터 소품) |
-| ⬜ | `camp.png` | 160×96 | `A small miners' camp: a backpack, a bedroll, an oil lantern and a pickaxe leaning on a rock.` (보름 캠프 소품) |
-| ⬜ | `forge.png` | 160×128 | `A small cave forge made of stacked stones, a glowing orange furnace mouth, an anvil, tongs.` (하르 대장간 소품) |
+| ✅ | `carver_altar.png` | 37×35 (화면 74×70) | 숨은 새김터 작업대 (TILE_SCALE배, `config.NPC_PROP`의 `oram`, 오람 왼쪽 110px). pixen 64×48 job `310f0f33-154f-48ce-87e7-cda2c3a73b01` (direction south, `Single isolated object on transparent background, perfectly flat orthographic front view, no perspective, no angle, no top surface visible ... A small carving workshop: a low flat rectangular gray-blue stone workbench seen straight from the front, two chisels and a small hammer lying on its top edge, two upright carved stone rune tablets standing behind it with faint pale-blue glowing rune glyphs ...`), 여백 자름. 첫 판(`e4253075…`, 0.2 공통 스타일 문구)은 아이소메트릭 구도라 버림 (이번 것도 살짝 비스듬하지만 읽힘). 흰빛에 가까운 룬 빛(31픽셀)을 석판 룬 하늘색(150,190,225 / 159,204,238)으로 바꿈 |
+| ✅ | `camp.png` | 68×30 (화면 136×60) | 보름 캠프 (TILE_SCALE배, `NPC_PROP`의 `borum`, 보름 왼쪽 150px. R0의 `borum_mine`에는 없음). pixen 80×48 job `022edc43-4c8b-43fb-ac00-752119242e10` (direction south, `... perfectly flat orthographic front view ... A small miners' camp set on the ground in a row: a rolled-up brown bedroll, a worn leather backpack, a small lit oil lantern with a warm dim glow standing on a flat rock, and a pickaxe leaning against the rock. ... no people.`), 여백 자름. 랜턴 불 흰 심(5픽셀)은 연노랑(240,214,140), 붉은 랜턴 테는 G를 R−76까지 올려 주황으로 |
+| ✅ | `forge.png` | 62×60 (화면 124×120) | 하르 대장간 (TILE_SCALE배, `NPC_PROP`의 `har`, 하르 오른쪽 80px — 하르가 화로 앞에 섬). pixen 80×64 job `eef7fff8-0a2b-4ff4-bb38-611fae1a3b6b` (direction south, `... perfectly flat orthographic front view ... A small cave forge: a squat furnace built of stacked rough gray stones with a short chimney, a glowing orange furnace mouth with dim embers, beside it a dark iron anvil on a wooden stump, a pair of tongs leaning on the stump. ... no people.`), 여백 자름. 화구 테두리 빨강(4.8%)을 G를 R−76까지 올려 주황으로 (붉은빛 0%) |
 
 > 포자 지대·탁한 공기·숨 게이트 빗금은 코드가 그린다 (만들지 않는다).
 
