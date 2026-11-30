@@ -1191,6 +1191,8 @@ class Player:
     def sprite_anim(self):
         # (시트 이름, 고정 프레임 또는 None=시간으로 돌림). 시트가 없는 상태는 None (도형으로 그린다)
         # loop_t = 그 그림을 시작한 뒤 지난 시간 (update에서 그림 이름이 같으면 누적)
+        if self.blackout:
+            return 'blackout', sprite_frame(config.PLAYER_SPRITES['blackout']['durations'], self.loop_t, loop=False)
         if self.sitting:
             return 'rest', None
         if self.is_mending():

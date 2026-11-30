@@ -239,6 +239,8 @@ PLAYER_SPRITES = {'idle': dict(path='assets/images/player/idle.png', durations=[
                   'mend': dict(path='assets/images/player/mend.png', durations=[0.2] * 4),
                   # 의자에 앉아 쉬기: 앉은 자세에서 상체가 오르내림 반복
                   'rest': dict(path='assets/images/player/rest.png', durations=[0.6, 0.6]),
+                  # 숨 게이트 기절: 숙임 → 무릎 → 엎어짐. 합이 BREATH_GATE_BLACKOUT_FADE와 같고, 뒤는 마지막 프레임 유지
+                  'blackout': dict(path='assets/images/player/blackout.png', durations=[0.2, 0.25, 0.25, 0.3]),
                   **{name: dict(path=f'assets/images/player/{name}.png', durations=PLAYER_ATTACK_DURATIONS,
                                 trail=f'assets/images/player/{name}_trail.png')
                      for name in ('attack_a', 'attack_b', 'attack_up', 'attack_down')}}
