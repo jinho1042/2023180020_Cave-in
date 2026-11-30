@@ -324,14 +324,15 @@ COLOR_GATE_BAR = (60, 40, 35)
 COLOR_ONE_WAY_MARK = (240, 220, 140)   # 한쪽 문의 열리는 쪽 표시
 COLOR_SHADOW_CURTAIN = (25, 20, 45)    # 그림자 장막 (그림자 질풍으로만 통과, 12.6)
 COLOR_SHADOW_STRAND = (90, 70, 140)    # 장막 안에서 흔들리는 그림자 실
-SHADOW_CURTAIN = dict(alpha=210, strand_gap=12, strand_w=3, sway=5, sway_speed=3.0)
+SHADOW_CURTAIN = dict(alpha=210, strand_gap=12, strand_w=3, sway=5, sway_speed=3.0,
+                      frame=0.35)   # s, 그림 프레임 하나 (3프레임이 아래로 흘러내림)
 GATE_BAR_GAP = 16          # px, 문 창살 간격
 # 봉인문 (T57, 12.6): gates [x, y, w, h, "seal", id]. 위에 서서(또는 옆에서) ↑ → 핵이 SEAL_CORES_REQUIRED개면
 # 핵을 하나씩 끼우는 연출(플레이어 정지·숨 정지) 뒤 열려 opened에 남는다. 모자라면 몇 개 있는지 알림
 SEAL = dict(reach=24,                 # px, 문 테두리에서 이 거리 안이면 ↑로 상호작용
             insert_each=0.6,          # s, 핵 하나를 끼우는 시간
             open_delay=0.6,           # s, 다 끼운 뒤 열리기까지
-            slot_r=18, slot_gap=64,   # px, 핵 홈 반지름·간격 (문 가운데 줄)
+            slot_r=13, slot_gap=44,   # px, 핵 홈 반지름·간격 (문 가운데 줄, 봉인문 그림의 링에 맞춤)
             prompt_h=40,              # px, ↑ 표시 높이 (문 위)
             shake=8)                  # px, 열릴 때 화면 흔들림
 COLOR_SEAL = (150, 115, 55)             # 금빛 석조 (R6 색)
@@ -923,6 +924,9 @@ BREAKABLE_TEXTURE = dict(crack='assets/images/gimmick/crack_wall.png',   # 부�
 AIR_CRYSTAL_IMAGE = 'assets/images/gimmick/air_crystal.png'   # 결정 숨주머니 (40×56, 1배, 아래 가운데 맞춤. 공기 방울은 코드가 위에 그린다)
 THORN_VINE_IMAGE = 'assets/images/gimmick/thorn_vine_wall.png'   # 가시 덩굴벽 (24×64, TILE_SCALE배 = 폭 48, 벽 가운데 맞춰 세로 반복)
 GATE_TEXTURE = dict(v='assets/images/gimmick/lever_gate.png', h='assets/images/gimmick/lever_gate_h.png')   # 레버문·아레나 문 철창 (1배, 세로/가로 반복)
+ONE_WAY_TEXTURE = dict(right='assets/images/gimmick/one_way.png', left='assets/images/gimmick/one_way_l.png')   # 한쪽 문 판자문 (48×64, 1배, 위에서부터 세로 반복). 빗장이 open_from 쪽
+SHADOW_CURTAIN_IMAGE = 'assets/images/gimmick/shadow_curtain.png'   # 그림자 장막 (48×36 × 3프레임 가로 시트, 1배, 왼쪽 위부터 반복)
+SEAL_IMAGE = 'assets/images/gimmick/seal_door.png'   # 봉인문 석판 (200×64, 1배로 문 크기에 맞춤. 링 3개 = SEAL slot 위치, 끼운 핵은 코드가 그림)
 WATER_TEXTURE = dict(body='assets/images/env/water.png', top='assets/images/env/water_top.png')   # 물 (TILE_SCALE배)
 SPRING_IMAGE = 'assets/images/env/spring.png'   # 숨샘 수반 (TILE_SCALE배, 공기 줄은 코드가 위에 그린다)
 TABLET_IMAGE = 'assets/images/env/tablet.png'   # 석판·경고 석판 (TILE_SCALE배 = TABLET_W×TABLET_H)

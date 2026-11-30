@@ -147,7 +147,7 @@ class Gate:
             self.draw_seal()
             return
         l, b, r, t = self.get_bb()
-        if self.type in ('arena', 'lever_gate') and self.draw_texture(l, b, r, t):
+        if self.type in ('arena', 'lever_gate', 'one_way') and self.draw_texture(l, b, r, t):
             return
         color = config.COLOR_ARENA_GATE if self.type == 'arena' else config.COLOR_GATE
         camera.draw_rect(l, b, r, t, *color, filled=True)
@@ -166,10 +166,16 @@ class Gate:
 
     def draw_texture(self, l, b, r, t):
         # 철창 그림 (docs/프롬프트_범용AI.md 4.2). 세로 문은 세로로, 가로 문(구덩이 뚜껑 등)은 눕힌 그림을 가로로 이어 붙인다
-        image = sprite_image(config.GATE_TEXTURE['v' if self.h >= self.w else 'h'])
+        # 한쪽 문은 판자문 그림 (빗장이 open_from 쪽)을 위에서부터 세로로 잇고, 열리는 쪽 띠는 그대로 그린다
+        if self.type == 'one_way':
+            image = sprite_image(config.ONE_WAY_TEXTURE['left' if self.open_from == 'left' else 'right'])
+        else:
+            image = sprite_image(config.GATE_TEXTURE['v' if self.h >= self.w else 'h'])
         if image is None:
             return False
         tiles.fill(image, l, b, r, t, scale=1, from_left=True)
+        if self.type == 'one_way':
+            self.draw_open_mark()
         if game_world.show_hitbox:
             camera.draw_rect(l, b, r, t, *config.COLOR_DEBUG_BODY)
         return True
@@ -178,6 +184,14 @@ class Gate:
         # 그림자 장막: 짙은 반투명 막 + 세로로 흔들리는 그림자 실
         spec = config.SHADOW_CURTAIN
         l, b, r, t = self.get_bb()
+        image = sprite_image(config.SHADOW_CURTAIN_IMAGE)
+        if image is not None:
+            # 그림 (docs/프롬프트_범용AI.md 4.2): 반투명 3프레임 시트를 왼쪽 위부터 반복, frame초마다 다음 칸
+            frame = int(get_time() / spec['frame']) % 3
+            tiles.fill(image, l, b, r, t, scale=1, from_left=True, frames=3, frame=frame)
+            if game_world.show_hitbox:
+                camera.draw_rect(l, b, r, t, *config.COLOR_DEBUG_BODY)
+            return
         effect.draw_alpha_rect(l, b, r, t, config.COLOR_SHADOW_CURTAIN, spec['alpha'])
         half = spec['strand_w'] / 2
         now = get_time() * spec['sway_speed']
@@ -192,15 +206,23 @@ class Gate:
 
     def draw_seal(self):
         # 봉인문: 금빛 석판 + 테두리 + 가운데 핵 홈 SEAL_CORES_REQUIRED개 (끼운 핵은 빛남)
+        # 그림이 있으면 석판 그림을 문 크기에 맞춰 그리고 (빈 홈 = 그림의 링), 끼운 핵만 링 안에 그린다
         l, b, r, t = self.get_bb()
-        camera.draw_rect(l, b, r, t, *config.COLOR_SEAL, filled=True)
-        camera.draw_rect(l, b, r, t, *config.COLOR_SEAL_EDGE)
-        camera.draw_rect(l + 4, b + 4, r - 4, t - 4, *config.COLOR_SEAL_EDGE)
+        image = sprite_image(config.SEAL_IMAGE)
+        if image is not None:
+            sx, sy = camera.to_screen(l, b)
+            image.clip_draw_to_origin(0, 0, image.w, image.h, round(sx), round(sy), self.w, self.h)
+        else:
+            camera.draw_rect(l, b, r, t, *config.COLOR_SEAL, filled=True)
+            camera.draw_rect(l, b, r, t, *config.COLOR_SEAL_EDGE)
+            camera.draw_rect(l + 4, b + 4, r - 4, t - 4, *config.COLOR_SEAL_EDGE)
         lit = self.cores_lit()
         for i in range(config.SEAL_CORES_REQUIRED):
             x, y = self.slot_pos(i)
-            effect.draw_disc(x, y, config.SEAL['slot_r'], config.COLOR_SEAL_EDGE)
-            effect.draw_disc(x, y, config.SEAL['slot_r'] - 4, self.core_color(i) if i < lit else config.COLOR_SEAL_SLOT)
+            if image is None:
+                effect.draw_disc(x, y, config.SEAL['slot_r'], config.COLOR_SEAL_EDGE)
+            if image is None or i < lit:
+                effect.draw_disc(x, y, config.SEAL['slot_r'] - 4, self.core_color(i) if i < lit else config.COLOR_SEAL_SLOT)
         if self.prompt:
             Npc.draw_prompt(self, self.x + self.w / 2, t + config.SEAL['prompt_h'])
         if game_world.show_hitbox:

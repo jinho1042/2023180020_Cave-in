@@ -62,7 +62,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ✅ | 1. 구역 배경 | 28 / 28 | 7구역 모두 완료 (최종 보스방 때문에 R6을 먼저 함) |
 | ✅ | 2. 구역 타일 | 21 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 7구역 모두 완료 (R6을 최종 보스방 때문에 먼저 함) |
 | ✅ | 3. 환경 · 숨 | 12 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함. NPC 소품까지 완료 |
-| 🔶 진행 중 | 4. 기믹 | 9 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함. G1 부서지는 벽·G2 부서지는 것 완료 (브랜치 `feat/bg-art-gimmick`). 다음: G3 문 |
+| 🔶 진행 중 | 4. 기믹 | 12 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함. G1 부서지는 벽·G2 부서지는 것·G3 문 완료 (브랜치 `feat/bg-art-gimmick`). 다음: G4 스위치 · 상자 |
 | ⬜ | 5. 아이템 | 0 / 7 | |
 | ⬜ | 6. 아이콘 | 0 / 34 | |
 | ⬜ | 7. UI 화면 | 0 / 3 | |
@@ -88,7 +88,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ✅ | E3. NPC 소품 | `carver_altar` `camp` `forge` |
 | ✅ | G1. 부서지는 벽 | `crack_wall` `soil_wall` `hard_soil_wall` `ore_vein_wall` |
 | ✅ | G2. 부서지는 것 (나머지) | `ore_chunk` `break_floor` `air_crystal` `thorn_vine_wall` |
-| 🔶 | G3. 문 | ~~`lever_gate`~~ (보스방 묶음에서 끝냄) `one_way` `shadow_curtain` `seal_door` |
+| ✅ | G3. 문 | ~~`lever_gate`~~ (보스방 묶음에서 끝냄) `one_way` `shadow_curtain` `seal_door` |
 | ⬜ | G4. 스위치 · 상자 | `lever` `crystal_switch` `bolt_trap` `chest` |
 | ⬜ | I1. 광석 · 숫돌 | `ore` `rare_ore` `engraving` `whetstone` |
 | ⬜ | I2. 핵 | `core_crystal` `core_temple` `core_nest` |
@@ -315,9 +315,9 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | 상태 | 파일 | 크기 | 프롬프트 |
 |---|---|---|---|
 | ✅ | `lever_gate.png` | 32×64 | 녹슨 철창 (막대 4개 + 가로 띠 2개 + 리벳). 레버문·아레나 문 겸용, **1배**로 그림(플레이어와 같은 픽셀 크기), 문 왼쪽 위부터 반복. 가로 문(구덩이 뚜껑)은 90° 돌린 `lever_gate_h.png`. pixen `cd6dc40a…`는 돌 테두리·풀이 붙은 문 한 짝이라 세로로 안 이어져서 **직접 그림** |
-| ⬜ | `one_way.png` | 48×64 | `A section of a thick wooden plank door reinforced with iron bands, with a heavy bolt on one side only.` (한쪽 문 · 숏컷) |
-| ⬜ | `shadow_curtain.png` | 48×64 × 3프레임 | `A section of a curtain of drifting black shadow mist.` → 3프레임 느린 일렁임 (그림자 장막) |
-| ⬜ | `seal_door.png` | 192×256 | `A massive sealed ancient royal gate of golden-ochre stone, carved rune circle in the center with three empty round sockets for cores.` (봉인문, 크기 고정) |
+| ✅ | `one_way.png` | 48×64 (+ 좌우 뒤집은 `one_way_l.png`) | 한쪽 문 · 숏컷. 방의 문이 48×200·48×300이라 철창처럼 **1배**로 위에서부터 세로 반복 (`config.ONE_WAY_TEXTURE`), 빗장이 `open_from` 쪽에 오게 `open_from: left`면 `_l`. 열리는 쪽 밝은 띠(코드)는 그대로. pixen job `a9881e90-1293-46d3-8eed-cbb78767223b` (`A vertical section of an old wooden plank door filling the whole canvas edge to edge: warm medium brown wooden planks (RGB 130,90,55) ... two horizontal dark gray iron bands with round rivets, a heavy iron bolt latch on the right side only ... Must tile seamlessly top and bottom.`, lineless). 첫 판(`d6a5ef69…`)은 나무가 거의 검은 남색이라 버림. 위아래 끝의 짧은 판자 조각이 이어지지 않아서 줄을 다시 붙임: 띠 → 빗장 판자 → 띠 → 민 판자(오른쪽 판자는 빗장 없는 줄로) = 64줄 |
+| ✅ | `shadow_curtain.png` | 48×36 × 3프레임 (가로 시트 144×36) | 그림자 장막. 방의 장막이 폭 32·40·48이라 **1배**로 왼쪽 위부터 반복 (`config.SHADOW_CURTAIN_IMAGE`, `tiles.fill`의 `frames`·`frame`), `SHADOW_CURTAIN.frame` 0.35초마다 다음 칸. pixen job `c53d1a2b-a306-4448-84a3-b9a71364d471` 48×64 (`A vertical section of a hanging curtain of drifting black shadow mist filling the whole canvas edge to edge: wispy vertical strands and tendrils of very dark navy and deep violet smoke (RGB 25,20,45 and 90,70,140) ...`, lineless). 아래쪽에 밑단이 있어 위 46줄만 쓰고, 위 10줄을 크로스페이드해 36줄 세로 반복, 밝기 ×0.7, 불투명도 225. 프레임은 스크립트로 12줄씩 아래로 굴림 (흘러내림) |
+| ✅ | `seal_door.png` | 200×64 | 봉인문. 하나뿐인 봉인문(R1_08 → R6 묘실)이 200×64 **가로 바닥 문**이라 그 크기로 뽑아 **1배**로 문에 맞춰 그림 (`config.SEAL_IMAGE`). pixen job `802efb0c-f3e2-433e-b8cd-c605d25503b1` (`A massive horizontal sealed ancient royal stone gate slab filling the whole canvas edge to edge, golden-ochre carved stone (RGB 150,115,55) with a raised darker carved border frame, a long engraved band of ancient rune carvings running along the middle, three evenly spaced round carved ring frames in the center row ...`, single color outline, medium detail), 첫 판 그대로 (흰빛·빨강 0). 링 중심 x 56·100·143에 맞춰 `SEAL` slot_gap 64→44, slot_r 18→13. 그림이 있으면 빈 홈은 그림의 링이고, 끼운 핵만 코드가 링 안에 그림 |
 | ⬜ | `lever.png` | 48×64 × 2프레임 | `A simple iron wall lever on a stone base.` 1프레임 손잡이 왼쪽, 2프레임 오른쪽 |
 | ⬜ | `crystal_switch.png` | 40×180 × 2프레임 | `A tall violet crystal pillar switch with facets.` 1프레임 어둡게, 2프레임 안에서 빛남 (수정 스위치, 40×180으로 뽑음) |
 | ⬜ | `bolt_trap.png` | 56×96 | `A wall-mounted ancient crossbow trap in a stone housing, the bolt slot facing right.` (쇠뇌 함정) |
