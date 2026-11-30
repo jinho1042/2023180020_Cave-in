@@ -896,7 +896,8 @@ class Player:
         if self.attack_dir == 'up':
             l, b = self.x - w / 2, self.y + config.PLAYER_H
         elif self.attack_dir == 'down':
-            l, b = self.x - w / 2, self.y - h
+            dx, top = config.ATTACK_DOWN_OFFSET
+            l, b = self.x + self.face_dir * dx - w / 2, self.y + top - h
         else:
             half_w = config.PLAYER_W / 2
             l = self.x + half_w if self.face_dir > 0 else self.x - half_w - w
@@ -1189,16 +1190,51 @@ class Player:
 
     def sprite_anim(self):
         # (시트 이름, 고정 프레임 또는 None=시간으로 돌림). 시트가 없는 상태는 None (도형으로 그린다)
-        if (self.dead or self.sitting
-                or self.is_skill_active() or self.is_breaking() or self.is_dashing()
-                or self.is_parrying() or self.is_parry_stunned() or self.is_hard_landing()
-                or self.is_wall_sliding() or self.is_hit()
-                or self.is_mending() or self.break_charging):
-            return None
+        # loop_t = 그 그림을 시작한 뒤 지난 시간 (update에서 그림 이름이 같으면 누적)
+        if self.dead:
+            return 'dead', sprite_frame(config.PLAYER_SPRITES['dead']['durations'], self.loop_t, loop=False)
+        if self.blackout:
+            return 'blackout', sprite_frame(config.PLAYER_SPRITES['blackout']['durations'], self.loop_t, loop=False)
+        if self.sitting:
+            return 'rest', None
+        if self.is_mending():
+            return 'mend', None
+        if self.is_hit():
+            elapsed = config.PLAYER_HIT_STUN - self.hit_timer
+            return 'hit', sprite_frame(config.PLAYER_SPRITES['hit']['durations'], elapsed, loop=False)
+        if self.is_parry_stunned():
+            elapsed = config.PARRY_FAIL_STUN - self.parry_stun_timer
+            return 'parry_stun', sprite_frame(config.PLAYER_SPRITES['parry_stun']['durations'], elapsed, loop=False)
+        if self.is_parrying():
+            elapsed = self.parry_window - self.parry_timer
+            return 'parry', sprite_frame(config.PLAYER_SPRITES['parry']['durations'], elapsed, loop=False)
+        if self.is_casting():
+            elapsed = config.SKILL_CAST_TIME - self.cast_timer
+            return 'cast', sprite_frame(config.PLAYER_SPRITES['cast']['durations'], elapsed, loop=False)
+        if self.rockfall:
+            # loop_t = 낙하 그림을 시작한 뒤 지난 시간 (update에서 그림 이름이 같으면 누적)
+            return 'rockfall', sprite_frame(config.PLAYER_SPRITES['rockfall']['durations'], self.loop_t, loop=False)
+        if self.break_charging:
+            return 'break_charge', None
+        if self.breaking:
+            return 'break_dash', None
+        if self.is_hard_landing():
+            elapsed = config.HARD_LAND_LOCK - self.hard_land_timer
+            return 'hard_land', sprite_frame(config.PLAYER_SPRITES['hard_land']['durations'], elapsed, loop=False)
         if self.attack_anim > 0:
+            # 대시 중 공격도 공격 그림이 먼저 (맞히는 모습이 보이게)
             name = self.attack_sprite()
             elapsed = self.sprite_time(name) - self.attack_anim
             return name, sprite_frame(config.PLAYER_SPRITES[name]['durations'], elapsed, loop=False)
+        if self.is_dashing():
+            name = 'shadow_dash' if self.is_shadow_dashing() else 'dash'
+            elapsed = config.DASH_TIME - self.dash_timer
+            return name, sprite_frame(config.PLAYER_SPRITES[name]['durations'], elapsed, loop=False)
+        if self.is_wall_sliding():
+            return 'wall_slide', None
+        if self.wall_jump_lock > 0:
+            elapsed = config.WALL_JUMP_LOCK - self.wall_jump_lock
+            return 'wall_jump', sprite_frame(config.PLAYER_SPRITES['wall_jump']['durations'], elapsed, loop=False)
         if not self.on_ground:
             return 'jump', 0 if self.vy > 0 else 1   # 1번 상승, 2번 낙하
         return ('idle' if self.vx == 0 else 'run'), None
@@ -1236,6 +1272,7 @@ class Player:
         self.draw_shadow_trail()
         anim = self.sprite_anim()
         if anim and not self.is_blink_hidden() and self.draw_sprite(*anim):
+            self.draw_rings()
             if game_world.show_hitbox:
                 camera.draw_rect(*self.get_bb(), *config.COLOR_DEBUG_BODY)
             return
@@ -1280,6 +1317,14 @@ class Player:
             camera.draw_rect(eye_x - eye / 2, t - eye * 3, eye_x + eye / 2, t - eye * 2, *config.COLOR_TEXT, filled=True)
             if attack_bb:
                 camera.draw_rect(*self.slash_rect(attack_bb), *self.pickaxe_color(), filled=True)
+        self.draw_rings()
+        if game_world.show_hitbox:
+            camera.draw_rect(l, b, r, t, *config.COLOR_DEBUG_BODY)
+            if attack_bb:
+                camera.draw_rect(*attack_bb, *config.COLOR_DEBUG_ATTACK)
+
+    def draw_rings(self):
+        # 숨 고르기·돌파 충전 점 고리 (시트로 그릴 때도 덧그린다)
         if self.is_mending():
             # 숨 고르기: 몸 둘레 점 고리가 완료에 가까울수록 조여든다
             ring = config.MEND_RING
@@ -1294,10 +1339,6 @@ class Player:
             radius = ring['radius'][0] + (ring['radius'][1] - ring['radius'][0]) * k
             color = config.COLOR_BREAK_READY if k >= 1 else config.COLOR_PLAYER_BREAK
             effect.draw_ring(self.x, self.y + config.PLAYER_H / 2, radius, radius, ring['dots'], ring['size'], color)
-        if game_world.show_hitbox:
-            camera.draw_rect(l, b, r, t, *config.COLOR_DEBUG_BODY)
-            if attack_bb:
-                camera.draw_rect(*attack_bb, *config.COLOR_DEBUG_ATTACK)
 
     def get_bb(self):
         half_w = config.PLAYER_W / 2

@@ -72,7 +72,9 @@ COLOR_WATER_SURFACE = (120, 220, 225)
 ATTACK_COOLDOWN = 0.41
 ATTACK_COOLDOWN_QUICK = 0.25   # 각인 '빠른 손놀림'
 ATTACK_ACTIVE = 0.1
-ATTACK_HITBOX = dict(side=(80, 50), up=(60, 85), down=(60, 85))  # (w, h) px
+ATTACK_HITBOX = dict(side=(80, 50), up=(60, 85), down=(60, 100))  # (w, h) px
+# 아래 공격 hitbox 위치: 가운데를 바라보는 쪽으로 x, 위쪽을 발보다 y만큼 높게 (곡괭이가 앞쪽 아래로 내리찍는 그림에 맞춤)
+ATTACK_DOWN_OFFSET = (10, 30)   # px. 발 아래로는 h - y = 70px
 ATTACK_RANGE_LONG = 1.25   # 각인 '긴 자루' (닿는 길이: 옆 공격 w, 위·아래 공격 h)
 PICKAXE_DAMAGE = [5, 9, 13, 17, 21]   # 곡괭이 Lv1~5
 ATTACK_RECOIL = 60         # px, 옆 공격 적중 시 플레이어가 밀리는 거리
@@ -212,6 +214,35 @@ PLAYER_ATTACK_DURATIONS = [0.03, 0.07, 0.2]
 PLAYER_SPRITES = {'idle': dict(path='assets/images/player/idle.png', durations=[0.15] * 4),
                   'run': dict(path='assets/images/player/run.png', durations=[0.1] * 6),
                   'jump': dict(path='assets/images/player/jump.png', durations=[0, 0]),   # 상승·낙하 프레임 고정
+                  # 강착지: 웅크림 → 일어남 → 섬. 합이 HARD_LAND_LOCK(입력 잠금)과 같다
+                  'hard_land': dict(path='assets/images/player/hard_land.png', durations=[0.1, 0.08, 0.07]),
+                  # 대시·그림자 질풍: 합이 DASH_TIME과 같다. 그림자는 대시 그림을 남색 실루엣으로 바꾼 것
+                  'dash': dict(path='assets/images/player/dash.png', durations=[0.08, 0.08, 0.09]),
+                  'shadow_dash': dict(path='assets/images/player/shadow_dash.png', durations=[0.08, 0.08, 0.09]),
+                  # 돌파 충전·돌진: 길이가 정해지지 않은 상태라 반복한다
+                  'break_charge': dict(path='assets/images/player/break_charge.png', durations=[0.12] * 3),
+                  'break_dash': dict(path='assets/images/player/break_dash.png', durations=[0.05] * 3),
+                  # 벽 매달리기: 곡괭이를 머리 위로 들어 벽에 박은 자세 반복. 벽점프: 합이 WALL_JUMP_LOCK과 같다 (뒤는 jump)
+                  'wall_slide': dict(path='assets/images/player/wall_slide.png', durations=[0.2, 0.2]),
+                  'wall_jump': dict(path='assets/images/player/wall_jump.png', durations=[0.05, 0.07]),
+                  # 룬 시전: 손을 앞으로 내밂. 합이 SKILL_CAST_TIME과 같다
+                  'cast': dict(path='assets/images/player/cast.png', durations=[0.04, 0.06, 0.1]),
+                  # 낙반 낙하: 곡괭이를 들었다가 아래로 내리꽂고, 착지까지 마지막 프레임 유지
+                  'rockfall': dict(path='assets/images/player/rockfall.png', durations=[0.05, 0.05, 0.1]),
+                  # 패링: 손잡이를 가슴 앞에 가로로 들어 막음. 판정 시간(각인으로 바뀜) 동안 마지막 프레임 유지
+                  'parry': dict(path='assets/images/player/parry.png', durations=[0.04, 0.11]),
+                  # 헛패링 경직: 곡괭이를 땅으로 늘어뜨리고 휘청임. 합이 PARRY_FAIL_STUN과 같다
+                  'parry_stun': dict(path='assets/images/player/parry_stun.png', durations=[0.1, 0.15, 0.15]),
+                  # 피격: 움찔 → 상체가 뒤로 젖혀짐. 합이 PLAYER_HIT_STUN과 같다
+                  'hit': dict(path='assets/images/player/hit.png', durations=[0.1, 0.15]),
+                  # 숨 고르기: 한쪽 무릎을 꿇고 가슴에 손을 얹은 채 숨쉬기 반복
+                  'mend': dict(path='assets/images/player/mend.png', durations=[0.2] * 4),
+                  # 의자에 앉아 쉬기: 앉은 자세에서 상체가 오르내림 반복
+                  'rest': dict(path='assets/images/player/rest.png', durations=[0.6, 0.6]),
+                  # 숨 게이트 기절: 숙임 → 무릎 → 엎어짐. 합이 BREATH_GATE_BLACKOUT_FADE와 같고, 뒤는 마지막 프레임 유지
+                  'blackout': dict(path='assets/images/player/blackout.png', durations=[0.2, 0.25, 0.25, 0.3]),
+                  # 사망: 무너져 엎드림. 합이 DEATH_DELAY와 같고, 마지막 프레임(엎드림)을 가장 오래 보여 준다
+                  'dead': dict(path='assets/images/player/dead.png', durations=[0.1, 0.1, 0.1, 0.15, 0.15, 0.9]),
                   **{name: dict(path=f'assets/images/player/{name}.png', durations=PLAYER_ATTACK_DURATIONS,
                                 trail=f'assets/images/player/{name}_trail.png')
                      for name in ('attack_a', 'attack_b', 'attack_up', 'attack_down')}}
