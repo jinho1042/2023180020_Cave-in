@@ -682,7 +682,13 @@ ENEMY_SPRITES = {
     'king': dict(cell=256,
                  idle=dict(path='assets/images/king/idle.png', durations=[0.25] * 4),
                  walk=dict(path='assets/images/king/walk.png', durations=[0.15] * 4),
-                 slash=dict(path='assets/images/king/slash.png', durations=[0.1] * 4)),
+                 slash=dict(path='assets/images/king/slash.png', durations=[0.1] * 4),
+                 # leap = 검을 몸 뒤로 당기고 반대 팔을 앞으로 → 숙이며 내밂 → 찌르며 날아감(2·3) → 깊이 숙인 착지(4)
+                 leap=dict(path='assets/images/king/leap.png', durations=[0.1] * 5),
+                 # spear = 왼팔을 어깨 뒤로 젖힘(손 위 빛 창은 코드) → 머리 위로 휘두름 → 팔을 앞으로 뻗음(후딜레이도 유지)
+                 spear=dict(path='assets/images/king/spear.png', durations=[0.1] * 4),
+                 # sweep = 깊이 웅크려 검끝을 바닥에 댐 → 끌어당김 → 발목 높이로 뻗음 → 일어섬
+                 sweep=dict(path='assets/images/king/sweep.png', durations=[0.1] * 4)),
 }
 # 동굴 박쥐 (← v2 플라잉 몹): 플레이어 머리 위 hover_height에 떠 있다가 급강하. dive_time 동안(착지하면 즉시) 몸 전체가 공격 판정
 BAT = dict(hp=10, speed=150, dive_speed=600, damage=1, telegraph=0.5, ore=3,
