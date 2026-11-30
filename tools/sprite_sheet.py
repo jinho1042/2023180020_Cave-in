@@ -1,9 +1,10 @@
 # 픽셀아트 프레임 PNG 여러 장 → 가로 한 줄 시트 (docs/프롬프트_픽셀아트.md 0.1 규칙)
-# 사용: python tools/sprite_sheet.py <출력.png> <프레임1.png> <프레임2.png> ... [--foot 41,72] [--cell 128]
+# 사용: python tools/sprite_sheet.py <출력.png> <프레임1.png> <프레임2.png> ... [--foot 41,72] [--cell 128] [--no-trail]
 #   --foot: 원본 캔버스 안 발바닥 위치(x, 맨 아래 y). 같은 캐릭터의 모든 동작에 같은 값을 써야 그림이 튀지 않는다
 #           (플레이어 PixelLab 84×84 캔버스 = 41,72)
 #   흰 휘두름 궤적(RGB 모두 235 이상, 진한 하늘색 테두리)은 몸 시트에서 빼서 <출력>_trail.png로 따로 저장한다.
 #   게임은 궤적 시트에 곡괭이 레벨 색을 곱해 그린다 (흰색은 예고 전용, 14.5)
+#   --no-trail: 궤적 분리 없이 원본 그대로 붙인다 (적의 흰 이빨·발톱처럼 궤적이 아닌 흰 점이 있을 때)
 import argparse
 import os
 
@@ -45,6 +46,7 @@ def main():
     ap.add_argument('frames', nargs='+')
     ap.add_argument('--foot', default='41,72')
     ap.add_argument('--cell', type=int, default=128)
+    ap.add_argument('--no-trail', action='store_true')
     a = ap.parse_args()
     foot_x, bottom = map(int, a.foot.split(','))
     cell = a.cell
@@ -52,7 +54,11 @@ def main():
     trail_sheet = body_sheet.copy()
     has_trail = False
     for i, f in enumerate(a.frames):
-        body, trail = split(f)
+        if a.no_trail:
+            body = Image.open(f).convert('RGBA')
+            trail = Image.new('RGBA', body.size, (0, 0, 0, 0))
+        else:
+            body, trail = split(f)
         pos = (i * cell + cell // 2 - foot_x, cell - bottom)
         body_sheet.alpha_composite(body, pos)
         trail_sheet.alpha_composite(trail, pos)
