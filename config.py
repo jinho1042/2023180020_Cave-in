@@ -233,6 +233,8 @@ PLAYER_SPRITES = {'idle': dict(path='assets/images/player/idle.png', durations=[
                   'parry': dict(path='assets/images/player/parry.png', durations=[0.04, 0.11]),
                   # 헛패링 경직: 곡괭이를 땅으로 늘어뜨리고 휘청임. 합이 PARRY_FAIL_STUN과 같다
                   'parry_stun': dict(path='assets/images/player/parry_stun.png', durations=[0.1, 0.15, 0.15]),
+                  # 피격: 움찔 → 상체가 뒤로 젖혀짐. 합이 PLAYER_HIT_STUN과 같다
+                  'hit': dict(path='assets/images/player/hit.png', durations=[0.1, 0.15]),
                   **{name: dict(path=f'assets/images/player/{name}.png', durations=PLAYER_ATTACK_DURATIONS,
                                 trail=f'assets/images/player/{name}_trail.png')
                      for name in ('attack_a', 'attack_b', 'attack_up', 'attack_down')}}
