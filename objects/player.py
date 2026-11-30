@@ -80,6 +80,7 @@ class Player:
         self.attack_active = 0.0
         self.attack_cooldown = 0.0
         self.swing_alt = False     # 옆 공격 모션 두 가지를 번갈아 (판정은 같음)
+        self.attack_anim = 0.0     # 공격 그림 남은 시간 (판정 attack_active와 따로 센다)
         self.swing_count = 0
         self.swing_landed = False  # 이번 휘두름이 무언가를 맞혔는가 (반동·포고는 휘두름당 1번)
         self.swing_strong = False  # 이번 휘두름이 세 번째 일격인가
@@ -589,6 +590,7 @@ class Player:
             self.attack_dir = 'side'
             self.swing_alt = not self.swing_alt
         self.attack_active = config.ATTACK_ACTIVE
+        self.attack_anim = self.sprite_time(self.attack_sprite())
         self.attack_cooldown = engravings.attack_cooldown()
         self.attack_hits.clear()
         self.swing_landed = False
@@ -901,6 +903,7 @@ class Player:
         self.hit_timer = max(0, self.hit_timer - dt)
         self.hard_land_timer = max(0, self.hard_land_timer - dt)
         self.attack_active = max(0, self.attack_active - dt)
+        self.attack_anim = max(0, self.attack_anim - dt)
         self.attack_cooldown = max(0, self.attack_cooldown - dt)
         self.since_last_strike += dt
         self.dash_strike_timer = max(0, self.dash_strike_timer - dt)
@@ -1170,12 +1173,28 @@ class Player:
         if (self.dead or self.sitting
                 or self.is_skill_active() or self.is_breaking() or self.is_dashing()
                 or self.is_parrying() or self.is_parry_stunned() or self.is_hard_landing()
-                or self.is_wall_sliding() or self.is_hit() or self.is_attacking()
+                or self.is_wall_sliding() or self.is_hit()
                 or self.is_mending() or self.break_charging):
             return None
+        if self.attack_anim > 0:
+            name = self.attack_sprite()
+            spec = config.PLAYER_SPRITES[name]
+            elapsed = self.sprite_time(name) - self.attack_anim
+            return name, min(spec['frames'] - 1, int(elapsed / spec['frame_time']))
         if not self.on_ground:
             return 'jump', 0 if self.vy > 0 else 1   # 1번 상승, 2번 낙하
         return ('idle' if self.vx == 0 else 'run'), None
+
+    def attack_sprite(self):
+        # 옆 공격은 swing_alt로 두 모션을 번갈아 (attack_a = 위에서 앞으로, attack_b = 아래에서 앞으로)
+        if self.attack_dir == 'side':
+            return 'attack_a' if self.swing_alt else 'attack_b'
+        return 'attack_' + self.attack_dir
+
+    @staticmethod
+    def sprite_time(name):
+        spec = config.PLAYER_SPRITES[name]
+        return spec['frames'] * spec['frame_time']
 
     def draw_sprite(self, name, frame=None):
         # 성공하면 True. 이미지는 처음 그릴 때 한 번만 불러온다 (헤드리스 측정은 draw를 부르지 않음)

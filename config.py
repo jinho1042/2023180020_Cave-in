@@ -203,7 +203,12 @@ PLAYER_W, PLAYER_H = PLAYER_SIZE
 PLAYER_SPRITE_CELL = 128   # px
 PLAYER_SPRITES = {'idle': dict(path='assets/images/player/idle.png', frames=4, frame_time=0.15),
                   'run': dict(path='assets/images/player/run.png', frames=6, frame_time=0.1),
-                  'jump': dict(path='assets/images/player/jump.png', frames=2, frame_time=0)}   # 상승·낙하 프레임 고정
+                  'jump': dict(path='assets/images/player/jump.png', frames=2, frame_time=0),   # 상승·낙하 프레임 고정
+                  # 공격: 시작부터 한 번 재생. 2번 프레임(내려치는 순간)이 판정 ATTACK_ACTIVE 안에 들도록
+                  'attack_a': dict(path='assets/images/player/attack_a.png', frames=3, frame_time=0.05),
+                  'attack_b': dict(path='assets/images/player/attack_b.png', frames=3, frame_time=0.05),
+                  'attack_up': dict(path='assets/images/player/attack_up.png', frames=3, frame_time=0.05),
+                  'attack_down': dict(path='assets/images/player/attack_down.png', frames=3, frame_time=0.05)}
 # 강착지 큰 먼지: 발밑에서 좌우로 퍼진다
 HARD_LAND_DUST = dict(count=16, speed=(120, 320), life=0.35, size=7, color=(150, 140, 120),
                       spread=30)   # 도, 바닥에서 위로 퍼지는 최대 각도
