@@ -22,13 +22,24 @@ safe_zones = []
 class EnemyCorpse:
     # 적 사망 그림 (config.ENEMY_SPRITES의 dead): 죽은 자리에서 한 번 재생하고 마지막 프레임을 hold초 보인 뒤 사라진다
     # 판정·충돌 없음 (그림만). 방을 나가면 game_world.clear()로 같이 지워진다
-    def __init__(self, x, y, face_dir, spec, cell):
-        self.x, self.y, self.face_dir = x, y, face_dir
+    # spec의 fall이 True면 (공중 적) 중력으로 떨어져 바닥에 멈춘다. draw_dy = 몸 아래 → 그림 기준점 (EnemyBase.sprite_dy)
+    def __init__(self, enemy, spec, cell):
+        self.x, self.y, self.face_dir = enemy.x, enemy.y, enemy.face_dir
+        self.w, self.h, self.platforms = enemy.w, enemy.h, enemy.platforms
+        self.draw_dy = enemy.sprite_dy()
         self.spec, self.cell = spec, cell
         self.t = 0.0
+        self.vy = 0.0
 
     def update(self):
-        self.t += game_framework.frame_time
+        dt = game_framework.frame_time
+        self.t += dt
+        if self.spec.get('fall'):
+            self.vy = max(self.vy + config.GRAVITY * dt, config.MAX_FALL_SPEED)
+            prev_y = self.y
+            self.y += self.vy * dt
+            self.y, self.vy, _ = terrain.resolve_y(self.x, prev_y, self.y, self.vy, self.w, self.h, self.platforms)
+            self.y = max(0, self.y)
         if self.t >= sum(self.spec['durations']) + self.spec['hold']:
             game_world.remove_object(self)
 
@@ -36,7 +47,7 @@ class EnemyCorpse:
         image = sprite_image(self.spec['path'])
         if image:
             frame = sprite_frame(self.spec['durations'], self.t, loop=False)
-            draw_frame(image, frame, self.cell, self.x, self.y, self.face_dir)
+            draw_frame(image, frame, self.cell, self.x, self.y + self.draw_dy, self.face_dir)
 
 
 def set_safe_zones(bbs):
@@ -94,6 +105,7 @@ class EnemyBase:
         self.dmg_mult = 1.0     # [v2] 루트 난이도 피해 배율 (apply_difficulty)
         self.zone_blocked = False  # 이번 프레임에 안전지대 경계에 막혔는가
         self.walk_t = 0.0          # walk 시트를 돌린 시간 (움직이는 동안만 흐른다)
+        self.anim_t = 0.0          # 계속 흐르는 시간 (박쥐 날갯짓처럼 멈춰 있어도 도는 시트)
 
     def choose_attacks(self):
         # 서브클래스가 이번에 쓸 Attack 목록을 돌려준다
@@ -204,7 +216,7 @@ class EnemyBase:
         dead = self.sprite_spec('dead')
         if dead and sprite_image(dead['path']):
             cell = config.ENEMY_SPRITES[self.sprite_key]['cell']
-            game_world.add_object(EnemyCorpse(self.x, self.y, self.face_dir, dead, cell), config.DEPTH_ENEMY)
+            game_world.add_object(EnemyCorpse(self, dead, cell), config.DEPTH_ENEMY)
         pickup.spill(self.x, self.y + self.h / 2, self.ore, self.player)
 
     def update(self):
@@ -216,6 +228,7 @@ class EnemyBase:
         self.state_timer -= dt
         self.update_ai()
         self.move(dt)
+        self.anim_t += dt
         if self.vx:
             self.walk_t += dt
 
@@ -285,7 +298,7 @@ class EnemyBase:
     def body_color(self):
         if self.state == STAGGER:
             return config.COLOR_ENEMY_STAGGER
-        if self.state == TELEGRAPH and int(self.state_timer / config.TELEGRAPH_BLINK) % 2 == 0:
+        if self.telegraph_flash_on():
             return self.telegraph_color()
         return self.color
 
@@ -316,18 +329,42 @@ class EnemyBase:
         image = sprite_image(self.sprite_spec(name)['path'])
         if image is None:
             return False
-        draw_frame(image, frame, config.ENEMY_SPRITES[self.sprite_key]['cell'], self.x, self.y, self.face_dir)
+        cell = config.ENEMY_SPRITES[self.sprite_key]['cell']
+        y = self.y + self.sprite_dy()
+        draw_frame(image, frame, cell, self.x, y, self.face_dir)
+        if self.telegraph_flash_on():
+            # 예고 번쩍임: 같은 그림을 예고 색으로 더해 한 번 더 그린다 (흰/빨강, 14.5)
+            SDL_SetTextureBlendMode(image.texture, SDL_BLENDMODE_ADD)
+            SDL_SetTextureColorMod(image.texture, *self.telegraph_color())
+            draw_frame(image, frame, cell, self.x, y, self.face_dir)
+            SDL_SetTextureColorMod(image.texture, 255, 255, 255)
+            SDL_SetTextureBlendMode(image.texture, SDL_BLENDMODE_BLEND)
+        if self.state == TELEGRAPH and not self.attack.parryable:
+            self.draw_alert(self.get_bb()[3])
         return True
+
+    def sprite_dy(self):
+        # 몸 아래(self.y) → 시트 기준점(셀 맨 아래 가운데) 높이 차. 공중 적(anchor 'center')은 몸 중심이 셀 가운데 (0.1)
+        sheets = config.ENEMY_SPRITES.get(self.sprite_key, {})
+        if sheets.get('anchor') == 'center':
+            return self.h / 2 - sheets['cell'] / 2
+        return 0
+
+    def telegraph_flash_on(self):
+        # 예고 중 번쩍임이 켜진 순간인가 (도형은 몸 색, 시트는 덧칠로 보여 준다)
+        return self.state == TELEGRAPH and int(self.state_timer / config.TELEGRAPH_BLINK) % 2 == 0
 
     def draw(self):
         real_x = self.x
         self.x += self.shake_offset()
-        if not self.draw_sprite():
+        drawn_sprite = self.draw_sprite()
+        if not drawn_sprite:
             self.draw_body()
         self.x = real_x
 
         attack_bb = self.get_attack_bb()
-        if attack_bb:
+        if attack_bb and not drawn_sprite:
+            # 도형일 때만 공격 판정 칸을 칠한다 (시트는 공격 그림으로 보여 준다)
             camera.draw_rect(*attack_bb, *config.COLOR_ENEMY_SLASH, filled=True)
         if game_world.show_hitbox:
             camera.draw_rect(*self.get_bb(), *config.COLOR_DEBUG_BODY)
@@ -343,12 +380,16 @@ class EnemyBase:
         camera.draw_rect(eye_x - eye / 2, t - eye * 3, eye_x + eye / 2, t - eye * 2, *config.COLOR_TEXT, filled=True)
 
         if self.state == TELEGRAPH and not self.attack.parryable:
-            # 패링 불가 공격은 머리 위 '!' 표시
-            camera.draw_rect(self.x - eye / 2, t + eye * 2, self.x + eye / 2, t + eye * 5,
-                           *config.COLOR_UNPARRYABLE, filled=True)
-            camera.draw_rect(self.x - eye / 2, t + eye / 2, self.x + eye / 2, t + eye * 1.5,
-                           *config.COLOR_UNPARRYABLE, filled=True)
+            self.draw_alert(t)
         self.draw_weapon(l, b, r, t)
+
+    def draw_alert(self, t):
+        # 패링 불가 공격은 머리(t) 위 '!' 표시
+        eye = self.w / 8
+        camera.draw_rect(self.x - eye / 2, t + eye * 2, self.x + eye / 2, t + eye * 5,
+                         *config.COLOR_UNPARRYABLE, filled=True)
+        camera.draw_rect(self.x - eye / 2, t + eye / 2, self.x + eye / 2, t + eye * 1.5,
+                         *config.COLOR_UNPARRYABLE, filled=True)
 
     def draw_weapon(self, l, b, r, t):
         if self.state == WINDUP:

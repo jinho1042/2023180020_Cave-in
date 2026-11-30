@@ -5,7 +5,8 @@ from pico2d import *
 import config
 import game_framework
 import game_world
-from objects.enemy_base import ACTIVE, CHASE, RECOVER, Attack, EnemyBase
+from objects.enemy_base import ACTIVE, CHASE, FLINCH, RECOVER, TELEGRAPH, WINDUP, Attack, EnemyBase
+from objects.sprite import sprite_frame
 from systems import camera, terrain
 
 STATS = config.BAT
@@ -13,6 +14,7 @@ STATS = config.BAT
 
 class Bat(EnemyBase):
     # 동굴 박쥐 (10.2, ← v2 플라잉 몹): 중력 없이 플레이어 머리 위로 이동해 급강하 돌진 (흰색 예고). 패링당하면 즉시 격추
+    sprite_key = 'bat'   # fly·dive·stagger·dead 시트 (docs/프롬프트_픽셀아트.md 2.2)
     def __init__(self, x, y, player, platforms):
         super().__init__(x, y, STATS, player, platforms)
         self.hover_height = STATS['hover_height']
@@ -60,6 +62,17 @@ class Bat(EnemyBase):
 
     def on_parried(self):
         self.die()
+
+    def sprite_anim(self):
+        # 예고·공격 모션 = 날개 접기(dive 0번), 돌진 = dive 1번, 움찔 = stagger, 그 밖에는 날갯짓
+        if self.state in (TELEGRAPH, WINDUP):
+            return 'dive', 0
+        if self.state == ACTIVE:
+            return 'dive', 1
+        if self.state == FLINCH:
+            spec = self.sprite_spec('stagger')
+            return 'stagger', sprite_frame(spec['durations'], config.ENEMY_FLINCH_TIME - self.state_timer, loop=False)
+        return 'fly', sprite_frame(self.sprite_spec('fly')['durations'], self.anim_t, loop=True)
 
     def move(self, dt):
         if self.state == ACTIVE:
