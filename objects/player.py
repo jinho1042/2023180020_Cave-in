@@ -1191,7 +1191,7 @@ class Player:
     def sprite_anim(self):
         # (시트 이름, 고정 프레임 또는 None=시간으로 돌림). 시트가 없는 상태는 None (도형으로 그린다)
         if (self.dead or self.sitting
-                or self.is_skill_active() or self.is_breaking() or self.is_dashing()
+                or self.is_skill_active() or self.is_breaking()
                 or self.is_parrying() or self.is_parry_stunned()
                 or self.is_wall_sliding() or self.is_hit()
                 or self.is_mending() or self.break_charging):
@@ -1200,8 +1200,13 @@ class Player:
             elapsed = config.HARD_LAND_LOCK - self.hard_land_timer
             return 'hard_land', sprite_frame(config.PLAYER_SPRITES['hard_land']['durations'], elapsed, loop=False)
         if self.attack_anim > 0:
+            # 대시 중 공격도 공격 그림이 먼저 (맞히는 모습이 보이게)
             name = self.attack_sprite()
             elapsed = self.sprite_time(name) - self.attack_anim
+            return name, sprite_frame(config.PLAYER_SPRITES[name]['durations'], elapsed, loop=False)
+        if self.is_dashing():
+            name = 'shadow_dash' if self.is_shadow_dashing() else 'dash'
+            elapsed = config.DASH_TIME - self.dash_timer
             return name, sprite_frame(config.PLAYER_SPRITES[name]['durations'], elapsed, loop=False)
         if not self.on_ground:
             return 'jump', 0 if self.vy > 0 else 1   # 1번 상승, 2번 낙하

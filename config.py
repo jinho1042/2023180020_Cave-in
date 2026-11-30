@@ -216,6 +216,9 @@ PLAYER_SPRITES = {'idle': dict(path='assets/images/player/idle.png', durations=[
                   'jump': dict(path='assets/images/player/jump.png', durations=[0, 0]),   # 상승·낙하 프레임 고정
                   # 강착지: 웅크림 → 일어남 → 섬. 합이 HARD_LAND_LOCK(입력 잠금)과 같다
                   'hard_land': dict(path='assets/images/player/hard_land.png', durations=[0.1, 0.08, 0.07]),
+                  # 대시·그림자 질풍: 합이 DASH_TIME과 같다. 그림자는 대시 그림을 남색 실루엣으로 바꾼 것
+                  'dash': dict(path='assets/images/player/dash.png', durations=[0.08, 0.08, 0.09]),
+                  'shadow_dash': dict(path='assets/images/player/shadow_dash.png', durations=[0.08, 0.08, 0.09]),
                   **{name: dict(path=f'assets/images/player/{name}.png', durations=PLAYER_ATTACK_DURATIONS,
                                 trail=f'assets/images/player/{name}_trail.png')
                      for name in ('attack_a', 'attack_b', 'attack_up', 'attack_down')}}
