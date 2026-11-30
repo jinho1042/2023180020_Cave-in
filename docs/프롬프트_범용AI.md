@@ -59,7 +59,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 
 | 상태 | 장 | 완료 | 비고 |
 |---|---|---|---|
-| 🔶 진행 중 | 1. 구역 배경 | 4 / 28 | R0 광산 완료. 다음: B1 R1 잊힌 회랑 |
+| 🔶 진행 중 | 1. 구역 배경 | 8 / 28 | R0 광산·R1 회랑 완료. 다음: B2 R2 이끼 동굴 |
 | ⬜ | 2. 구역 타일 | 0 / 21 | 코드가 아직 발판을 도형으로 그린다. T1에서 타일 그리기 코드도 만든다 |
 | ⬜ | 3. 환경 · 숨 | 0 / 11 | |
 | ⬜ | 4. 기믹 | 0 / 16 | |
@@ -72,7 +72,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | 상태 | 묶음 | 파일 |
 |---|---|---|
 | ✅ | B0. R0 광산 배경 | `bg/mine/` back · far · near_top · near_bottom |
-| ⬜ | B1. R1 잊힌 회랑 배경 | `bg/corridor/` 4장 |
+| ✅ | B1. R1 잊힌 회랑 배경 | `bg/corridor/` 4장 |
 | ⬜ | B2. R2 이끼 동굴 배경 | `bg/moss/` 4장 |
 | ⬜ | B3. R3 수정 광맥 배경 | `bg/crystal/` 4장 |
 | ⬜ | B4. R4 침수 신전 배경 | `bg/temple/` 4장 |
@@ -182,7 +182,10 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | ✅ | R0 광산 | `far` | `37ee57f9-a9cc-4283-a629-d052de00e063` (비계·도르래 탑·광차). 사람 실루엣 3개 `--erase 0,57,15,27 213,59,17,25 420,57,17,21`, `--seamless --haze 22,15,11,0.75` |
 | ✅ | R0 광산 | `near_top` | `563fb1a6-b408-42c7-8921-1e48169ca878` (밧줄·사슬·부러진 보). `--crop-y 0,92 --keep-edge top --seamless --dim 0.5 --desat 0.4` |
 | ✅ | R0 광산 | `near_bottom` | `8c36b1fa-2aba-4241-bd0a-857683d8f6b6` (돌무더기·광차·곡괭이). `--keep-edge bottom --seamless --dim 0.6 --desat 0.85` |
-| ⬜ | R1 잊힌 회랑 | `back` `far` `near_top` `near_bottom` | |
+| ✅ | R1 잊힌 회랑 | `back` | `dfacffa8-1f89-46cc-afec-c42f8f365da5` (벽: 무너진 아치·기울어진 기둥·돌무더기). 원본이 무채색 회색이라 `--dim 0.38 --haze 18,23,36,0.35`로 청회색을 입힘 (밝기 27) |
+| ✅ | R1 잊힌 회랑 | `far` | `cd7ae3e9-ec74-4281-8536-964afe2242ca` (위: 무너진 벽 띠 / 아래: 들보 밑 기둥·쓰러진 기둥 두 줄로 나옴). 아래 줄만 `--crop-y 70,121 --keep-edge bottom --seamless --haze 13,15,21,0.8` (기본 haze 색 = back 평균이면 벽보다 밝아 떠 보여서 더 어두운 색으로). 1차 `9878486d…`는 위 가장자리까지 꽉 차 화면 중간에 잘린 선이 생겨 버림 |
+| ✅ | R1 잊힌 회랑 | `near_top` | `a0b17e3d-4cb0-45b1-aea0-355dbe9dce6b` (천장 띠·매달린 돌·뿌리, 아래쪽에 바닥 줄이 딸려 옴). `--crop-y 0,64 --keep-edge top --seamless --dim 0.5 --desat 0.4`. 1차 `f6a14c53…`는 둥근 창 같은 원이 줄지어 버림 |
+| ✅ | R1 잊힌 회랑 | `near_bottom` | `0deb3f6f-59bb-4769-8cc3-458b6fae4a44` (무너진 돌·돌무더기·기둥 그루터기, 붉은 테두리 있음 → `--desat 0.85`로 사라짐). 발판처럼 보이는 네모 블록 `--erase 417,36,37,36 103,44,35,26`, `--keep-edge bottom --seamless --dim 0.6 --desat 0.85` |
 | ⬜ | R2 이끼 동굴 | 4장 | |
 | ⬜ | R3 수정 광맥 | 4장 | |
 | ⬜ | R4 침수 신전 | 4장 | |
@@ -192,6 +195,8 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 **알려진 문제**
 - R0 `near_top`·`near_bottom`은 빈 세로줄이 없어 좌우 반전으로 이었다 (2048px마다 대칭이 반복됨).
 - R0 `back`은 가로로 같은 칸이 반복되는 벽이라 좀 단조롭다. 화면 고정이라 움직여도 그대로다.
+- R1 `near_top`·`near_bottom`도 좌우 반전으로 이었다. R1 `far`는 세로 102px로 낮고 기둥이 비슷하게 반복된다.
+- Pixen 투명 띠는 **위아래 두 줄로 나뉜 그림**이 자주 나온다 (R1 `far`·`near_top`). 다시 뽑기 전에 `--crop-y`로 한 줄만 쓸 수 있는지 본다.
 
 ---
 
