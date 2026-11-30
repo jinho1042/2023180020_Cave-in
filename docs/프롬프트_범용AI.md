@@ -1,37 +1,34 @@
-# 범용 이미지 AI 프롬프트 (배경 · 타일 · 기믹 · 아이템 · 아이콘 · UI)
+# 배경 · 타일 · 기믹 · 아이템 · 아이콘 · UI 프롬프트 (PixelLab)
 
-> 대상: ChatGPT 이미지 생성, Gemini.
+> 대상: **PixelLab MCP** (`create_image_pixen` 등). 예전 판은 ChatGPT·Gemini용이었고, 2026-11-30에 PixelLab용으로 다시 썼다.
 > 기준: `개발문서v3.5.md` (12.2 구역 표, 12.6 기믹 목록, 8.2 룬, 8.4 각인, 14.1 HUD, 14.5 아트) · `config.py`의 `REGIONS` 색.
 > 플레이어·적·보스·NPC·투사체는 [프롬프트_픽셀아트.md](프롬프트_픽셀아트.md).
-> 이미지 연결은 T19에서 한다. 그 전까지 코드는 도형으로 그리므로, 파일은 아래 경로에 모아 두기만 하면 된다.
+> 상태 표시: ✅ 완료 · 🔶 진행 중 · ⬜ 아직. **작업 전에 0.5부터 본다.**
 
-## 0. 사용 요령
-
-- 범용 AI는 32×32 같은 **작은 크기를 정확히 못 맞춘다.** 크게(512×512 등) 뽑아도 된다. 비율만 맞으면 스크립트로 줄인다.
-- 캐릭터와 화풍을 맞추려면 픽셀아트 AI로 만든 `player/idle.png`를 **참고 이미지로 함께 첨부**하고 `match the pixel art style of the attached image`를 붙인다.
-- 투명 배경이 필요한 것(기믹·아이템·아이콘)은 `transparent background`를 꼭 넣는다. 안 되면 **단색 초록 배경**(`solid pure green #00FF00 background`)으로 받는다. 스크립트로 지운다. 초록 계열 물체(이끼·덩굴)는 대신 `solid pure magenta #FF00FF background`.
-- 한 번에 하나씩 요청한다. 여러 개를 한 장에 요청하면 크기와 간격이 엉킨다. (아이콘은 예외: 6장 참고)
-- 다른 게임 이름을 넣지 않는다 ("in the style of ..." 금지). 이 게임의 그림은 오리지널이어야 한다.
+## 0. 공통 규칙
 
 ### 0.1 색 규칙 (14.5)
 
-- **흰색과 빨간색은 적 공격 예고 전용이다.** 배경·타일·기믹에 순백색이나 선명한 빨강을 넓게 쓰지 않는다. 결과에 밝은 흰빛·붉은빛이 크게 들어가면 버린다.
+- **흰색과 빨간색은 적 공격 예고 전용이다.** 배경·타일·기믹에 순백색이나 선명한 빨강을 넓게 쓰지 않는다. `tools/bg_layer.py`가 흰빛·붉은빛이 1%를 넘으면 경고한다.
 - 하늘색(`RGB 120,200,240`)은 **숨·공기** 표시 색이다. 안전지대·숨구멍·결정 숨주머니에만 쓰고, 배경에는 넓게 쓰지 않는다.
 - 금색(`RGB 240,190,90`)은 **광석** 색이다. 광석·광맥 말고는 아껴 쓴다.
+- 배경은 플레이어·발판보다 **어둡게** 한다. 구역 배경 `back`은 평균 밝기(최댓값 채널) 30 안팎이 기준 (R0 광산 26).
 
-### 0.2 공통 스타일 (모든 프롬프트 앞에 붙이기)
+### 0.2 공통 스타일 (프롬프트 앞에 붙이기)
 
 ```
-2D pixel art for a side-scrolling action exploration game,
-underground buried ancient kingdom ruins, muted low-saturation colors,
-crisp pixels, no text, no watermark, no characters.
+2D pixel art for a side-scrolling platformer, flat orthographic side view with no perspective,
+underground buried ancient kingdom ruins, muted low-saturation colors, no text, no characters.
 ```
 
-### 0.3 구역 표 (배경·타일에 넣을 구역 문구)
+- 다른 게임 이름을 넣지 않는다 ("in the style of ..." 금지). 이 게임의 그림은 오리지널이어야 한다.
+- 배경에 `seen from the side`만 쓰면 레일이 화면 안쪽으로 뻗는 원근 구도가 나온다. **`flat orthographic side view with no perspective, no vanishing point`** 를 꼭 넣는다.
 
-| 구역 | 폴더 | 대표 색 (`REGIONS.color`) | 구역 문구 (`[구역 문구]` 자리에 넣기) |
+### 0.3 구역 표
+
+| 구역 | 폴더 | 대표 색 (`REGIONS.color`) | 구역 문구 (`[구역 문구]` 자리) |
 |---|---|---|---|
-| R0 광산 | `mine` | 120,85,55 갈색 | `a working mine tunnel with wooden support beams, hanging oil lanterns, rail tracks, warm brown earth` |
+| R0 광산 | `mine` | 120,85,55 갈색 | `a working mine tunnel with wooden support beams, hanging oil lanterns, warm brown earth` |
 | R1 잊힌 회랑 | `corridor` | 90,100,125 청회색 | `a collapsed ancient stone corridor, broken arches and fallen pillars, blue-gray stone, faint rune carvings` |
 | R2 이끼 동굴 | `moss` | 60,120,70 녹색 | `a damp cave overgrown with moss and giant mushrooms, dripping water, deep green tones` |
 | R3 수정 광맥 | `crystal` | 130,90,200 보라 | `a cave vein full of violet crystal pillars, soft reflected light, abandoned scholar desks turned to crystal` |
@@ -39,104 +36,208 @@ crisp pixels, no text, no watermark, no characters.
 | R5 그림자 둥지 | `nest` | 40,50,90 남색 | `a dark nest of black cocoons and thick silk threads, deep navy shadows, very dim` |
 | R6 왕의 묘실 | `tomb` | 170,130,60 황토 | `a royal tomb of golden-ochre stone, tall carved walls, ancient banners, dusty and silent` |
 
+### 0.4 PixelLab 도구와 크기
+
+| 종류 | 도구 | 뽑는 크기 | 메모 |
+|---|---|---|---|
+| 구역 배경 `back` · UI 화면 | `create_image_pixen` (`no_background` 끔, view `side`) | 640×360 | 2배 확대해 1280×720. 1회 |
+| 패럴랙스 층 (`far` · `near_*`) | `create_image_pixen` (`no_background=true`) | 512×128 | 투명은 넓이 65,536px까지라 이 크기가 최대. 2배 확대해 1024×256 |
+| 타일 | `create_sidescroller_tileset` (32px) 후보 | 32×32 | 첫 타일 묶음(T1)에서 정하고 여기 고친다 |
+| 환경 · 기믹 · 아이템 | `create_image_pixen` (`no_background=true`) | 표의 크기 | 한 변은 4의 배수, 32 미만이면 정사각형(16·20·24·28)만 된다. 안 맞는 크기는 **4의 배수로 올려 뽑고 자른다** (예: 52×38 → 52×40) |
+| 여러 프레임 (숨구멍 등) | 1프레임 `create_image_pixen` → `animate_image_pixminimax` | 표의 크기 | 적 작업 방법과 같다 ([프롬프트_픽셀아트.md](프롬프트_픽셀아트.md) 0.6 '적 작업 방법') |
+| 아이콘 | `create_image_pixen` 또는 `create_image_pro` | 32×32 · 16×16 · 24×24 | 첫 아이콘 묶음(K1)에서 정하고 여기 고친다 |
+
+- 결과 받기: `https://api.pixellab.ai/mcp/images/<job_id>/download` → **임시 폴더**(스크래치패드)에 받는다. 작업 폴더에는 다듬은 최종 파일만 둔다.
+- 한 번에 작업 하나씩 요청하고 `wait_for_jobs`로 기다린다.
+
+### 0.5 진행 상황 (작업 전에 여기부터 본다)
+
+> **한 세션 = 한 묶음.** 다음 작업 = 아래 '묶음' 표에서 ⬜인 가장 앞 묶음. 묶음 안의 파일을 모두 끝내고 멈춘다.
+> 파일을 하나 끝내면 그 장 표의 상태 칸을 ⬜ → ✅로, 묶음을 다 끝내면 묶음 표도 ✅로, 아래 요약 표의 개수를 고친다.
+> 순서: **배경 → 타일 → 환경 → 기믹 → 아이템 → 아이콘 → UI** (배경·타일이 화면을 가장 많이 차지한다).
+> 브랜치: `feat/bg-art`에서 이어서 한다. push는 한 장(배경 7구역 등)을 다 끝낸 뒤, 또는 세션을 끝낼 때.
+
+| 상태 | 장 | 완료 | 비고 |
+|---|---|---|---|
+| 🔶 진행 중 | 1. 구역 배경 | 4 / 28 | R0 광산 완료. 다음: B1 R1 잊힌 회랑 |
+| ⬜ | 2. 구역 타일 | 0 / 21 | 코드가 아직 발판을 도형으로 그린다. T1에서 타일 그리기 코드도 만든다 |
+| ⬜ | 3. 환경 · 숨 | 0 / 11 | |
+| ⬜ | 4. 기믹 | 0 / 16 | |
+| ⬜ | 5. 아이템 | 0 / 7 | |
+| ⬜ | 6. 아이콘 | 0 / 34 | |
+| ⬜ | 7. UI 화면 | 0 / 3 | |
+
+**묶음 (세션 단위)**
+
+| 상태 | 묶음 | 파일 |
+|---|---|---|
+| ✅ | B0. R0 광산 배경 | `bg/mine/` back · far · near_top · near_bottom |
+| ⬜ | B1. R1 잊힌 회랑 배경 | `bg/corridor/` 4장 |
+| ⬜ | B2. R2 이끼 동굴 배경 | `bg/moss/` 4장 |
+| ⬜ | B3. R3 수정 광맥 배경 | `bg/crystal/` 4장 |
+| ⬜ | B4. R4 침수 신전 배경 | `bg/temple/` 4장 |
+| ⬜ | B5. R5 그림자 둥지 배경 | `bg/nest/` 4장 |
+| ⬜ | B6. R6 왕의 묘실 배경 | `bg/tomb/` 4장 |
+| ⬜ | T1. 타일 R0·R1 + 타일 그리기 코드 | `tile/mine/` `tile/corridor/` 각 3장 |
+| ⬜ | T2. 타일 R2·R3 | `tile/moss/` `tile/crystal/` 각 3장 |
+| ⬜ | T3. 타일 R4·R5 | `tile/temple/` `tile/nest/` 각 3장 |
+| ⬜ | T4. 타일 R6 | `tile/tomb/` 3장 |
+| ⬜ | E1. 숨 · 물 | `seat` `air_vent` `air_vent_moss` `water` `water_top` |
+| ⬜ | E2. 위험 · 석판 | `spike` `acid` `tablet` |
+| ⬜ | E3. NPC 소품 | `carver_altar` `camp` `forge` |
+| ⬜ | G1. 부서지는 벽 | `crack_wall` `soil_wall` `hard_soil_wall` `ore_vein_wall` |
+| ⬜ | G2. 부서지는 것 (나머지) | `ore_chunk` `break_floor` `air_crystal` `thorn_vine_wall` |
+| ⬜ | G3. 문 | `lever_gate` `one_way` `shadow_curtain` `seal_door` |
+| ⬜ | G4. 스위치 · 상자 | `lever` `crystal_switch` `bolt_trap` `chest` |
+| ⬜ | I1. 광석 · 숫돌 | `ore` `rare_ore` `engraving` `whetstone` |
+| ⬜ | I2. 핵 | `core_crystal` `core_temple` `core_nest` |
+| ⬜ | K1. 룬 아이콘 | 룬 6개 |
+| ⬜ | K2. 각인 아이콘 (곡괭이) | `third_strike` `quick_hands` `long_handle` `miners_grit` `last_stand` |
+| ⬜ | K3. 각인 아이콘 (숨) | `deep_lung` `parry_breath` `steady_breath` `thrifty_breath` `first_breath` |
+| ⬜ | K4. 각인 아이콘 (굴착 · 결정) | `wind_step` `long_dash` `dash_strike` `mirror_crystal` |
+| ⬜ | K5. 각인 아이콘 (공용 1) | `counter_wave` `sharp_counter` `stone_skin` `thorn_shell` |
+| ⬜ | K6. 각인 아이콘 (공용 2) | `compass` `ore_magnet` `breath_echo` |
+| ⬜ | K7. HUD · 지도 아이콘 | 7개 |
+| ⬜ | U1. 타이틀 | `title_bg` |
+| ⬜ | U2. 엔딩 (선택) | `ending_seal` `ending_open` |
+
+**한 묶음 진행 순서 (새 세션에서 이것만 보고 이어 할 수 있게)**
+1. CLAUDE.md 2장대로 git 확인 → 브랜치 `feat/bg-art`. `get_balance`로 생성 횟수 확인.
+2. 묶음의 파일을 하나씩 요청 → `wait_for_jobs` → 임시 폴더에 받아 눈으로 확인. 마음에 안 들면 **다시 뽑기 전에 스크립트로 고칠 수 있는지** 먼저 본다 (지우기·자르기·덩어리 남기기, 1.2 참고).
+3. 다듬어서 `assets/images/...`에 저장 (배경은 `tools/bg_layer.py`).
+4. 게임 화면으로 확인한다. 배경이면 그 구역 방에서 플레이어·발판이 배경보다 잘 보이는지, 카메라를 움직였을 때 이음새가 없는지.
+5. 이 문서의 ⬜/✅·개수·'알려진 문제'를 고치고 커밋 (`feat: R1 회랑 배경 4층 추가·적용 — ...`). 묶음 표를 ✅로, 요약 표의 '다음'을 다음 묶음으로 고치고 멈춘다.
+
 ---
 
 ## 1. 구역 배경 — `assets/images/bg/<폴더>/`
 
-구역마다 **3장**을 만든다. 코드가 먼 배경부터 겹쳐 그리고, 가까운 두 장은 카메라보다 느리게 움직인다(패럴랙스 0.3배, 0.6배).
+구역마다 **4장**. 코드(`systems/background.py`, `config.BG_LAYERS`)가 먼 층부터 겹쳐 그린다. 그림이 하나도 없는 구역은 예전처럼 구역 색으로 칠한다.
 
-| 파일 | 크기 | 내용 |
-|---|---|---|
-| `back.png` | 1280×720 | 가장 먼 배경. 투명 없음, 화면 전체를 채움 |
-| `far.png` | 1920×720 | 먼 실루엣 층 (0.3배). 가로로 이어 붙일 수 있게, **아래쪽 절반 이상은 투명** |
-| `near.png` | 1920×720 | 가까운 실루엣 층 (0.6배). 가로로 이어 붙일 수 있게, **가운데는 비우고** 위아래 가장자리에만 물체 |
+| 파일 | 최종 크기 | 그리는 법 | 내용 |
+|---|---|---|---|
+| `back.png` | 1280×720 | 화면 고정 | 가장 먼 벽. 투명 없음 |
+| `far.png` | 가로 자유 × 256 | 카메라 x의 0.3배로 움직이며 가로로 반복. 그림 아래쪽이 화면 y=200 | 먼 실루엣 (구조물·바위) |
+| `near_bottom.png` | 가로 자유 × 256 이하 | 0.6배, 화면 맨 아래에 붙임 | 바닥에서 솟은 실루엣 (대부분 발판에 가려짐) |
+| `near_top.png` | 가로 자유 × 256 이하 | 0.6배, 화면 맨 위에 붙임 | 천장에 매달린 실루엣 |
 
-**`back.png`**
-```
-[공통 스타일]
-Background of [구역 문구], seen from the side, deep in the distance.
-Very dark and desaturated (main tone close to RGB [대표 색] but much darker)
-so characters and white/red flashes stand out clearly in front of it.
-No floor, no platforms. 16:9 landscape, 1280x720.
-```
+세로는 화면에 고정이다 (방이 높아도 층이 따라 내려오지 않는다). 위치·배율을 바꾸려면 `config.BG_LAYERS`.
 
-**`far.png`** (`back.png` 첨부)
+### 1.1 프롬프트
+
+**`back`** — `create_image_pixen` 640×360, view `side`, detail `medium detail`
 ```
-[공통 스타일]
-A parallax silhouette layer for the attached background: distant shapes of [구역 문구],
-slightly lighter than the background but still dark. Seamless left and right.
-Transparent background, the lower half mostly empty. Wide 8:3 landscape, 1920x720.
+2D pixel art background for a side-scrolling platformer, flat orthographic side view with no perspective,
+no vanishing point. The back wall of [구역 문구] seen straight on: [벽에 보일 것].
+Muted low-saturation dark [대표 색 이름] colors, very dark overall, low contrast,
+no floor, no text, no characters.
 ```
 
-**`near.png`** (`back.png` 첨부)
+**`far`** — `create_image_pixen` 512×128, `no_background=true`, view `side`, detail `low detail`
 ```
-[공통 스타일]
-A foreground parallax layer for the attached background: hanging and rising details of
-[구역 문구] only along the top and bottom edges, the middle area completely empty.
-Dark silhouettes. Seamless left and right. Transparent background. 1920x720.
+Pixel art parallax silhouette strip for a side-scrolling [구역 이름] level, flat side view.
+Distant dark silhouettes of [구조물들], separate groups standing on the bottom edge
+with wide empty transparent gaps between them. No people, no figures, no animals.
+Very dark muted [색], almost black, flat shading, no light sources, no text.
 ```
 
-> 예고 번쩍임이 흰색·빨간색이므로 배경에 밝은 흰빛이나 붉은빛이 넓게 들어간 결과는 버린다.
-> R0 광산의 랜턴 불빛은 **주황색 작은 점** 정도만 허용한다.
+**`near_top`** — 같은 설정
+```
+Pixel art parallax foreground strip for a side-scrolling [구역 이름] level, flat side view,
+hanging down from the top edge: dark silhouettes of [매달린 것들]. Separate groups attached
+to the top edge, the lower half completely empty. No loops, no nooses, no people.
+Very dark muted [색], almost black, flat shading, no light, no text.
+```
+
+**`near_bottom`** — 같은 설정
+```
+Pixel art parallax foreground strip for a side-scrolling [구역 이름] level, flat side view,
+rising up from the bottom edge: large dark silhouettes of [솟은 것들]. Every object rests directly
+on the bottom edge, separate groups with empty transparent gaps between them. No floating pieces,
+no people. Very dark muted [색], almost black, flat shading, no light, no text.
+```
+
+> 예고 번쩍임이 흰색·빨간색이므로 밝은 흰빛·붉은빛이 넓게 들어간 결과는 버린다. 등불은 **작은 주황 점** 정도만.
+
+### 1.2 다듬기 (`tools/bg_layer.py`)
+
+```
+python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [--haze r,g,b,k]
+                         [--keep-edge top|bottom] [--crop-y y0,y1] [--erase x,y,w,h ...] [--seamless]
+```
+
+- Pixen은 투명 띠를 **스프라이트 시트처럼 꽉 채우는** 경향이 있다 ("아래쪽 절반 비우기"를 잘 안 지킴). 다시 뽑기보다:
+  - `--keep-edge top|bottom`: 그 가장자리에 닿은 덩어리만 남긴다 (허공에 뜬 조각 제거).
+  - `--crop-y`: 쓸 세로 범위만 자른다 (위 띠 아래쪽에 바닥 돌기가 딸려 올 때).
+  - `--erase`: 원본 좌표 사각형을 지운다 (사람 실루엣 등).
+- `--seamless`: 전부 투명한 세로줄이 있으면 그 가운데서 돌려 붙이고(그림 그대로), 없으면 좌우 반전본을 붙인다(가로 2배).
+- `--haze`: 먼 층을 `back`의 평균 색 쪽으로 섞어 발판처럼 안 보이게 한다. 먼 층의 까만 사각 덩어리는 진짜 발판과 헷갈린다.
+- 기본 값 (R0에서 정함): `back` `--dim 0.35 --desat 0.3` · `far` `--haze <back 평균색>,0.75` · `near_top` `--dim 0.5 --desat 0.4` · `near_bottom` `--dim 0.6 --desat 0.85`.
+
+### 1.3 구역별 상태
+
+| 상태 | 구역 | 파일 | PixelLab job / 처리 |
+|---|---|---|---|
+| ✅ | R0 광산 | `back` | `9942ac1f-786a-498d-af14-7a2e4d174acf` (벽: 나무 지지대·가로보·등불). `--dim 0.35 --desat 0.3`. 1차 `a0daf4da…`는 원근 구도라 버림 |
+| ✅ | R0 광산 | `far` | `37ee57f9-a9cc-4283-a629-d052de00e063` (비계·도르래 탑·광차). 사람 실루엣 3개 `--erase 0,57,15,27 213,59,17,25 420,57,17,21`, `--seamless --haze 22,15,11,0.75` |
+| ✅ | R0 광산 | `near_top` | `563fb1a6-b408-42c7-8921-1e48169ca878` (밧줄·사슬·부러진 보). `--crop-y 0,92 --keep-edge top --seamless --dim 0.5 --desat 0.4` |
+| ✅ | R0 광산 | `near_bottom` | `8c36b1fa-2aba-4241-bd0a-857683d8f6b6` (돌무더기·광차·곡괭이). `--keep-edge bottom --seamless --dim 0.6 --desat 0.85` |
+| ⬜ | R1 잊힌 회랑 | `back` `far` `near_top` `near_bottom` | |
+| ⬜ | R2 이끼 동굴 | 4장 | |
+| ⬜ | R3 수정 광맥 | 4장 | |
+| ⬜ | R4 침수 신전 | 4장 | |
+| ⬜ | R5 그림자 둥지 | 4장 | |
+| ⬜ | R6 왕의 묘실 | 4장 | |
+
+**알려진 문제**
+- R0 `near_top`·`near_bottom`은 빈 세로줄이 없어 좌우 반전으로 이었다 (2048px마다 대칭이 반복됨).
+- R0 `back`은 가로로 같은 칸이 반복되는 벽이라 좀 단조롭다. 화면 고정이라 움직여도 그대로다.
 
 ---
 
 ## 2. 구역 타일 — `assets/images/tile/<폴더>/`
 
-발판은 크기가 제각각인 사각형이라, 코드가 타일을 **반복해서 채운다.** 이음새가 보이면 다시 뽑는다.
+발판은 크기가 제각각인 사각형이라 코드가 타일을 **반복해서 채운다.** 이음새가 보이면 다시 뽑는다. 지금 코드는 발판을 도형(`COLOR_SOLID`·`COLOR_ONEWAY`)으로 그린다 — T1에서 타일 그리기를 만든다.
 
 | 파일 | 크기 | 내용 |
 |---|---|---|
 | `solid.png` | 32×32 | 바닥·벽 안쪽 채움 |
-| `solid_top.png` | 32×32 | 바닥 윗면 (위쪽 8px에 풀·이끼·모서리 등 구역 장식) |
+| `solid_top.png` | 32×32 | 바닥 윗면 (위쪽 8px에 구역 장식) |
 | `oneway.png` | 32×16 | 아래에서 뚫고 올라갈 수 있는 얇은 발판 |
 
-**`solid.png`**
-```
-[공통 스타일]
-A single seamless tileable ground/wall tile for [구역 문구],
-dark stone close to RGB [대표 색] but darker and grayer, subtle cracks.
-Must tile seamlessly on all four sides. Square, viewed straight on, flat lighting.
-```
+도구 후보 `create_sidescroller_tileset` (`tile_size` 32, `lower_description` = 몸통 재료, `transition_description` = 윗면 장식). 결과에서 `solid`·`solid_top`을 잘라 쓴다. `oneway`는 `create_image_pixen` 32×16을 쓴다 (32 미만 변은 정사각형만 되므로 32×32로 뽑아 자른다).
 
-**`solid_top.png`** (`solid.png` 첨부)
-```
-[공통 스타일]
-The same tile as the attached image, but the top edge is a floor surface with
-[구역별 윗면 장식]. Must tile seamlessly left and right. Square, flat lighting.
-```
+| 구역 | 몸통 재료 (`solid`) | 윗면 장식 (`solid_top`) | 발판 재료 (`oneway`) | 상태 |
+|---|---|---|---|---|
+| R0 광산 | `dark packed brown earth and rock` | `packed dirt and small pebbles` | `wooden plank with iron nails` | ⬜ ⬜ ⬜ |
+| R1 잊힌 회랑 | `dark blue-gray stone bricks` | `worn flagstone edge` | `broken stone ledge` | ⬜ ⬜ ⬜ |
+| R2 이끼 동굴 | `dark damp green-gray rock` | `a thin layer of green moss` | `a giant mushroom cap shelf` | ⬜ ⬜ ⬜ |
+| R3 수정 광맥 | `dark violet-gray rock` | `small violet crystal sprouts` | `a flat crystal slab` | ⬜ ⬜ ⬜ |
+| R4 침수 신전 | `dark carved teal stone` | `wet stone with a thin waterline` | `a carved temple ledge` | ⬜ ⬜ ⬜ |
+| R5 그림자 둥지 | `dark navy rock` | `sticky black silk strands` | `a taut bundle of silk threads` | ⬜ ⬜ ⬜ |
+| R6 왕의 묘실 | `dark golden-ochre stone blocks` | `a carved golden trim` | `a gilded stone beam` | ⬜ ⬜ ⬜ |
 
-구역별 윗면 장식: R0 `packed dirt and small pebbles` · R1 `worn flagstone edge` · R2 `a thin layer of green moss` · R3 `small violet crystal sprouts` · R4 `wet stone with a thin waterline` · R5 `sticky black silk strands` · R6 `a carved golden trim`.
-
-**`oneway.png`**
-```
-[공통 스타일]
-A single seamless tileable thin platform segment for [구역 문구], side view
-([구역별 발판 재료]). Must tile seamlessly left and right. Wide rectangle, 2:1 ratio,
-transparent background.
-```
-
-구역별 발판 재료: R0 `wooden plank with iron nails` · R1 `broken stone ledge` · R2 `a giant mushroom cap shelf` · R3 `a flat crystal slab` · R4 `a carved temple ledge` · R5 `a taut bundle of silk threads` · R6 `a gilded stone beam`.
-
-> ChatGPT에서 `show it tiled 3x3 to check seams`라고 요청하면 이음새를 확인하기 쉽다 (확인용 이미지는 저장하지 않는다).
+(상태 칸 순서: `solid` `solid_top` `oneway`)
 
 ---
 
 ## 3. 환경 · 숨 — `assets/images/env/`
 
-| 파일 | 크기 | 프롬프트 (공통 스타일 뒤에) |
-|---|---|---|
-| `seat.png` | 96×64 | `A small resting spot in the ruins: a flat stone bench with a worn cushion of moss, a crack above letting in a thin draft of fresh air. Side view, transparent background.` (안전지대 앉는 자리) |
-| `air_vent.png` | 32×32 × 3프레임 | `A small crack in the rock wall with pale sky-blue air (RGB 120,200,240) seeping out, 3 frames of gentle flicker in a single horizontal row, transparent background.` (숨구멍) |
-| `air_vent_moss.png` | 32×32 × 3프레임 | 위와 같은 문장 + `surrounded by small clumps of green moss` (R2 이끼 숨구멍) |
-| `spike.png` | 32×16 | `A seamless row of sharp dark stone spikes pointing up, tile left and right, transparent background.` |
-| `acid.png` | 32×16 | `A seamless strip of bubbling murky yellow-green acid pool surface, tile left and right, transparent background.` |
-| `water.png` | 32×32 | `A seamless semi-transparent teal water tile (RGB 40,160,170) with faint ripples, tile on all sides.` |
-| `water_top.png` | 32×8 | `A seamless thin bright teal water surface line (RGB 120,220,225) with small wave crests, tile left and right, transparent background.` |
-| `tablet.png` | 64×96 | `An ancient stone tablet standing upright, covered in carved rune text (unreadable symbols, not letters), slightly cracked, side-front view, transparent background.` (석판) |
-| `carver_altar.png` | 128×96 | `A small hidden carving workshop corner: a stone workbench with chisels and rune stencils, faint pale-blue rune glow, transparent background.` (숨은 새김터 소품) |
-| `camp.png` | 160×96 | `A small miners' camp: a backpack, a bedroll, an oil lantern and a pickaxe leaning on a rock, transparent background.` (보름 캠프 소품) |
-| `forge.png` | 160×128 | `A small cave forge made of stacked stones, a glowing orange furnace mouth, an anvil, tongs, transparent background.` (하르 대장간 소품) |
+모두 `no_background=true`. 프롬프트는 0.2 공통 스타일 뒤에 붙인다.
+
+| 상태 | 파일 | 크기 | 프롬프트 |
+|---|---|---|---|
+| ⬜ | `seat.png` | 96×64 | `A small resting spot in the ruins: a flat stone bench with a worn cushion of moss, a crack above letting in a thin draft of fresh air. Side view.` (안전지대 앉는 자리) |
+| ⬜ | `air_vent.png` | 32×32 × 3프레임 | `A small crack in the rock wall with pale sky-blue air (RGB 120,200,240) seeping out.` → 3프레임 흔들림 (숨구멍) |
+| ⬜ | `air_vent_moss.png` | 32×32 × 3프레임 | 위와 같은 문장 + `surrounded by small clumps of green moss` (R2 이끼 숨구멍) |
+| ⬜ | `water.png` | 32×32 | `A seamless semi-transparent teal water tile (RGB 40,160,170) with faint ripples, tile on all sides.` |
+| ⬜ | `water_top.png` | 32×8 | `A seamless thin bright teal water surface line (RGB 120,220,225) with small wave crests, tile left and right.` (32×32로 뽑아 자름) |
+| ⬜ | `spike.png` | 32×16 | `A seamless row of sharp dark stone spikes pointing up, tile left and right.` (32×32로 뽑아 자름) |
+| ⬜ | `acid.png` | 32×16 | `A seamless strip of bubbling murky yellow-green acid pool surface, tile left and right.` (32×32로 뽑아 자름) |
+| ⬜ | `tablet.png` | 64×96 | `An ancient stone tablet standing upright, covered in carved rune text (unreadable symbols, not letters), slightly cracked, side-front view.` (석판) |
+| ⬜ | `carver_altar.png` | 128×96 | `A small hidden carving workshop corner: a stone workbench with chisels and rune stencils, faint pale-blue rune glow.` (숨은 새김터 소품) |
+| ⬜ | `camp.png` | 160×96 | `A small miners' camp: a backpack, a bedroll, an oil lantern and a pickaxe leaning on a rock.` (보름 캠프 소품) |
+| ⬜ | `forge.png` | 160×128 | `A small cave forge made of stacked stones, a glowing orange furnace mouth, an anvil, tongs.` (하르 대장간 소품) |
 
 > 포자 지대·탁한 공기·숨 게이트 빗금은 코드가 그린다 (만들지 않는다).
 
@@ -145,141 +246,123 @@ transparent background.
 ## 4. 기믹 — `assets/images/gimmick/`
 
 > 벽·문은 방마다 높이가 달라서 **세로로 이어 붙이는 텍스처**로 만든다. 표의 크기가 한 칸이다.
-> 문장 끝에 공통으로 `Must tile seamlessly top and bottom, transparent background.`를 붙인다 (벽·문만).
+> 벽·문 프롬프트 끝에는 `Must tile seamlessly top and bottom.`을 붙인다. 모두 `no_background=true`.
 
 ### 4.1 부서지는 것 (12.6)
 
-| 파일 | 크기 | 프롬프트 (공통 스타일 뒤에) |
-|---|---|---|
-| `crack_wall.png` | 48×64 | `A section of stone wall with a large visible crack running through it, slightly different color from normal walls so it looks breakable.` (균열벽) |
-| `soil_wall.png` | 48×64 | `A section of soft crumbly brown earth wall with loose clods and pebbles.` (무른 흙벽, 굴착의 룬) |
-| `hard_soil_wall.png` | 48×64 | `A section of dense dark packed earth wall with embedded stones, tougher than soft earth.` (단단한 흙벽, 굴착 Lv3) |
-| `ore_vein_wall.png` | 48×64 | `A section of dark rock wall with diagonal streaks of glittering gold ore (RGB 240,190,90).` (광맥벽) |
-| `ore_chunk.png` | 64×48 | `A single lump of rock studded with gold ore nuggets (RGB 240,190,90), sitting on the ground, transparent background.` (광석 덩어리) |
-| `break_floor.png` | 32×16 | `A seamless strip of cracked thin stone floor that looks like it could cave in, tile left and right, transparent background.` (깨지는 바닥, 낙반) |
-| `air_crystal.png` | 48×48 × 2프레임 | `A cluster of crystal with pale sky-blue air (RGB 120,200,240) trapped inside, frame 1 intact, frame 2 shattered, single horizontal row, transparent background.` (결정 숨주머니) |
-| `thorn_vine_wall.png` | 32×64 | `A wall-hugging strip of thick thorny vines, dark green with brown thorns.` (가시 덩굴벽. 마젠타 배경 권장) |
+| 상태 | 파일 | 크기 | 프롬프트 |
+|---|---|---|---|
+| ⬜ | `crack_wall.png` | 48×64 | `A section of stone wall with a large visible crack running through it, slightly different color from normal walls so it looks breakable.` (균열벽) |
+| ⬜ | `soil_wall.png` | 48×64 | `A section of soft crumbly brown earth wall with loose clods and pebbles.` (무른 흙벽, 굴착의 룬) |
+| ⬜ | `hard_soil_wall.png` | 48×64 | `A section of dense dark packed earth wall with embedded stones, tougher than soft earth.` (단단한 흙벽, 굴착 Lv3) |
+| ⬜ | `ore_vein_wall.png` | 48×64 | `A section of dark rock wall with diagonal streaks of glittering gold ore (RGB 240,190,90).` (광맥벽) |
+| ⬜ | `ore_chunk.png` | 64×48 | `A single lump of rock studded with gold ore nuggets (RGB 240,190,90), sitting on the ground.` (광석 덩어리) |
+| ⬜ | `break_floor.png` | 32×16 | `A seamless strip of cracked thin stone floor that looks like it could cave in, tile left and right.` (깨지는 바닥, 32×32로 뽑아 자름) |
+| ⬜ | `air_crystal.png` | 48×48 × 2프레임 | `A cluster of crystal with pale sky-blue air (RGB 120,200,240) trapped inside.` 1프레임 온전, 2프레임 깨짐 (결정 숨주머니) |
+| ⬜ | `thorn_vine_wall.png` | 32×64 | `A wall-hugging strip of thick thorny vines, dark green with brown thorns.` (가시 덩굴벽) |
 
 ### 4.2 문 · 스위치
 
-| 파일 | 크기 | 프롬프트 (공통 스타일 뒤에) |
-|---|---|---|
-| `lever_gate.png` | 48×64 | `A section of heavy iron portcullis bars, dark rusted brown-red iron (RGB 110,60,50), front view.` (레버문 · 아레나 문) |
-| `one_way.png` | 48×64 | `A section of a thick wooden plank door reinforced with iron bands, with a heavy bolt on one side only.` (한쪽 문 · 숏컷) |
-| `shadow_curtain.png` | 48×64 × 3프레임 | `A section of a curtain of drifting black shadow mist, 3 frames of slow wavering in a single horizontal row.` (그림자 장막) |
-| `seal_door.png` | 192×256 | `A massive sealed ancient royal gate of golden-ochre stone, carved rune circle in the center with three empty round sockets for cores, transparent background.` (봉인문, 크기 고정) |
-| `lever.png` | 48×64 × 2프레임 | `A simple iron wall lever on a stone base, frame 1 handle tilted left, frame 2 handle tilted right, single horizontal row, transparent background.` |
-| `crystal_switch.png` | 40×180 × 2프레임 | `A tall violet crystal pillar switch with facets, frame 1 dim, frame 2 glowing from inside, single horizontal row, transparent background.` (수정 스위치) |
-| `bolt_trap.png` | 56×96 | `A wall-mounted ancient crossbow trap in a stone housing, the bolt slot facing right, transparent background.` (쇠뇌 함정) |
-| `chest.png` | 52×38 × 2프레임 | `A small old iron-banded wooden chest, frame 1 closed, frame 2 lid open, single horizontal row, transparent background.` |
+| 상태 | 파일 | 크기 | 프롬프트 |
+|---|---|---|---|
+| ⬜ | `lever_gate.png` | 48×64 | `A section of heavy iron portcullis bars, dark rusted brown-red iron (RGB 110,60,50), front view.` (레버문 · 아레나 문) |
+| ⬜ | `one_way.png` | 48×64 | `A section of a thick wooden plank door reinforced with iron bands, with a heavy bolt on one side only.` (한쪽 문 · 숏컷) |
+| ⬜ | `shadow_curtain.png` | 48×64 × 3프레임 | `A section of a curtain of drifting black shadow mist.` → 3프레임 느린 일렁임 (그림자 장막) |
+| ⬜ | `seal_door.png` | 192×256 | `A massive sealed ancient royal gate of golden-ochre stone, carved rune circle in the center with three empty round sockets for cores.` (봉인문, 크기 고정) |
+| ⬜ | `lever.png` | 48×64 × 2프레임 | `A simple iron wall lever on a stone base.` 1프레임 손잡이 왼쪽, 2프레임 오른쪽 |
+| ⬜ | `crystal_switch.png` | 40×180 × 2프레임 | `A tall violet crystal pillar switch with facets.` 1프레임 어둡게, 2프레임 안에서 빛남 (수정 스위치, 40×180으로 뽑음) |
+| ⬜ | `bolt_trap.png` | 56×96 | `A wall-mounted ancient crossbow trap in a stone housing, the bolt slot facing right.` (쇠뇌 함정) |
+| ⬜ | `chest.png` | 52×38 × 2프레임 | `A small old iron-banded wooden chest.` 1프레임 닫힘, 2프레임 열림 (52×40으로 뽑아 자름) |
 
 ---
 
 ## 5. 아이템 — `assets/images/item/` · 투명 배경
 
-| 파일 | 크기 | 프롬프트 (공통 스타일 뒤에) |
-|---|---|---|
-| `ore.png` | 16×16 | `A tiny glittering gold ore nugget (RGB 240,190,90), centered.` |
-| `rare_ore.png` | 32×32 | `A rare deep-teal and gold gemstone ore, faceted, faint inner sparkle, centered.` |
-| `engraving.png` | 32×32 | `A small round stone token with a glowing carved rune pattern, pale blue light, centered.` (바닥에 떨어진 각인) |
-| `core_crystal.png` | 48×48 | `A round violet crystal core orb with a carved rune ring, centered.` (수정 핵) |
-| `core_temple.png` | 48×48 | `A round teal stone core orb with a carved rune ring, faint water shimmer, centered.` (신전 핵) |
-| `core_nest.png` | 48×48 | `A round dark navy core orb wrapped in black silk threads with a carved rune ring, centered.` (둥지 핵) |
-| `whetstone.png` | 48×48 | `A sharpening whetstone made of violet crystal, rectangular, centered.` (수정 숫돌) |
+| 상태 | 파일 | 크기 | 프롬프트 |
+|---|---|---|---|
+| ⬜ | `ore.png` | 16×16 | `A tiny glittering gold ore nugget (RGB 240,190,90), centered.` |
+| ⬜ | `rare_ore.png` | 32×32 | `A rare deep-teal and gold gemstone ore, faceted, faint inner sparkle, centered.` |
+| ⬜ | `engraving.png` | 32×32 | `A small round stone token with a glowing carved rune pattern, pale blue light, centered.` (바닥에 떨어진 각인) |
+| ⬜ | `whetstone.png` | 48×48 | `A sharpening whetstone made of violet crystal, rectangular, centered.` (수정 숫돌) |
+| ⬜ | `core_crystal.png` | 48×48 | `A round violet crystal core orb with a carved rune ring, centered.` (수정 핵) |
+| ⬜ | `core_temple.png` | 48×48 | `A round teal stone core orb with a carved rune ring, faint water shimmer, centered.` (신전 핵) |
+| ⬜ | `core_nest.png` | 48×48 | `A round dark navy core orb wrapped in black silk threads with a carved rune ring, centered.` (둥지 핵) |
 
 ---
 
 ## 6. 아이콘 — `assets/images/icon/`
 
-아이콘은 **4개씩 한 장(2×2 격자)** 으로 요청하면 화풍이 덜 흔들린다. 받은 그림은 스크립트로 잘라 `<id>.png`로 저장한다. 크기는 모두 32×32.
+크기는 표에 없으면 32×32. 받은 그림은 `<id>.png`로 저장한다. 같은 묶음은 같은 배경판·외곽선으로 맞춘다 (첫 아이콘을 다음 아이콘의 스타일 참고로 넣는다).
 
 **아이콘 공통 문구** (공통 스타일 대신 이것만 쓴다)
 ```
-Pixel art game icons, a 2x2 grid of 4 separate square icons with equal spacing,
-each icon a single centered symbol, simple and readable at 32x32, thick dark outline,
-dark rounded-square backplate tinted [배경 색]. No text.
-Icons: 1) [설명] 2) [설명] 3) [설명] 4) [설명]
+Pixel art game icon, a single centered symbol, simple and readable at 32x32, thick dark outline,
+dark rounded-square backplate tinted [배경 색]. No text. Icon: [설명]
 ```
 
 ### 6.1 룬 6개 (8.2) — 배경 색 `deep slate blue`
 
-| id | 룬 | 아이콘 설명 |
-|---|---|---|
-| `rune_breath` | 숨의 룬 | `a carved rune of a curling breath of air, pale sky-blue` |
-| `rune_burrow` | 굴착의 룬 | `a carved rune of a drill-like arrow piercing through soil, earthy brown` |
-| `rune_brace` | 버팀의 룬 | `a carved rune of a pickaxe driven into a wall, moss green` |
-| `rune_crystal` | 결정의 룬 | `a carved rune of a floating crystal platform, violet` |
-| `rune_breakthrough` | 돌파의 룬 | `a carved rune of a fist bursting through a stone wall, teal` |
-| `rune_shadow` | 그림자의 룬 | `a carved rune of a figure dashing through a shadow veil, dark navy` |
+| 상태 | id | 룬 | 아이콘 설명 |
+|---|---|---|---|
+| ⬜ | `rune_breath` | 숨의 룬 | `a carved rune of a curling breath of air, pale sky-blue` |
+| ⬜ | `rune_burrow` | 굴착의 룬 | `a carved rune of a drill-like arrow piercing through soil, earthy brown` |
+| ⬜ | `rune_brace` | 버팀의 룬 | `a carved rune of a pickaxe driven into a wall, moss green` |
+| ⬜ | `rune_crystal` | 결정의 룬 | `a carved rune of a floating crystal platform, violet` |
+| ⬜ | `rune_breakthrough` | 돌파의 룬 | `a carved rune of a fist bursting through a stone wall, teal` |
+| ⬜ | `rune_shadow` | 그림자의 룬 | `a carved rune of a figure dashing through a shadow veil, dark navy` |
 
 ### 6.2 각인 21개 (8.4) — 배경 색은 대상별
 
 대상별 배경 색: 곡괭이 = `warm orange`, 숨 = `pale sky blue`, 굴착 = `earthy brown`, 결정 = `soft violet`, 공용 = `cool gray`
 
-| id | 각인 | 대상 | 아이콘 설명 |
+| 상태 | id | 각인 | 대상 | 아이콘 설명 |
+|---|---|---|---|---|
+| ⬜ | `third_strike` | 세 번째 일격 | 곡괭이 | `a pickaxe with three impact marks` |
+| ⬜ | `quick_hands` | 빠른 손놀림 | 곡괭이 | `a pickaxe with speed lines` |
+| ⬜ | `long_handle` | 긴 자루 | 곡괭이 | `a pickaxe with an extra-long handle` |
+| ⬜ | `miners_grit` | 광부의 근성 | 곡괭이 | `a clenched fist gripping a pickaxe` |
+| ⬜ | `last_stand` | 벼랑 끝 | 곡괭이 | `a pickaxe on the edge of a cliff with one small crystal heart` |
+| ⬜ | `deep_lung` | 깊은 폐 | 숨 | `a pair of large lungs with an air swirl` |
+| ⬜ | `parry_breath` | 받아친 숨 | 숨 | `a pickaxe handle blocking, with a breath of air rising from the impact` |
+| ⬜ | `steady_breath` | 고른 숨 | 숨 | `a calm even wave line of air` |
+| ⬜ | `thrifty_breath` | 아끼는 숨 | 숨 | `a small closed pouch with a breath of air inside` |
+| ⬜ | `first_breath` | 먼저 간 이의 숨 | 숨 | `a broken old mining helmet with a faint breath of air` |
+| ⬜ | `wind_step` | 바람걸음 | 굴착 | `a boot with a gust of wind` |
+| ⬜ | `long_dash` | 긴 질주 | 굴착 | `a long arrow with a trail of dirt` |
+| ⬜ | `dash_strike` | 질풍 일격 | 굴착 | `a pickaxe striking out of a speed blur` |
+| ⬜ | `mirror_crystal` | 거울 결정 | 결정 | `a crystal shard reflecting a bouncing projectile` |
+| ⬜ | `counter_wave` | 반격 파동 | 공용 | `a crescent air wave flying from a raised pickaxe` |
+| ⬜ | `sharp_counter` | 날카로운 반격 | 공용 | `an eye inside a pickaxe-handle outline` |
+| ⬜ | `stone_skin` | 단단한 껍질 | 공용 | `a stone shell plate with a small clock` |
+| ⬜ | `thorn_shell` | 가시 갑각 | 공용 | `a shell plate with sharp thorns sticking out` |
+| ⬜ | `compass` | 광부의 나침반 | 공용 | `an old brass compass` |
+| ⬜ | `ore_magnet` | 광석 자석 | 공용 | `a horseshoe magnet pulling gold nuggets` |
+| ⬜ | `breath_echo` | 되받은 숨 | 공용 | `two breath swirls echoing each other` |
+
+### 6.3 HUD · 지도 — 배경판 없음 (투명)
+
+| 상태 | id | 크기 | 아이콘 설명 |
 |---|---|---|---|
-| `third_strike` | 세 번째 일격 | 곡괭이 | `a pickaxe with three impact marks` |
-| `quick_hands` | 빠른 손놀림 | 곡괭이 | `a pickaxe with speed lines` |
-| `long_handle` | 긴 자루 | 곡괭이 | `a pickaxe with an extra-long handle` |
-| `miners_grit` | 광부의 근성 | 곡괭이 | `a clenched fist gripping a pickaxe` |
-| `last_stand` | 벼랑 끝 | 곡괭이 | `a pickaxe on the edge of a cliff with one small crystal heart` |
-| `deep_lung` | 깊은 폐 | 숨 | `a pair of large lungs with an air swirl` |
-| `parry_breath` | 받아친 숨 | 숨 | `a pickaxe handle blocking, with a breath of air rising from the impact` |
-| `steady_breath` | 고른 숨 | 숨 | `a calm even wave line of air` |
-| `thrifty_breath` | 아끼는 숨 | 숨 | `a small closed pouch with a breath of air inside` |
-| `wind_step` | 바람걸음 | 굴착 | `a boot with a gust of wind` |
-| `long_dash` | 긴 질주 | 굴착 | `a long arrow with a trail of dirt` |
-| `dash_strike` | 질풍 일격 | 굴착 | `a pickaxe striking out of a speed blur` |
-| `mirror_crystal` | 거울 결정 | 결정 | `a crystal shard reflecting a bouncing projectile` |
-| `counter_wave` | 반격 파동 | 공용 | `a crescent air wave flying from a raised pickaxe` |
-| `sharp_counter` | 날카로운 반격 | 공용 | `an eye inside a pickaxe-handle outline` |
-| `stone_skin` | 단단한 껍질 | 공용 | `a stone shell plate with a small clock` |
-| `thorn_shell` | 가시 갑각 | 공용 | `a shell plate with sharp thorns sticking out` |
-| `compass` | 광부의 나침반 | 공용 | `an old brass compass` |
-| `ore_magnet` | 광석 자석 | 공용 | `a horseshoe magnet pulling gold nuggets` |
-| `first_breath` | 먼저 간 이의 숨 | 숨 | `a broken old mining helmet with a faint breath of air` |
-| `breath_echo` | 되받은 숨 | 공용 | `two breath swirls echoing each other` |
+| ⬜ | `hp_full` | 24×24 | `a small faceted pale blue-white crystal, full` (체력 1칸) |
+| ⬜ | `hp_empty` | 24×24 | 같은 결정 `but empty, dark hollow outline only` |
+| ⬜ | `breath_zone_spore` | 16×16 | `a small yellow spore dot cluster` (숨 막대 옆 배율 표시) |
+| ⬜ | `breath_zone_water` | 16×16 | `a small teal water drop` |
+| ⬜ | `map_safe` | 16×16 | `a tiny bench with an air swirl` (지도: 안전지대) |
+| ⬜ | `map_carver` | 16×16 | `a tiny chisel with a rune` (지도: 새김터) |
+| ⬜ | `map_player` | 16×16 | `a tiny miner helmet with a lamp` (지도: 현재 위치) |
 
-> 묶음 예: `third_strike · quick_hands · long_handle · miners_grit`처럼 **같은 배경 색끼리 4개씩**. 남는 칸은 다음 묶음과 합쳐도 된다 (그때는 아이콘마다 `[배경 색]`을 따로 적는다).
-
-### 6.3 HUD · 지도
-
-| id | 크기 | 아이콘 설명 | 배경 |
-|---|---|---|---|
-| `hp_full` | 24×24 | `a small faceted pale blue-white crystal, full` (체력 1칸) | 없음 (투명) |
-| `hp_empty` | 24×24 | 같은 결정 `but empty, dark hollow outline only` | 없음 (투명) |
-| `breath_zone_spore` | 16×16 | `a small yellow spore dot cluster` (숨 막대 옆 배율 표시) | 없음 |
-| `breath_zone_water` | 16×16 | `a small teal water drop` | 없음 |
-| `map_safe` | 16×16 | `a tiny bench with an air swirl` (지도: 안전지대) | 없음 |
-| `map_carver` | 16×16 | `a tiny chisel with a rune` (지도: 새김터) | 없음 |
-| `map_player` | 16×16 | `a tiny miner helmet with a lamp` (지도: 현재 위치) | 없음 |
-
-> HUD 아이콘은 크기가 작아 2×2 격자에 넣지 말고 하나씩, `transparent background, readable at 16x16`으로 요청한다.
+> HUD 아이콘은 `readable at 16x16`을 붙인다. 16·24는 `create_image_pixen`의 정사각형 작은 크기로 바로 뽑힌다.
 
 ---
 
 ## 7. UI 화면 — `assets/images/ui/` · 1280×720
 
-**`title_bg.png`** 타이틀
-```
-[공통 스타일]
-A lone young miner with a helmet lamp standing at the edge of a huge dark underground chasm,
-far below the faint outline of a buried ancient kingdom, a thin beam of light from the lamp.
-Leave the center-top area calm and empty for the game title text. No text. 16:9 landscape, 1280x720.
-```
+`create_image_pixen` 640×360으로 뽑아 `tools/bg_layer.py --dim 1.0`으로 2배 확대한다 (UI는 어둡게 하지 않는다).
 
-**`ending_seal.png`** 엔딩 · 봉인 (선택)
-```
-[공통 스타일]
-A group of miners climbing out of a mine entrance into a quiet dawn on a mountainside,
-behind them the mine slowly falling dark and still. Peaceful, bittersweet. No text. 1280x720.
-```
+| 상태 | 파일 | 프롬프트 |
+|---|---|---|
+| ⬜ | `title_bg.png` | `A lone young miner with a helmet lamp standing at the edge of a huge dark underground chasm, far below the faint outline of a buried ancient kingdom, a thin beam of light from the lamp. Leave the center-top area calm and empty for the game title text. No text.` (타이틀) |
+| ⬜ | `ending_seal.png` | `A group of miners climbing out of a mine entrance into a quiet dawn on a mountainside, behind them the mine slowly falling dark and still. Peaceful, bittersweet. No text.` (엔딩 · 봉인, 선택) |
+| ⬜ | `ending_open.png` | `Wind rushing up through a collapsing underground kingdom, pale sky-blue air streaming upward, a small miner silhouette running up toward daylight above. Hopeful and dramatic. No text.` (엔딩 · 개방, 선택) |
 
-**`ending_open.png`** 엔딩 · 개방 (선택)
-```
-[공통 스타일]
-Wind rushing up through a collapsing underground kingdom, pale sky-blue air streaming upward,
-a small miner silhouette running up toward daylight above. Hopeful and dramatic. No text. 1280x720.
-```
-
-> 문자가 그림에 들어가면 버린다. 제목·메뉴 글자는 코드가 폰트로 쓴다.
+> 문자가 그림에 들어가면 버린다. 제목·메뉴 글자는 코드가 폰트로 쓴다. UI 화면은 캐릭터가 들어가므로 0.2의 `no characters`를 뺀다.

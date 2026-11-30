@@ -6,7 +6,7 @@ import game_framework
 import game_world
 from objects import effect, projectile
 from objects.player import Player
-from systems import breath, camera, combat, economy, engravings, hitstop, input, runes, save, script, sound, world
+from systems import background, breath, camera, combat, economy, engravings, hitstop, input, runes, save, script, sound, world
 from ui import font, hud
 
 player = None
@@ -525,7 +525,8 @@ def background_color():
 def draw_scene():
     # 위에 올라온 모드가 배경으로 쓸 수 있게 update_canvas 없이 그린다
     clear_canvas()
-    draw_rectangle(0, 0, config.SCREEN_W, config.SCREEN_H, *background_color(), filled=True)
+    if not background.draw(room.region):
+        draw_rectangle(0, 0, config.SCREEN_W, config.SCREEN_H, *background_color(), filled=True)
     camera.begin()
     game_world.render()
     camera.end()

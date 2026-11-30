@@ -441,7 +441,17 @@ COLLECTIBLE_COUNTS = dict(  # 임시. 12.7 구역별 수집품 수 (상점·NPC�
                  miner=dict(corridor=1, moss=2), map_stone=dict(corridor=1, moss=1),
                  tablet=dict(corridor=3, moss=3)),
 )
-REGION_BG_TINT = 0.2       # 0~1, 배경색을 구역 색 쪽으로 섞는 비율
+REGION_BG_TINT = 0.2       # 0~1, 배경색을 구역 색 쪽으로 섞는 비율 (구역 배경 그림이 없을 때)
+# 구역 배경 그림 (T19, docs/프롬프트_범용AI.md 1장): assets/images/bg/<구역>/<파일>. 없는 층은 건너뛴다
+# back = 화면 고정 1280×720. 나머지는 가로로 이어 붙이며 카메라 x의 parallax배로 움직인다 (세로는 화면 고정)
+# y = 그림 아래쪽의 화면 y. top=True면 그림 위쪽을 화면 맨 위에 붙인다. 먼 층부터 그린다
+BG_DIR = 'assets/images/bg'
+BG_LAYERS = [
+    dict(file='back.png'),
+    dict(file='far.png', parallax=0.3, y=200),
+    dict(file='near_bottom.png', parallax=0.6, y=0),
+    dict(file='near_top.png', parallax=0.6, top=True),
+]
 
 # ===== 도입부 (T41, 2.2) =====
 # 광산(R0) 방 + 방 JSON triggers [x, y, w, h, 스크립트 이름, id] (systems/script.py). 처음 한 번만 (flags 'intro_done')
