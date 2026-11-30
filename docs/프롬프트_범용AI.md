@@ -59,8 +59,8 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 
 | 상태 | 장 | 완료 | 비고 |
 |---|---|---|---|
-| ✅ | 1. 구역 배경 | 28 / 28 | 7구역 모두 완료 (최종 보스방 때문에 R6을 먼저 함). 다음 장: T1 타일 R0·R1 |
-| 🔶 진행 중 | 2. 구역 타일 | 3 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 R6 묘실 완료 (최종 보스방 때문에 T4를 먼저 함). 다음: T1 타일 R0·R1 |
+| ✅ | 1. 구역 배경 | 28 / 28 | 7구역 모두 완료 (최종 보스방 때문에 R6을 먼저 함) |
+| 🔶 진행 중 | 2. 구역 타일 | 9 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 R6 묘실(T4, 최종 보스방 때문에 먼저 함)·R0 광산·R1 회랑 완료. 다음: T2 타일 R2·R3 |
 | 🔶 진행 중 | 3. 환경 · 숨 | 5 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함 |
 | 🔶 진행 중 | 4. 기믹 | 1 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함 |
 | ⬜ | 5. 아이템 | 0 / 7 | |
@@ -79,7 +79,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ✅ | B5. R5 그림자 둥지 배경 | `bg/nest/` 4장 |
 | ✅ | B6. R6 왕의 묘실 배경 | `bg/tomb/` 4장 |
 | ✅ | X1. 최종 보스방 기믹 (사용자 요청) | `lever_gate`(+눕힌 `lever_gate_h`) `water` `water_top` `spring` + 그리기 코드 |
-| ⬜ | T1. 타일 R0·R1 (그리기 코드는 T4 때 만듦) | `tile/mine/` `tile/corridor/` 각 3장 |
+| ✅ | T1. 타일 R0·R1 (그리기 코드는 T4 때 만듦) | `tile/mine/` `tile/corridor/` 각 3장 |
 | ⬜ | T2. 타일 R2·R3 | `tile/moss/` `tile/crystal/` 각 3장 |
 | ⬜ | T3. 타일 R4·R5 | `tile/temple/` `tile/nest/` 각 3장 |
 | ✅ | T4. 타일 R6 + 타일 그리기 코드 | `tile/tomb/` 3장 |
@@ -244,8 +244,8 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 
 | 구역 | 몸통 재료 (`solid`) | 윗면 장식 (`solid_top`) | 발판 재료 (`oneway`) | 상태 |
 |---|---|---|---|---|
-| R0 광산 | `dark packed brown earth and rock` | `packed dirt and small pebbles` | `wooden plank with iron nails` | ⬜ ⬜ ⬜ |
-| R1 잊힌 회랑 | `dark blue-gray stone bricks` | `worn flagstone edge` | `broken stone ledge` | ⬜ ⬜ ⬜ |
+| R0 광산 | `dark packed brown earth and rock` | `packed dirt and small pebbles` | `wooden plank with iron nails` | ✅ ✅ ✅ |
+| R1 잊힌 회랑 | `dark blue-gray stone bricks` | `worn flagstone edge` | `broken stone ledge` | ✅ ✅ ✅ |
 | R2 이끼 동굴 | `dark damp green-gray rock` | `a thin layer of green moss` | `a giant mushroom cap shelf` | ⬜ ⬜ ⬜ |
 | R3 수정 광맥 | `dark violet-gray rock` | `small violet crystal sprouts` | `a flat crystal slab` | ⬜ ⬜ ⬜ |
 | R4 침수 신전 | `dark carved teal stone` | `wet stone with a thin waterline` | `a carved temple ledge` | ⬜ ⬜ ⬜ |
@@ -256,6 +256,8 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 
 | 구역 | PixelLab job / 처리 |
 |---|---|
+| R0 광산 | 타일셋 `bb9eace5-62d3-4fae-89b7-afb0e3ec386c` (몸통 문구에 `, muted, low saturation`) → R6 방법으로 `solid`·`solid_top`. 몸통이 어두워(밝기 41, back 26) RGB ×1.3, 윗면 흙 띠(y 0~9)는 광석 금색에 가까워 HLS 밝기 ×0.75·채도 ×0.65. `oneway` = pixen `3cf6e247-b83b-4e4f-abbc-a2a4a7043fc2` (판자 두 장이 나옴) → 위 판자 한 장 x 1~30, y 1~12만 잘라 **30×12** (양 끝 보라 못 자국이 30px마다 판자 이음매처럼 보임), 밝기 ×0.8·채도 ×1.15 (그대로면 분홍빛 회색이라 떠 보임) |
+| R1 잊힌 회랑 | 타일셋 `d532a883-185c-462d-ba64-efec2515dc80` (몸통 문구에 `, muted, low saturation`) → R6 방법으로 `solid`·`solid_top`, 색 보정 없음 (몸통 밝기 63, back 27). `oneway`는 pixen `22fe2504…`가 둥근 돌덩이 하나라 반복하면 끊겨 버리고, **`solid_top`의 위 13줄(판석 띠 + 아래 어두운 그림자 줄)을 잘라 32×13**으로 씀 (타일셋에서 나와 좌우로 이어짐) |
 | R6 왕의 묘실 | 타일셋 `26c40b9c-917e-4d0e-bf2b-efc5bb9babe0` (base tile `0a76ddf0-fabc-4ce3-8125-f24082b0aa3f`, 몸통 문구에 `, muted, low saturation` 덧붙임) → 위 방법으로 `solid`·`solid_top`. `oneway` = pixen `f5f0d622-679b-45d4-b943-88b30a0b53f9` (`horizontal gilded stone beam ... seamless tileable left and right`), y 11~22만 잘라 32×11. 게임에서 몸통 밝기 ≈75로 배경(28)보다 확실히 밝고, 벽돌 크기가 배경과 맞음 |
 
 ---
