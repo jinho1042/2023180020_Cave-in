@@ -21,7 +21,7 @@ SLASH_POSE = ('slash', 'feint')   # 검을 비스듬히 드는 자세 (페이크
 #   예고 자세가 공격마다 달라서 그림만 보고도 무슨 공격인지 알 수 있게 한다 (흰/빨강 번쩍임은 코드가 덧그림)
 STATE_FRAME = {TELEGRAPH: 0, WINDUP: 1, ACTIVE: 2, RECOVER: 3}
 ATTACK_SHEET = dict(slash='slash', feint='slash', leap='leap', spear='spear', sweep='sweep',
-                    reap='inhale', rain='raise', clones='summon')
+                    reap='inhale', rain='raise_hand', clones='salute')
 # P3 바닥 붕괴 → 구덩이 방(pit_room)의 왕이 이어받는 값: dict(hp, meters, meter_void). 그 밖의 방에서 만들면 비운다
 carry = None
 
@@ -550,7 +550,7 @@ class FallenKing(BossBase):
         if self.state == GROGGY:
             return loop('groggy', self.anim_t)
         if self.state == PHASE_TRANSITION:
-            return loop('summon', self.anim_t)   # 포효: 두 팔을 벌림
+            return loop('summon', self.anim_t)   # 포효: 두 팔을 양옆으로 벌림 (공격이 아니라서 숨 거두기와 비슷해도 된다)
         attack = self.attack.name if self.attack is not None else None
         if attack and self.state in STATE_FRAME:
             sheet = ATTACK_SHEET[attack]

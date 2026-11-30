@@ -688,7 +688,15 @@ ENEMY_SPRITES = {
                  # spear = 왼팔을 어깨 뒤로 젖힘(손 위 빛 창은 코드) → 머리 위로 휘두름 → 팔을 앞으로 뻗음(후딜레이도 유지)
                  spear=dict(path='assets/images/king/spear.png', durations=[0.1] * 4),
                  # sweep = 깊이 웅크려 검끝을 바닥에 댐 → 끌어당김 → 발목 높이로 뻗음 → 일어섬
-                 sweep=dict(path='assets/images/king/sweep.png', durations=[0.1] * 4)),
+                 sweep=dict(path='assets/images/king/sweep.png', durations=[0.1] * 4),
+                 # inhale = 숨 거두기 예고·지속 동안 반복 (두 팔을 벌리고 고개를 젖혀 들이켬), tired = 그 뒤 지침 반복
+                 inhale=dict(path='assets/images/king/inhale.png', durations=[0.15] * 4),
+                 tired=dict(path='assets/images/king/tired.png', durations=[0.3] * 2),
+                 # raise_hand = 룬 화살비: 왼팔을 높이 들고 손에 금빛 (0 예고 · 1·2 유지, 후딜레이는 평소 자세)
+                 raise_hand=dict(path='assets/images/king/raise.png', durations=[0.1] * 4),
+                 # salute = 분신 돌진: 검을 얼굴 앞에 세로로 세움 (칼끝 보랏빛), summon = 페이즈 전환 포효 반복
+                 salute=dict(path='assets/images/king/salute.png', durations=[0.1] * 4),
+                 summon=dict(path='assets/images/king/summon.png', durations=[0.15] * 4)),
 }
 # 동굴 박쥐 (← v2 플라잉 몹): 플레이어 머리 위 hover_height에 떠 있다가 급강하. dive_time 동안(착지하면 즉시) 몸 전체가 공격 판정
 BAT = dict(hp=10, speed=150, dive_speed=600, damage=1, telegraph=0.5, ore=3,
