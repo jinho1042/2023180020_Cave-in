@@ -331,7 +331,12 @@ class EnemyBase:
             return False
         cell = config.ENEMY_SPRITES[self.sprite_key]['cell']
         y = self.y + self.sprite_dy()
+        tint = self.sprite_tint()
+        if tint:
+            SDL_SetTextureColorMod(image.texture, *tint)
         draw_frame(image, frame, cell, self.x, y, self.face_dir)
+        if tint:
+            SDL_SetTextureColorMod(image.texture, 255, 255, 255)
         if self.telegraph_flash_on():
             # 예고 번쩍임: 같은 그림을 예고 색으로 더해 한 번 더 그린다 (흰/빨강, 14.5)
             SDL_SetTextureBlendMode(image.texture, SDL_BLENDMODE_ADD)
@@ -341,7 +346,16 @@ class EnemyBase:
             SDL_SetTextureBlendMode(image.texture, SDL_BLENDMODE_BLEND)
         if self.state == TELEGRAPH and not self.attack.parryable:
             self.draw_alert(self.get_bb()[3])
+        self.draw_sprite_overlay()
         return True
+
+    def sprite_tint(self):
+        # 시트에 곱할 색 (r, g, b) 또는 None. 보스는 체력 단계마다 어두워진다
+        return None
+
+    def draw_sprite_overlay(self):
+        # 시트 위에 덧그릴 것 (보스 균열·그로기 약점 등)
+        pass
 
     def sprite_dy(self):
         # 몸 아래(self.y) → 시트 기준점(셀 맨 아래 가운데) 높이 차. 공중 적(anchor 'center')은 몸 중심이 셀 가운데 (0.1)

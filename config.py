@@ -675,6 +675,14 @@ ENEMY_SPRITES = {
                           stagger=dict(path='assets/images/shell_warrior/stagger.png', durations=[0.05, 0.08, 0.12]),
                           dead=dict(path='assets/images/shell_warrior/dead.png',
                                     durations=[0.08, 0.1, 0.1, 0.12, 0.2], hold=0.5)),
+    # B6 타락한 왕 에르딘 (docs/프롬프트_픽셀아트.md 4.6). 셀 256, 발 = 셀 맨 아래 가운데
+    # 공격 시트는 상태마다 한 장: 0 예고 · 1 공격 모션 · 2 공격(Active) · 3 후딜레이 (objects/bosses/fallen_king.py STATE_FRAME)
+    #   slash = 검을 머리 위로 높이 듦 → 내려침 → 앞으로 낮게 뻗음 → 회수 (3연베기는 세 번, 페이크는 0번에서 멈춤)
+    # 아직 없는 시트는 idle 첫 장으로 대신한다
+    'king': dict(cell=256,
+                 idle=dict(path='assets/images/king/idle.png', durations=[0.25] * 4),
+                 walk=dict(path='assets/images/king/walk.png', durations=[0.15] * 4),
+                 slash=dict(path='assets/images/king/slash.png', durations=[0.1] * 4)),
 }
 # 동굴 박쥐 (← v2 플라잉 몹): 플레이어 머리 위 hover_height에 떠 있다가 급강하. dive_time 동안(착지하면 즉시) 몸 전체가 공격 판정
 BAT = dict(hp=10, speed=150, dive_speed=600, damage=1, telegraph=0.5, ore=3,

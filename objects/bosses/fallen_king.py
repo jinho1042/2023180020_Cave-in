@@ -7,15 +7,21 @@ import config
 import game_framework
 import game_world
 from objects import effect, projectile
-from objects.bosses.boss_base import GROGGY, PHASE_TRANSITION, BossBase
+from objects.bosses.boss_base import DYING, GROGGY, INTRO, PHASE_TRANSITION, BossBase
 from objects.breath_zone import BreathZone
 from objects.enemy_base import ACTIVE, CHASE, RECOVER, TELEGRAPH, WINDUP, Attack
 from objects.platform import Platform
+from objects.sprite import sprite_frame
 from systems import camera, sound, terrain
 
 STATS = config.BOSS_KING
 FALLEN = 'Fallen'   # P3 바닥 붕괴 뒤 구덩이 방으로 넘어가기를 기다림 (보이지 않고 무적, 완전판)
 SLASH_POSE = ('slash', 'feint')   # 검을 비스듬히 드는 자세 (페이크는 3연베기 자세만 하고 멈춘다)
+# 시트 (config.ENEMY_SPRITES['king']): 공격마다 시트가 따로 있고 상태마다 한 장씩 보여 준다.
+#   예고 자세가 공격마다 달라서 그림만 보고도 무슨 공격인지 알 수 있게 한다 (흰/빨강 번쩍임은 코드가 덧그림)
+STATE_FRAME = {TELEGRAPH: 0, WINDUP: 1, ACTIVE: 2, RECOVER: 3}
+ATTACK_SHEET = dict(slash='slash', feint='slash', leap='leap', spear='spear', sweep='sweep',
+                    reap='inhale', rain='raise', clones='summon')
 # P3 바닥 붕괴 → 구덩이 방(pit_room)의 왕이 이어받는 값: dict(hp, meters, meter_void). 그 밖의 방에서 만들면 비운다
 carry = None
 
@@ -60,6 +66,7 @@ class FallenKing(BossBase):
     #   목표판은 같은 방에서 P1·P2 패턴 혼합. 둘 다 속도 × p3_speed_mult
     # 페이즈 전환마다 숨 + phase_breath_refill, 대사 한 줄 (11.4)
     boss_key = 'king'
+    sprite_key = 'king'   # config.ENEMY_SPRITES['king'] (docs/프롬프트_픽셀아트.md 4.6)
     PROJECTILE_ATTACKS = ('spear',)
 
     def __init__(self, x, y, player, platforms):
@@ -519,6 +526,62 @@ class FallenKing(BossBase):
             y = mouth_y + dist * math.sin(ang)
             camera.draw_rect(x - d['size'] / 2, y - d['size'] / 2, x + d['size'] / 2, y + d['size'] / 2,
                              *config.COLOR_ROCK, filled=True)
+
+    def sprite_anim(self):
+        # (시트, 프레임). 아직 없는 시트는 idle 첫 장으로 대신한다 (idle도 없으면 도형)
+        name, frame = self.king_anim()
+        if self.sprite_spec(name) is None:
+            if self.sprite_spec('idle') is None:
+                return None
+            return 'idle', 0
+        return name, frame
+
+    def king_anim(self):
+        def loop(sheet, t):
+            spec = self.sprite_spec(sheet)
+            return sheet, sprite_frame(spec['durations'], t, loop=True) if spec else 0
+
+        def once(sheet, total):
+            spec = self.sprite_spec(sheet)
+            return sheet, sprite_frame(spec['durations'], total - self.state_timer, loop=False) if spec else 0
+
+        if self.state == DYING:
+            return once('dead', config.BOSS_DEATH_FALL)
+        if self.state == GROGGY:
+            return loop('groggy', self.anim_t)
+        if self.state == PHASE_TRANSITION:
+            return loop('summon', self.anim_t)   # 포효: 두 팔을 벌림
+        attack = self.attack.name if self.attack is not None else None
+        if attack and self.state in STATE_FRAME:
+            sheet = ATTACK_SHEET[attack]
+            if attack == 'reap':
+                # 숨 거두기: 들이켜는 동안 inhale 반복, 지친 동안 tired 반복
+                return loop('tired' if self.state == RECOVER else 'inhale', self.anim_t)
+            if attack == 'leap' and self.state in (ACTIVE, RECOVER):
+                # 도약 찌르기: 날아가는 동안 2·3번 반복, 착지 후 4번
+                if self.state == RECOVER:
+                    return 'leap', 4
+                return 'leap', 2 + int(self.anim_t / 0.1) % 2
+            if attack in ('rain', 'clones') and self.state == RECOVER:
+                pass   # 손을 내리고 평소 자세로
+            else:
+                return sheet, STATE_FRAME[self.state]
+        if self.floating:
+            return loop('float', self.anim_t)
+        if self.vx and self.state != INTRO:
+            return loop('walk', self.walk_t)
+        return loop('idle', self.anim_t)
+
+    def draw_sprite_overlay(self):
+        super().draw_sprite_overlay()
+        # 룬 창 예고: 손 위에 생기는 빛의 창 (투사체 그림이 생기면 바꾼다)
+        if self.pose(('spear',), TELEGRAPH, WINDUP):
+            s = STATS['sword']
+            l, b, r, t = self.get_bb()
+            front = r if self.face_dir > 0 else l
+            angle = math.radians(10) if self.face_dir > 0 else math.pi - math.radians(10)
+            self.draw_line(front - self.face_dir * s['length'] / 2, t + s['thick'], angle, s['length'],
+                           config.KING_SPEAR['color'], s['thick'])
 
     def pose(self, names, *states):
         return self.attack is not None and self.attack.name in names and self.state in states
