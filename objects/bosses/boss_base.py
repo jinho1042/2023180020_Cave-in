@@ -271,6 +271,10 @@ class BossBase(EnemyBase):
         breath.add(config.BREATH_GROGGY_BURST)   # 공기 주머니가 터짐 (7.2 표, 9.4)
         return True
 
+    def counter(self, player):
+        # 곡괭이에 맞기 직전 (combat.resolve). True면 받아쳐서 피해·자세 없이 끝 (숨은 보스 받아치기 자세, 11.4)
+        return False
+
     def on_parried(self):
         if not self.add_posture(config.POSTURE_PARRY):
             self.recoil()

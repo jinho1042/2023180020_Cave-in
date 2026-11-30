@@ -19,6 +19,8 @@ def resolve(player, enemies, gimmicks=()):
                 player.attack_hits.add(e)
                 x, y = contact_point(attack_bb, part_bb)
                 strong = player.on_attack_hit(e)   # 반동·포고·세 번째 일격 (휘두름당 1번)
+                if e.is_boss and e.counter(player):
+                    continue                        # 받아치기 자세에 막힘 → 플레이어 패링 실패 경직 (11.4 숨은 보스)
                 if e.kind == 'statue' or e.invulnerable() or part == 'armor':
                     effect.statue_spark(x, y)       # 연습 석상·무적 보스는 회색 스파크만 (5.4)
                     continue

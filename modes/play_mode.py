@@ -417,6 +417,12 @@ def on_boss_defeated(defeated):
     item = config.BOSS_ITEM_FLAG.get(key)
     if item:
         state.flags.add(item)
+    engraving = config.BOSS_ENGRAVING.get(key)   # 숨은 보스: 각인 「먼저 간 이의 숨」 (11.4)
+    if engraving:
+        state.player.engravings_owned.add(engraving)
+        name = engravings.item_name(engraving)
+        hud.show_message(font.text(f'각인 「{name}」 — 안전지대에 앉아 새긴다', f'Engraving: {name} — set it at a safe zone'),
+                         config.HUD_MESSAGE_TIME * 2)
     # 아이템 카드가 없는 보스의 봉인 핵은 핵 카드로 보여 준다 (B4 신전 핵. 플래그는 남기지 않음)
     card = item or config.BOSS_CORE_CARD.get(key)
     sound.stop_music()
