@@ -59,7 +59,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 
 | 상태 | 장 | 완료 | 비고 |
 |---|---|---|---|
-| 🔶 진행 중 | 1. 구역 배경 | 4 / 28 | R0 광산 완료. 다음: B1 R1 잊힌 회랑 |
+| 🔶 진행 중 | 1. 구역 배경 | 12 / 28 | R0 광산·R1 회랑·R2 이끼 동굴 완료. 다음: B3 R3 수정 광맥 |
 | ⬜ | 2. 구역 타일 | 0 / 21 | 코드가 아직 발판을 도형으로 그린다. T1에서 타일 그리기 코드도 만든다 |
 | ⬜ | 3. 환경 · 숨 | 0 / 11 | |
 | ⬜ | 4. 기믹 | 0 / 16 | |
@@ -72,8 +72,8 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | 상태 | 묶음 | 파일 |
 |---|---|---|
 | ✅ | B0. R0 광산 배경 | `bg/mine/` back · far · near_top · near_bottom |
-| ⬜ | B1. R1 잊힌 회랑 배경 | `bg/corridor/` 4장 |
-| ⬜ | B2. R2 이끼 동굴 배경 | `bg/moss/` 4장 |
+| ✅ | B1. R1 잊힌 회랑 배경 | `bg/corridor/` 4장 |
+| ✅ | B2. R2 이끼 동굴 배경 | `bg/moss/` 4장 |
 | ⬜ | B3. R3 수정 광맥 배경 | `bg/crystal/` 4장 |
 | ⬜ | B4. R4 침수 신전 배경 | `bg/temple/` 4장 |
 | ⬜ | B5. R5 그림자 둥지 배경 | `bg/nest/` 4장 |
@@ -164,12 +164,14 @@ no people. Very dark muted [색], almost black, flat shading, no light, no text.
 ```
 python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [--haze r,g,b,k]
                          [--keep-edge top|bottom] [--crop-y y0,y1] [--erase x,y,w,h ...] [--seamless]
+                         [--max-bright n]
 ```
 
 - Pixen은 투명 띠를 **스프라이트 시트처럼 꽉 채우는** 경향이 있다 ("아래쪽 절반 비우기"를 잘 안 지킴). 다시 뽑기보다:
   - `--keep-edge top|bottom`: 그 가장자리에 닿은 덩어리만 남긴다 (허공에 뜬 조각 제거).
   - `--crop-y`: 쓸 세로 범위만 자른다 (위 띠 아래쪽에 바닥 돌기가 딸려 올 때).
   - `--erase`: 원본 좌표 사각형을 지운다 (사람 실루엣 등).
+  - `--max-bright n`: 최댓값 채널이 n 이상인 칸을 지운다. 투명 띠인데 뒤를 **옅은 벽·천장·바닥으로 꽉 채운** 장면이 나왔을 때 어두운 실루엣만 남긴다 (R2 `far`: 실루엣 ≈10~40, 옅은 벽 ≈85~125 → `--max-bright 45`). 그다음 테두리를 `--erase`로 지우고 `--keep-edge`.
 - `--seamless`: 전부 투명한 세로줄이 있으면 그 가운데서 돌려 붙이고(그림 그대로), 없으면 좌우 반전본을 붙인다(가로 2배).
 - `--haze`: 먼 층을 `back`의 평균 색 쪽으로 섞어 발판처럼 안 보이게 한다. 먼 층의 까만 사각 덩어리는 진짜 발판과 헷갈린다.
 - 기본 값 (R0에서 정함): `back` `--dim 0.35 --desat 0.3` · `far` `--haze <back 평균색>,0.75` · `near_top` `--dim 0.5 --desat 0.4` · `near_bottom` `--dim 0.6 --desat 0.85`.
@@ -182,8 +184,14 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | ✅ | R0 광산 | `far` | `37ee57f9-a9cc-4283-a629-d052de00e063` (비계·도르래 탑·광차). 사람 실루엣 3개 `--erase 0,57,15,27 213,59,17,25 420,57,17,21`, `--seamless --haze 22,15,11,0.75` |
 | ✅ | R0 광산 | `near_top` | `563fb1a6-b408-42c7-8921-1e48169ca878` (밧줄·사슬·부러진 보). `--crop-y 0,92 --keep-edge top --seamless --dim 0.5 --desat 0.4` |
 | ✅ | R0 광산 | `near_bottom` | `8c36b1fa-2aba-4241-bd0a-857683d8f6b6` (돌무더기·광차·곡괭이). `--keep-edge bottom --seamless --dim 0.6 --desat 0.85` |
-| ⬜ | R1 잊힌 회랑 | `back` `far` `near_top` `near_bottom` | |
-| ⬜ | R2 이끼 동굴 | 4장 | |
+| ✅ | R1 잊힌 회랑 | `back` | `dfacffa8-1f89-46cc-afec-c42f8f365da5` (벽: 무너진 아치·기울어진 기둥·돌무더기). 원본이 무채색 회색이라 `--dim 0.38 --haze 18,23,36,0.35`로 청회색을 입힘 (밝기 27) |
+| ✅ | R1 잊힌 회랑 | `far` | `cd7ae3e9-ec74-4281-8536-964afe2242ca` (위: 무너진 벽 띠 / 아래: 들보 밑 기둥·쓰러진 기둥 두 줄로 나옴). 아래 줄만 `--crop-y 70,121 --keep-edge bottom --seamless --haze 13,15,21,0.8` (기본 haze 색 = back 평균이면 벽보다 밝아 떠 보여서 더 어두운 색으로). 1차 `9878486d…`는 위 가장자리까지 꽉 차 화면 중간에 잘린 선이 생겨 버림 |
+| ✅ | R1 잊힌 회랑 | `near_top` | `a0b17e3d-4cb0-45b1-aea0-355dbe9dce6b` (천장 띠·매달린 돌·뿌리, 아래쪽에 바닥 줄이 딸려 옴). `--crop-y 0,64 --keep-edge top --seamless --dim 0.5 --desat 0.4`. 1차 `f6a14c53…`는 둥근 창 같은 원이 줄지어 버림 |
+| ✅ | R1 잊힌 회랑 | `near_bottom` | `0deb3f6f-59bb-4769-8cc3-458b6fae4a44` (무너진 돌·돌무더기·기둥 그루터기, 붉은 테두리 있음 → `--desat 0.85`로 사라짐). 발판처럼 보이는 네모 블록 `--erase 417,36,37,36 103,44,35,26`, `--keep-edge bottom --seamless --dim 0.6 --desat 0.85` |
+| ✅ | R2 이끼 동굴 | `back` | `e60b6ef5-117e-42e6-a4d0-c67c993bcb09` (벽: 거대 버섯·이끼 커튼·덩굴, 아래에 바닥 줄). `--dim 0.5 --desat 0.3 --haze 14,30,18,0.35` (밝기 26, 평균색 19,26,16). 버섯 줄기가 밝아 haze로 대비를 낮춤. 1차 `77231b70…`는 화면 가운데를 가로지르는 이끼 선반이 발판처럼 보여 버림 → 프롬프트에 `No ledges, no shelves, no platforms, no horizontal lines` 추가 |
+| ✅ | R2 이끼 동굴 | `far` | `4b1655ee-d253-4e9d-affa-b55ad531d586` (거대 버섯·석순). 투명 띠 대신 천장·바닥·옅은 동굴 벽까지 꽉 찬 장면으로 나옴 → `--max-bright 45 --erase 0,0,14,128 498,0,14,128 0,0,512,12 350,12,52,34 14,12,16,14 --crop-y 0,113 --keep-edge bottom --seamless --haze 12,17,11,0.8` (테두리·종유석 지우고 바닥 줄 위까지만) |
+| ✅ | R2 이끼 동굴 | `near_top` | `279958ec-3f6b-421d-a25c-3d7c0cdac907` (매달린 뿌리·덩굴·거꾸로 난 버섯). `--keep-edge top --seamless --dim 0.5 --desat 0.4`. 원본이 아래 끝(y≈120)까지 내려와 세로 256으로 둠 |
+| ✅ | R2 이끼 동굴 | `near_bottom` | `ddff2c2f-8463-47ac-a690-73b0e2eaae39` (이끼 바위·버섯·고사리·뿌리 그루터기, 시트처럼 여러 줄). `--keep-edge bottom --seamless --dim 0.6 --desat 0.85`로 아래 줄만 남음 |
 | ⬜ | R3 수정 광맥 | 4장 | |
 | ⬜ | R4 침수 신전 | 4장 | |
 | ⬜ | R5 그림자 둥지 | 4장 | |
@@ -192,6 +200,9 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 **알려진 문제**
 - R0 `near_top`·`near_bottom`은 빈 세로줄이 없어 좌우 반전으로 이었다 (2048px마다 대칭이 반복됨).
 - R0 `back`은 가로로 같은 칸이 반복되는 벽이라 좀 단조롭다. 화면 고정이라 움직여도 그대로다.
+- R1 `near_top`·`near_bottom`도 좌우 반전으로 이었다. R1 `far`는 세로 102px로 낮고 기둥이 비슷하게 반복된다.
+- R2 `near_top`은 좌우 반전으로 이었고 세로 256 전부를 써서 화면 위쪽 1/3을 덮는다 (어둡게 해 둠). R2 `far`는 왼쪽 큰 버섯 갓이 원본 왼쪽 끝에서 잘려 이음새 근처에 세로로 곧은 면이 있다.
+- Pixen 투명 띠는 **위아래 두 줄로 나뉜 그림**이 자주 나온다 (R1 `far`·`near_top`). 다시 뽑기 전에 `--crop-y`로 한 줄만 쓸 수 있는지 본다. **뒤가 꽉 찬 장면**(R2 `far`)이면 `--max-bright`.
 
 ---
 
