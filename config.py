@@ -646,6 +646,13 @@ ENEMY_SPRITES = {
                     walk=dict(path='assets/images/crawler/walk.png', durations=[0.12] * 4),
                     # 들썩 → 뒤집힘 → 다리 버둥 → 멈춤
                     dead=dict(path='assets/images/crawler/dead.png', durations=[0.08, 0.1, 0.12, 0.2], hold=0.5)),
+    # 공중 적: anchor 'center' = 몸 중심이 셀 가운데. fly = 늘 반복(멈춰 있어도 날갯짓), dive = 0번 예고·공격 모션, 1번 돌진
+    # stagger = 맞아서 움찔하는 동안(ENEMY_FLINCH_TIME) 한 번. dead의 fall = 날개를 접으며 바닥까지 떨어진다
+    'bat': dict(cell=96, anchor='center',
+                fly=dict(path='assets/images/bat/fly.png', durations=[0.09] * 4),
+                dive=dict(path='assets/images/bat/dive.png', durations=[0.1, 0.1]),
+                stagger=dict(path='assets/images/bat/stagger.png', durations=[0.05] * 3),
+                dead=dict(path='assets/images/bat/dead.png', durations=[0.08, 0.1, 0.12, 0.2], hold=0.5, fall=True)),
 }
 # 동굴 박쥐 (← v2 플라잉 몹): 플레이어 머리 위 hover_height에 떠 있다가 급강하. dive_time 동안(착지하면 즉시) 몸 전체가 공격 판정
 BAT = dict(hp=10, speed=150, dive_speed=600, damage=1, telegraph=0.5, ore=3,
