@@ -72,7 +72,9 @@ COLOR_WATER_SURFACE = (120, 220, 225)
 ATTACK_COOLDOWN = 0.41
 ATTACK_COOLDOWN_QUICK = 0.25   # 각인 '빠른 손놀림'
 ATTACK_ACTIVE = 0.1
-ATTACK_HITBOX = dict(side=(80, 50), up=(60, 85), down=(60, 85))  # (w, h) px
+ATTACK_HITBOX = dict(side=(80, 50), up=(60, 85), down=(60, 100))  # (w, h) px
+# 아래 공격 hitbox 위치: 가운데를 바라보는 쪽으로 x, 위쪽을 발보다 y만큼 높게 (곡괭이가 앞쪽 아래로 내리찍는 그림에 맞춤)
+ATTACK_DOWN_OFFSET = (10, 30)   # px. 발 아래로는 h - y = 70px
 ATTACK_RANGE_LONG = 1.25   # 각인 '긴 자루' (닿는 길이: 옆 공격 w, 위·아래 공격 h)
 PICKAXE_DAMAGE = [5, 9, 13, 17, 21]   # 곡괭이 Lv1~5
 ATTACK_RECOIL = 60         # px, 옆 공격 적중 시 플레이어가 밀리는 거리

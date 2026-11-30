@@ -896,7 +896,8 @@ class Player:
         if self.attack_dir == 'up':
             l, b = self.x - w / 2, self.y + config.PLAYER_H
         elif self.attack_dir == 'down':
-            l, b = self.x - w / 2, self.y - h
+            dx, top = config.ATTACK_DOWN_OFFSET
+            l, b = self.x + self.face_dir * dx - w / 2, self.y + top - h
         else:
             half_w = config.PLAYER_W / 2
             l = self.x + half_w if self.face_dir > 0 else self.x - half_w - w
