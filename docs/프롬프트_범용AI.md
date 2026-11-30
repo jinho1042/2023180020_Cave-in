@@ -61,7 +61,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 |---|---|---|---|
 | 🔶 진행 중 | 1. 구역 배경 | 16 / 28 | R0 광산·R1 회랑·R2 이끼 동굴·R6 왕의 묘실 완료 (최종 보스방 때문에 R6을 먼저 함). 다음: B3 R3 수정 광맥 |
 | 🔶 진행 중 | 2. 구역 타일 | 3 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 R6 묘실 완료 (최종 보스방 때문에 T4를 먼저 함). 다음: T1 타일 R0·R1 |
-| 🔶 진행 중 | 3. 환경 · 숨 | 5 / 12 | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함 |
+| 🔶 진행 중 | 3. 환경 · 숨 | 5 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함 |
 | 🔶 진행 중 | 4. 기믹 | 1 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함 |
 | ⬜ | 5. 아이템 | 0 / 7 | |
 | ⬜ | 6. 아이콘 | 0 / 34 | |
@@ -253,7 +253,9 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 
 | 상태 | 파일 | 크기 | 프롬프트 |
 |---|---|---|---|
-| ✅ | `seat.png` · `seat_lit.png` | 33×28 (화면 66×56) | 안전지대 앉는 자리 (TILE_SCALE배, `config.SEAT_IMAGE`). pixen 48×32 `b7407672`(job `65b83b1e-2162-4afb-8823-7a2bceb81648`, `single isolated object on transparent background ... A low wide gray stone bench ... small upright stone backrest slab ... thin layer of green moss ... one small carved rune on the backrest glowing faint pale green. Nothing else, no ground, no walls.`). 첫 시도(장면째 나옴)는 버림. 흰빛에 가까운 룬 6픽셀을 꺼짐(66,100,76)/켜짐(165,250,185, 마지막으로 앉은 자리)으로 칠해 두 장 |
+| ✅ | `seat.png` · `seat_lit.png` | 34×27 (화면 68×54) | 안전지대 앉는 자리 (TILE_SCALE배, `config.SEAT_IMAGE`). pixen 48×32 job `d491d9c3-70d0-4312-92a2-5f9a9d8a2525` (direction south, `single isolated object on transparent background ... perfectly flat orthographic front view, no perspective, no angle, symmetrical. A low wide gray stone bench ... small upright rectangular stone backrest slab standing straight in the center ... One simple upright vertical rune glyph carved straight in the center of the backrest, glowing faint pale green. Nothing else, no ground, no walls.`). 비스듬한 3/4 구도로 나온 앞 판(`65b83b1e`)은 룬이 기울어 보여 바꿈. 흰빛에 가까운 룬을 꺼짐(66,100,76)/켜짐(165,250,185, 마지막으로 앉은 자리)으로 칠해 두 장 |
+| ✅ | `safe_moss.png` | 32×10 | 안전지대 바닥 이끼 띠 (TILE_SCALE배, 가로 반복, `config.SAFE_ZONE_IMAGE`). pixen 32×32 job `9757d224-b082-425a-893b-12c405f92a49` (`A seamless horizontal strip of thick soft green moss ... tiles left and right seamlessly`, lineless)의 y 16~25만 잘라 밝기 ×0.72·채도 ×0.7 |
+| ✅ | `safe_glow.png` | 64×32 | 안전지대 영역 전체에 늘려 그리는 초록 공기 빛. **직접 그림** (색 `COLOR_SAFE_ZONE`, 아래 알파 64 → 위 0, 좌우 끝 10px 흐림, 알파 6단계로 끊음) |
 | ⬜ | `air_vent.png` | 32×32 × 3프레임 | `A small crack in the rock wall with pale sky-blue air (RGB 120,200,240) seeping out.` → 3프레임 흔들림 (숨구멍) |
 | ⬜ | `air_vent_moss.png` | 32×32 × 3프레임 | 위와 같은 문장 + `surrounded by small clumps of green moss` (R2 이끼 숨구멍) |
 | ✅ | `water.png` | 32×32 | 반투명 청록(40,160,170, 알파 70) + 잔물결. 단순한 반복 무늬라 **직접 그림** (임시 스크립트, 2배로 그림). `BreathZone`의 물 (`config.WATER_TEXTURE`) |
