@@ -1193,7 +1193,7 @@ class Player:
         if (self.dead or self.sitting
                 or self.is_skill_active()
                 or self.is_parrying() or self.is_parry_stunned()
-                or self.is_wall_sliding() or self.is_hit()
+                or self.is_hit()
                 or self.is_mending()):
             return None
         if self.break_charging:
@@ -1212,6 +1212,11 @@ class Player:
             name = 'shadow_dash' if self.is_shadow_dashing() else 'dash'
             elapsed = config.DASH_TIME - self.dash_timer
             return name, sprite_frame(config.PLAYER_SPRITES[name]['durations'], elapsed, loop=False)
+        if self.is_wall_sliding():
+            return 'wall_slide', None
+        if self.wall_jump_lock > 0:
+            elapsed = config.WALL_JUMP_LOCK - self.wall_jump_lock
+            return 'wall_jump', sprite_frame(config.PLAYER_SPRITES['wall_jump']['durations'], elapsed, loop=False)
         if not self.on_ground:
             return 'jump', 0 if self.vy > 0 else 1   # 1번 상승, 2번 낙하
         return ('idle' if self.vx == 0 else 'run'), None
