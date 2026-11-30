@@ -59,7 +59,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 
 | 상태 | 장 | 완료 | 비고 |
 |---|---|---|---|
-| 🔶 진행 중 | 1. 구역 배경 | 16 / 28 | R0 광산·R1 회랑·R2 이끼 동굴·R6 왕의 묘실 완료 (최종 보스방 때문에 R6을 먼저 함). 다음: B3 R3 수정 광맥 |
+| 🔶 진행 중 | 1. 구역 배경 | 20 / 28 | R0 광산·R1 회랑·R2 이끼 동굴·R3 수정 광맥·R6 왕의 묘실 완료 (최종 보스방 때문에 R6을 먼저 함). 다음: B4 R4 침수 신전 |
 | 🔶 진행 중 | 2. 구역 타일 | 3 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 R6 묘실 완료 (최종 보스방 때문에 T4를 먼저 함). 다음: T1 타일 R0·R1 |
 | 🔶 진행 중 | 3. 환경 · 숨 | 5 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함 |
 | 🔶 진행 중 | 4. 기믹 | 1 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함 |
@@ -74,7 +74,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ✅ | B0. R0 광산 배경 | `bg/mine/` back · far · near_top · near_bottom |
 | ✅ | B1. R1 잊힌 회랑 배경 | `bg/corridor/` 4장 |
 | ✅ | B2. R2 이끼 동굴 배경 | `bg/moss/` 4장 |
-| ⬜ | B3. R3 수정 광맥 배경 | `bg/crystal/` 4장 |
+| ✅ | B3. R3 수정 광맥 배경 | `bg/crystal/` 4장 |
 | ⬜ | B4. R4 침수 신전 배경 | `bg/temple/` 4장 |
 | ⬜ | B5. R5 그림자 둥지 배경 | `bg/nest/` 4장 |
 | ✅ | B6. R6 왕의 묘실 배경 | `bg/tomb/` 4장 |
@@ -193,7 +193,10 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | ✅ | R2 이끼 동굴 | `far` | `4b1655ee-d253-4e9d-affa-b55ad531d586` (거대 버섯·석순). 투명 띠 대신 천장·바닥·옅은 동굴 벽까지 꽉 찬 장면으로 나옴 → `--max-bright 45 --erase 0,0,14,128 498,0,14,128 0,0,512,12 350,12,52,34 14,12,16,14 --crop-y 0,113 --keep-edge bottom --seamless --haze 12,17,11,0.8` (테두리·종유석 지우고 바닥 줄 위까지만) |
 | ✅ | R2 이끼 동굴 | `near_top` | `279958ec-3f6b-421d-a25c-3d7c0cdac907` (매달린 뿌리·덩굴·거꾸로 난 버섯). `--keep-edge top --seamless --dim 0.5 --desat 0.4`. 원본이 아래 끝(y≈120)까지 내려와 세로 256으로 둠 |
 | ✅ | R2 이끼 동굴 | `near_bottom` | `ddff2c2f-8463-47ac-a690-73b0e2eaae39` (이끼 바위·버섯·고사리·뿌리 그루터기, 시트처럼 여러 줄). `--keep-edge bottom --seamless --dim 0.6 --desat 0.85`로 아래 줄만 남음 |
-| ⬜ | R3 수정 광맥 | 4장 | |
+| ✅ | R3 수정 광맥 | `back` | `f2afda47-eedf-447d-9edb-7f07a686019f` (벽: 수정 기둥·매달린 수정·수정에 먹힌 책장·책상·창, 아래에 돌바닥 줄). 프롬프트에 R2의 `No ledges, no shelves across the wall, no platforms, no horizontal lines` 넣음. 원본이 연보라·회색이라 `--dim 0.45 --haze 30,16,48,0.3`으로 보랏빛을 살림 (밝기 31, 평균색 24,17,31). desat을 넣으면 게임에서 청회색으로 보였음 |
+| ✅ | R3 수정 광맥 | `far` | `4caefdf9-d0d6-4709-8e1c-2ce35f927cdf` (바닥에서 솟은 수정 첨탑·기운 수정·돌무더기, 위에 매달린 수정은 `--keep-edge bottom`으로 사라짐). `--keep-edge bottom --seamless --haze 16,12,20,0.75`. 1차 `0e30cec8…`는 열주·천장이 위 가장자리까지 꽉 차 버림, 2차 `ecd9f7a2…`는 어두운 동굴 벽이 꽉 찬 장면이라 버림 → `far`도 `near_bottom`처럼 **"rising up from the bottom edge … Every object rests directly on the bottom edge"** 문구로 쓰니 됨 |
+| ✅ | R3 수정 광맥 | `near_top` | `fe24d13d-2cc8-4714-b502-ee73f18c03d4` (돌 천장 띠·회백색 종유석, 아래에 바닥 줄·오른쪽 끝에 벽이 딸려 옴). 오른쪽 벽을 `--erase`로 지우면 천장 띠에 구멍이 나서 **원본을 x 0~478로 미리 자른 뒤** `--crop-y 0,82 --keep-edge top --seamless --dim 0.45 --desat 0.3 --haze 30,20,42,0.35` (세로 164, 가로 1912) |
+| ✅ | R3 수정 광맥 | `near_bottom` | `5c88dd46-8503-4fb4-852d-d9e8ae74f6a8` (돌무더기·책 더미·큰 수정 무리·책상·책장, 위에 떠 있는 수정 꽃은 `--keep-edge bottom`으로 사라짐). `--keep-edge bottom --seamless --dim 0.35 --desat 0.5` (밝기 24) |
 | ⬜ | R4 침수 신전 | 4장 | |
 | ⬜ | R5 그림자 둥지 | 4장 | |
 | ✅ | R6 왕의 묘실 | `back` | `5c6c3372-1d1f-4c92-80ff-1fc1ff5acdff` (벽: 왕 부조·기둥·늘어진 깃발·석관 벽감, 비스듬한 빛줄기). 원본이 회갈색 쪽이라 `--dim 0.42 --desat 0.1 --haze 34,24,10,0.25`로 황토빛을 살림 (밝기 28, 평균색 28,21,13). 가로 처마 줄이 하나 있지만 어두워서 발판처럼 안 보임 |
@@ -206,6 +209,8 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 - R0 `back`은 가로로 같은 칸이 반복되는 벽이라 좀 단조롭다. 화면 고정이라 움직여도 그대로다.
 - R1 `near_top`·`near_bottom`도 좌우 반전으로 이었다. R1 `far`는 세로 102px로 낮고 기둥이 비슷하게 반복된다.
 - R2 `near_top`은 좌우 반전으로 이었고 세로 256 전부를 써서 화면 위쪽 1/3을 덮는다 (어둡게 해 둠). R2 `far`는 왼쪽 큰 버섯 갓이 원본 왼쪽 끝에서 잘려 이음새 근처에 세로로 곧은 면이 있다.
+- R3 `near_top`은 좌우 반전으로 이었다 (1912px마다 대칭). R3 `back`의 매달린 수정·책장이 가로로 비슷하게 반복된다. `near_bottom` 책장 위의 회백색 얼룩(원본의 수정 조각)은 어둡게 해 눈에 띄지 않는다.
+- 게임 화면 확인: 안전지대가 있는 방(R3_01 등)은 초록 빛이 덮여 배경이 밝고 푸르게 보인다. 구역 색은 안전지대가 없는 방(R3_02)에서 본다.
 - R6 `near_top`·`near_bottom`은 좌우 반전으로 이었다. R6 `far`의 열주 들보가 화면 가운데쯤 가로로 있지만 haze로 어두워 발판처럼 보이진 않는다. `near_bottom`의 네모난 기둥 그루터기는 대부분 바닥 발판에 가려진다.
 - Pixen 투명 띠는 **위아래 두 줄로 나뉜 그림**이 자주 나온다 (R1 `far`·`near_top`). 다시 뽑기 전에 `--crop-y`로 한 줄만 쓸 수 있는지 본다. **뒤가 꽉 찬 장면**(R2 `far`)이면 `--max-bright`.
 
