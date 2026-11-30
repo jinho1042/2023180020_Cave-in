@@ -202,7 +202,8 @@ PLAYER_W, PLAYER_H = PLAYER_SIZE
 # 파일이 없거나 시트가 없는 상태는 도형으로 그린다 (0장 5번)
 PLAYER_SPRITE_CELL = 128   # px
 PLAYER_SPRITES = {'idle': dict(path='assets/images/player/idle.png', frames=4, frame_time=0.15),
-                  'run': dict(path='assets/images/player/run.png', frames=6, frame_time=0.1)}
+                  'run': dict(path='assets/images/player/run.png', frames=6, frame_time=0.1),
+                  'jump': dict(path='assets/images/player/jump.png', frames=2, frame_time=0)}   # 상승·낙하 프레임 고정
 # 강착지 큰 먼지: 발밑에서 좌우로 퍼진다
 HARD_LAND_DUST = dict(count=16, speed=(120, 320), life=0.35, size=7, color=(150, 140, 120),
                       spread=30)   # 도, 바닥에서 위로 퍼지는 최대 각도

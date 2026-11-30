@@ -1166,22 +1166,25 @@ class Player:
                                    spec['alpha'] * life / spec['life'])
 
     def sprite_anim(self):
-        # 시트로 그릴 동작 이름. 시트가 없는 상태는 None (도형으로 그린다)
-        if (not self.on_ground or self.dead or self.sitting
+        # (시트 이름, 고정 프레임 또는 None=시간으로 돌림). 시트가 없는 상태는 None (도형으로 그린다)
+        if (self.dead or self.sitting
                 or self.is_skill_active() or self.is_breaking() or self.is_dashing()
                 or self.is_parrying() or self.is_parry_stunned() or self.is_hard_landing()
                 or self.is_wall_sliding() or self.is_hit() or self.is_attacking()
                 or self.is_mending() or self.break_charging):
             return None
-        return 'idle' if self.vx == 0 else 'run'
+        if not self.on_ground:
+            return 'jump', 0 if self.vy > 0 else 1   # 1번 상승, 2번 낙하
+        return ('idle' if self.vx == 0 else 'run'), None
 
-    def draw_sprite(self, name):
+    def draw_sprite(self, name, frame=None):
         # 성공하면 True. 이미지는 처음 그릴 때 한 번만 불러온다 (헤드리스 측정은 draw를 부르지 않음)
         image = sprite_image(name)
         if image is None:
             return False
         spec, cell = config.PLAYER_SPRITES[name], config.PLAYER_SPRITE_CELL
-        frame = int(get_time() / spec['frame_time']) % spec['frames']
+        if frame is None:
+            frame = int(get_time() / spec['frame_time']) % spec['frames']
         sx, sy = camera.to_screen(self.x, self.y)
         image.clip_composite_draw(frame * cell, 0, cell, cell, 0, '' if self.face_dir > 0 else 'h',
                                   round(sx), round(sy) + cell // 2, cell, cell)
@@ -1190,7 +1193,7 @@ class Player:
     def draw(self):
         self.draw_shadow_trail()
         anim = self.sprite_anim()
-        if anim and not self.is_blink_hidden() and self.draw_sprite(anim):
+        if anim and not self.is_blink_hidden() and self.draw_sprite(*anim):
             if game_world.show_hitbox:
                 camera.draw_rect(*self.get_bb(), *config.COLOR_DEBUG_BODY)
             return
