@@ -2,11 +2,14 @@
 # 사용:
 #   python tools/bg_layer.py <출력.png> <원본.png> [--scale 2] [--dim 1.0] [--desat 0.0]
 #                            [--keep-edge top|bottom] [--erase x,y,w,h ...] [--crop-y y0,y1] [--seamless]
+#                            [--max-bright n]
 #   --scale: nearest 확대 배수 (원본 640×360 → 1280×720)
 #   --dim: 밝기 배율 (0.5 = 절반). --desat: 채도 빼기 (0~1). 배경은 캐릭터·예고 번쩍임보다 어둡게 (14.5)
 #   --keep-edge: 그 가장자리에 닿은 덩어리(투명이 아닌 칸이 이어진 것)만 남긴다. 허공에 뜬 조각 제거용
 #   --erase: 원본 좌표로 이 사각형을 투명하게 지운다 (사람 실루엣 등). 여러 개 가능
 #   --haze r,g,b,k: 색을 (r,g,b) 쪽으로 k(0~1)만큼 섞는다. 먼 층을 배경 벽 색에 묻어 발판처럼 안 보이게
+#   --max-bright: 최댓값 채널이 n 이상인 칸을 지운다 (원본 기준, 다른 처리보다 먼저). Pixen이 투명 띠 뒤를
+#               옅은 벽으로 꽉 채웠을 때 어두운 실루엣만 남기는 용도
 #   --crop-y: 원본에서 이 세로 범위만 쓴다 (y0 이상 y1 미만)
 #   --seamless: 좌우로 이어 붙일 수 있게 만든다. 전부 투명한 세로줄이 있으면 가장 넓은 빈 구간 가운데에서
 #               돌려 붙이고(그림 그대로), 없으면 좌우 반전본을 오른쪽에 붙인다(가로 2배)
@@ -103,9 +106,13 @@ def main():
     ap.add_argument('--erase', nargs='*', default=[])
     ap.add_argument('--crop-y')
     ap.add_argument('--seamless', action='store_true')
+    ap.add_argument('--max-bright', type=int)
     args = ap.parse_args()
 
     im = Image.open(args.src).convert('RGBA')
+    if args.max_bright is not None:
+        im.putdata([p if max(p[:3]) < args.max_bright else (0, 0, 0, 0)
+                    for p in getattr(im, 'get_flattened_data', im.getdata)()])
     for box in args.erase:
         x, y, w, h = map(int, box.split(','))
         im.paste((0, 0, 0, 0), (x, y, x + w, y + h))
