@@ -653,6 +653,12 @@ ENEMY_SPRITES = {
                 dive=dict(path='assets/images/bat/dive.png', durations=[0.1, 0.1]),
                 stagger=dict(path='assets/images/bat/stagger.png', durations=[0.05] * 3),
                 dead=dict(path='assets/images/bat/dead.png', durations=[0.08, 0.1, 0.12, 0.2], hold=0.5, fall=True)),
+    # idle = 서 있는 동안 반복(방패를 앞에 든 숨쉬기), walk = 움직이는 동안 반복
+    # slash = 상태별 한 장: 0 예고(칼 들기) · 1 공격 모션 · 2 베기(Active) · 3 후딜레이 (2연타면 두 번)
+    'shell_warrior': dict(cell=128,
+                          idle=dict(path='assets/images/shell_warrior/idle.png', durations=[0.2] * 4),
+                          walk=dict(path='assets/images/shell_warrior/walk.png', durations=[0.1] * 6),
+                          slash=dict(path='assets/images/shell_warrior/slash.png', durations=[0.1] * 4)),
 }
 # 동굴 박쥐 (← v2 플라잉 몹): 플레이어 머리 위 hover_height에 떠 있다가 급강하. dive_time 동안(착지하면 즉시) 몸 전체가 공격 판정
 BAT = dict(hp=10, speed=150, dive_speed=600, damage=1, telegraph=0.5, ore=3,

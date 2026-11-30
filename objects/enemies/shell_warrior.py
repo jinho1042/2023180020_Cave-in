@@ -3,14 +3,18 @@ import random
 from pico2d import *
 
 import config
-from objects.enemy_base import ACTIVE, RECOVER, Attack, EnemyBase
+from objects.enemy_base import ACTIVE, RECOVER, TELEGRAPH, WINDUP, Attack, EnemyBase
+from objects.sprite import sprite_frame
 from systems import camera
 
 STATS = config.SHELL_WARRIOR
+SLASH_FRAMES = {TELEGRAPH: 0, WINDUP: 1, ACTIVE: 2, RECOVER: 3}
 
 
 class ShellWarrior(EnemyBase):
     # 갑각 전사 (10.2, ← v2 근거리 병사): 접근해서 베기 2연타 (흰색 예고). 확률적으로 방패 돌진 (빨간색 예고, 패링 불가)
+    sprite_key = 'shell_warrior'   # idle·walk·slash 시트 (docs/프롬프트_픽셀아트.md 2.3)
+
     def __init__(self, x, y, player, platforms):
         super().__init__(x, y, STATS, player, platforms)
         self.slash1 = Attack('slash1', True, STATS['telegraph'], STATS['windup'], STATS['active'],
@@ -34,6 +38,15 @@ class ShellWarrior(EnemyBase):
         if self.is_rushing():
             self.vx = self.face_dir * STATS['rush_speed']
         super().move(dt)
+
+    def sprite_anim(self):
+        # 베기 = 상태별 slash 한 장, 움직이면 walk, 그 밖에는 idle 숨쉬기
+        # (방패 돌진·비틀거림·움찔은 시트가 생길 때까지 idle — rush·stagger 시트는 다음 묶음)
+        if self.attack is not None and self.attack is not self.shield_rush and self.state in SLASH_FRAMES:
+            return 'slash', SLASH_FRAMES[self.state]
+        if self.vx and self.state not in SLASH_FRAMES:
+            return 'walk', sprite_frame(self.sprite_spec('walk')['durations'], self.walk_t, loop=True)
+        return 'idle', sprite_frame(self.sprite_spec('idle')['durations'], self.anim_t, loop=True)
 
     def draw_weapon(self, l, b, r, t):
         if self.attack is not self.shield_rush or self.state == RECOVER:
