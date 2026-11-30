@@ -103,13 +103,21 @@ class Breakable:
 
     def draw(self):
         l, b, r, t = self.get_bb()
-        textured = self.draw_texture(l, b, r, t)
+        if self.type == 'air_crystal':
+            textured = self.draw_air_crystal_image()
+        else:
+            textured = self.draw_texture(l, b, r, t)
         if not textured:
             camera.draw_rect(l, b, r, t, *self.color(), filled=True)
         if self.type == 'crack':
             if not textured or self.hits > 0:
                 self.draw_crack()   # 그림에 금이 있어서, 그림이 있으면 친 뒤부터 갈라진 마디를 더한다
             self.draw_wind()
+        elif self.type == 'ore_chunk' and textured:
+            if self.hits > 0:
+                self.draw_crack()   # 남은 횟수 대신 친 만큼 금이 늘어난다
+        elif self.type == 'air_crystal' and textured:
+            self.draw_air_bubbles()
         elif textured:
             pass
         elif self.type == 'soil':
@@ -192,12 +200,25 @@ class Breakable:
             x += step
             i += 1
 
+    def draw_air_crystal_image(self):
+        # 결정 숨주머니 그림 (docs/프롬프트_범용AI.md 4.1). 1배, 아래 가운데 맞춤. 없으면 False → 도형
+        image = sprite_image(config.AIR_CRYSTAL_IMAGE)
+        if image is None:
+            return False
+        sx, sy = camera.to_screen(self.x + self.w / 2 - image.w / 2, self.y)
+        image.draw_to_origin(int(sx), int(sy), image.w, image.h)
+        return True
+
     def draw_air_crystal(self):
-        # 밝은 테두리 + 안에 갇힌 공기 방울이 천천히 위아래로 흔들린다
-        spec = config.AIR_CRYSTAL
+        # 밝은 테두리 + 안에 갇힌 공기 방울
         edge = config.COLOR_AIR_CRYSTAL_EDGE
         camera.draw_rect(self.x, self.y, self.right, self.top, *edge)
         camera.draw_rect(self.x + 2, self.y + 2, self.right - 2, self.top - 2, *edge)
+        self.draw_air_bubbles()
+
+    def draw_air_bubbles(self):
+        # 안에 갇힌 공기 방울이 천천히 위아래로 흔들린다
+        spec = config.AIR_CRYSTAL
         half = spec['bubble'] / 2
         for i in range(spec['bubbles']):
             k = (i + 1) / (spec['bubbles'] + 1)

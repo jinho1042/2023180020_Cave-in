@@ -917,7 +917,11 @@ COLOR_ARENA_GATE = (90, 85, 80)        # 아레나 돌문
 BREAKABLE_TEXTURE = dict(crack='assets/images/gimmick/crack_wall.png',   # 부서지는 벽 (32×32, TILE_SCALE배, 벽 왼쪽 위부터
                          soil='assets/images/gimmick/soil_wall.png',     # 위아래·좌우 반복). 균열벽은 친 만큼 코드 금이 더해진다
                          hard_soil='assets/images/gimmick/hard_soil_wall.png',
-                         ore_vein='assets/images/gimmick/ore_vein_wall.png')
+                         ore_vein='assets/images/gimmick/ore_vein_wall.png',
+                         ore_chunk='assets/images/gimmick/ore_chunk.png',   # 광석 덩어리 (32×32, 친 뒤부터 코드 금)
+                         floor='assets/images/gimmick/break_floor.png')     # 깨지는 바닥 (32×12, 가로 반복. 2배 = 높이 24)
+AIR_CRYSTAL_IMAGE = 'assets/images/gimmick/air_crystal.png'   # 결정 숨주머니 (40×56, 1배, 아래 가운데 맞춤. 공기 방울은 코드가 위에 그린다)
+THORN_VINE_IMAGE = 'assets/images/gimmick/thorn_vine_wall.png'   # 가시 덩굴벽 (24×64, TILE_SCALE배 = 폭 48, 벽 가운데 맞춰 세로 반복)
 GATE_TEXTURE = dict(v='assets/images/gimmick/lever_gate.png', h='assets/images/gimmick/lever_gate_h.png')   # 레버문·아레나 문 철창 (1배, 세로/가로 반복)
 WATER_TEXTURE = dict(body='assets/images/env/water.png', top='assets/images/env/water_top.png')   # 물 (TILE_SCALE배)
 SPRING_IMAGE = 'assets/images/env/spring.png'   # 숨샘 수반 (TILE_SCALE배, 공기 줄은 코드가 위에 그린다)

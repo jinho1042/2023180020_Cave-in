@@ -167,6 +167,14 @@ class ThornVine(Hazard):
     def draw(self):
         spec = config.THORN_VINE
         l, b, r, t = self.left, self.bottom, self.right, self.top
+        image = sprite_image(config.THORN_VINE_IMAGE)
+        if image is not None:
+            # 그림 (docs/프롬프트_범용AI.md 4.1): 벽 가운데에 맞춰 위에서부터 세로 반복. 가시는 그림이 양옆으로 내민다
+            m = max(0, (image.w * config.TILE_SCALE - self.w) / 2)
+            tiles.fill(image, l - m, b, r + m, t, from_left=True)
+            if game_world.show_hitbox:
+                camera.draw_rect(*self.get_bb(), *config.COLOR_DEBUG_ATTACK)
+            return
         camera.draw_rect(l, b, r, t, *config.COLOR_THORN_VINE, filled=True)
         # 양옆 면에 엇갈린 가시 (바깥으로 spike px)
         half = spec['spike'] / 2

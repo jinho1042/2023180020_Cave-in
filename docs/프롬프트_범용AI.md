@@ -62,7 +62,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ✅ | 1. 구역 배경 | 28 / 28 | 7구역 모두 완료 (최종 보스방 때문에 R6을 먼저 함) |
 | ✅ | 2. 구역 타일 | 21 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 7구역 모두 완료 (R6을 최종 보스방 때문에 먼저 함) |
 | ✅ | 3. 환경 · 숨 | 12 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함. NPC 소품까지 완료 |
-| 🔶 진행 중 | 4. 기믹 | 5 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함. G1 부서지는 벽 완료 (브랜치 `feat/bg-art-gimmick`). 다음: G2 부서지는 것 (나머지) |
+| 🔶 진행 중 | 4. 기믹 | 9 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함. G1 부서지는 벽·G2 부서지는 것 완료 (브랜치 `feat/bg-art-gimmick`). 다음: G3 문 |
 | ⬜ | 5. 아이템 | 0 / 7 | |
 | ⬜ | 6. 아이콘 | 0 / 34 | |
 | ⬜ | 7. UI 화면 | 0 / 3 | |
@@ -87,7 +87,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ✅ | E2. 위험 · 석판 | `spike` `acid` `tablet` (`tablet`은 사용자 요청으로 먼저 끝냄) |
 | ✅ | E3. NPC 소품 | `carver_altar` `camp` `forge` |
 | ✅ | G1. 부서지는 벽 | `crack_wall` `soil_wall` `hard_soil_wall` `ore_vein_wall` |
-| ⬜ | G2. 부서지는 것 (나머지) | `ore_chunk` `break_floor` `air_crystal` `thorn_vine_wall` |
+| ✅ | G2. 부서지는 것 (나머지) | `ore_chunk` `break_floor` `air_crystal` `thorn_vine_wall` |
 | 🔶 | G3. 문 | ~~`lever_gate`~~ (보스방 묶음에서 끝냄) `one_way` `shadow_curtain` `seal_door` |
 | ⬜ | G4. 스위치 · 상자 | `lever` `crystal_switch` `bolt_trap` `chest` |
 | ⬜ | I1. 광석 · 숫돌 | `ore` `rare_ore` `engraving` `whetstone` |
@@ -305,10 +305,10 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | ✅ | `soil_wall.png` | 32×32 | 무른 흙벽. pixen job `e512ef39-40ba-4f0e-92e1-232d0423b9d2` (`a wall of soft loose crumbly brown soil, irregular scattered lumps and clods of dirt of different sizes with soft dark gaps between them, a few small gray pebbles, random organic placement with no stripes and no rows, muted low-saturation brown colors`), 붉은 기를 HLS 채도 ×0.75. 첫 판(`a08fe8b0…`)은 가로 줄무늬가 뚜렷하고 빨간 점이 섞여 버림 |
 | ✅ | `hard_soil_wall.png` | 32×32 | 단단한 흙벽. pixen job `098e5d02-63c9-48a5-8f44-1732e791f440` (`dense hard dark packed earth, compressed dark brown-gray clay with many embedded angular gray stones and rocks pressed into it, solid and tough looking, random placement, muted low-saturation dark colors`), 무른 흙벽과 같은 흙 계열로 보이게 R ×1.06·B ×0.9 (밝기 74, 무른 흙벽보다 어두움) |
 | ✅ | `ore_vein_wall.png` | 32×32 | 광맥벽. 희귀 광석 색(5장 `rare_ore` = 청록+금, 코드 `COLOR_ORE_VEIN_STREAK`)에 맞춰 금 대신 청록 결. pixen job `0dcf32c3-f4d7-47a3-a3f4-b00ec4179168` (`dark purple-gray rock wall with diagonal veins of glittering deep-teal crystal ore (RGB 120,230,210) running through it, small gold flecks (RGB 240,190,90) along the veins, faint sparkle, muted dark rock`). 청록 결(72,189,216)이 숨 하늘색에 가까워 파랑 우세 픽셀만 색상 −22° (→ 72,216,190), 흰 반짝임 2픽셀은 연한 금(240,214,140) |
-| ⬜ | `ore_chunk.png` | 64×48 | `A single lump of rock studded with gold ore nuggets (RGB 240,190,90), sitting on the ground.` (광석 덩어리) |
-| ⬜ | `break_floor.png` | 32×16 | `A seamless strip of cracked thin stone floor that looks like it could cave in, tile left and right.` (깨지는 바닥, 32×32로 뽑아 자름) |
-| ⬜ | `air_crystal.png` | 48×48 × 2프레임 | `A cluster of crystal with pale sky-blue air (RGB 120,200,240) trapped inside.` 1프레임 온전, 2프레임 깨짐 (결정 숨주머니) |
-| ⬜ | `thorn_vine_wall.png` | 32×64 | `A wall-hugging strip of thick thorny vines, dark green with brown thorns.` (가시 덩굴벽) |
+| ✅ | `ore_chunk.png` | 32×32 (화면 64×64 반복) | 광석 덩어리. 방마다 56×56·56×140·64×72로 크기가 달라서 G1 벽처럼 **이어지는 텍스처**로 채움 (`BREAKABLE_TEXTURE`). pixen job `93065603-0013-4bb6-9898-52673a4a6305` (G1 텍스처 문구 + `rough gray-brown rock studded with several shiny gold ore nuggets (RGB 240,190,90), nuggets embedded in the stone at random spots, muted low-saturation dark rock`), 첫 판. 진한 주황 그림자(181,93,0)는 금빛 갈색으로(G = R×0.62), 흰 반짝임 7픽셀은 연한 금(240,214,140). 남은 횟수 점 대신 친 뒤부터 코드 금(`draw_crack`)을 더함 — 어두운 틈과 섞여 잘 안 보이지만 칠 때마다 광석·효과가 나와서 둠 |
+| ✅ | `break_floor.png` | 32×12 (화면 높이 24) | 깨지는 바닥. 방의 바닥이 200·220×24라 32×12로 자르고 `BREAKABLE_TEXTURE`로 가로 반복. pixen job `791a7e19-877e-4227-9fed-42dafb53f912` 32×32 (`thin cracked gray-brown stone floor slab seen from the side, a light flat top edge, many jagged dark cracks and fissures running down through it, looks like it could cave in`), 첫 판의 위 12줄. 밝은 윗면 띠(190,183,166)는 ×0.86 |
+| ✅ | `air_crystal.png` | 40×56 × 1프레임 | 결정 숨주머니. 방의 크기(40×56) 그대로 뽑아 **1배**로 아래 가운데 맞춤 (`AIR_CRYSTAL_IMAGE`), 공기 방울은 코드가 위에 그림. 깨지면 바로 사라지고 공기 분출 효과가 나와서 '깨짐' 프레임은 뺌. pixen job `678c4211-f70d-4d77-b6e6-8556b0769472` (`A tall upright cluster of pale translucent crystal pillars with pale sky-blue air (RGB 120,200,240) trapped inside, sitting on the ground, flat side view, muted cave colors, no white`, selective outline), 첫 판. 흰빛 58픽셀은 (170,222,238)로, 밝은 하늘색은 HLS 밝기 0.45 위를 ×0.55 |
+| ✅ | `thorn_vine_wall.png` | 24×64 (화면 폭 48) | 가시 덩굴벽. 방의 벽이 24×496이라 가운데 24칸만 잘라 `TILE_SCALE`배로 벽 가운데에 맞춰 위에서부터 세로 반복 (`THORN_VINE_IMAGE`, 가시는 벽 양옆으로 12px씩 내밂). pixen job `a5ed77ed-b688-47ea-a3ae-e62a88b7ecf0` 32×64 (`A vertical strip of thick twisted dark green thorny vines climbing straight up the center of the canvas, sharp brown thorns sticking out to the left and right ... Must tile seamlessly top and bottom.`), 첫 판 그대로 |
 
 ### 4.2 문 · 스위치
 
