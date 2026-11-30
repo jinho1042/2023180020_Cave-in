@@ -6,6 +6,7 @@ import config
 from objects.air_vent import AirVent
 from objects.bosses.crystal_archsage import CrystalArchsage
 from objects.bosses.fallen_king import FallenKing
+from objects.bosses.first_miner import FirstMiner
 from objects.bosses.moss_warden import MossWarden
 from objects.bosses.rockshell_borer import RockshellBorer
 from objects.bosses.scythe_sovereign import ScytheSovereign
@@ -44,7 +45,8 @@ ENEMY_TYPES = {'crawler': Crawler, 'bat': Bat, 'shell_warrior': ShellWarrior, 't
                'scythe_mantis': ScytheMantis, 'shadow_stalker': ShadowStalker}
 # 보스 (11.4): 방 JSON boss 값 = 키. 보스 자리는 spawns에 같은 이름으로 둔다 ([종류, x, y])
 BOSS_TYPES = {'borer': RockshellBorer, 'moss_warden': MossWarden, 'archsage': CrystalArchsage,
-              'colossus': TempleColossus, 'scythe': ScytheSovereign, 'king': FallenKing}
+              'colossus': TempleColossus, 'scythe': ScytheSovereign, 'king': FallenKing,
+              'first_miner': FirstMiner}
 # 정예 (10.4): objects ["elite", x, y, 종류, id]
 ELITE_TYPES = {'shell_captain': ShellCaptain, 'temple_golem': TempleGolem}
 ITEMS_PATH = os.path.join(os.path.dirname(__file__), '..', config.ITEMS_PATH)

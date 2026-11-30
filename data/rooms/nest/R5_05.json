@@ -16,6 +16,9 @@
   "hazards": [
     [500, 0, 1200, 40, "pit"]
   ],
+  "safe_zones": [
+    [112, 64, 388, 560, "safe_secret"]
+  ],
   "gates": [
     [60, 64, 48, 200, "shadow_curtain", "curtain_secret"]
   ],
@@ -24,10 +27,11 @@
     {"id": "R", "rect": [2544, 64, 16, 200], "to": "R5_04", "to_exit": "L"}
   ],
   "spawns": [
-    ["vine_lurker", 260, 640]
+    ["vine_lurker", 2100, 640]
   ],
   "objects": [
-    ["item", 380, 64, "rare_ore_r5_a"]
+    ["item", 380, 64, "rare_ore_r5_a"],
+    ["seat", 200, 64, "safe_secret"]
   ],
   "safe_points": [
     [1900, 64],

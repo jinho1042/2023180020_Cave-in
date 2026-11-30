@@ -858,9 +858,10 @@ BOSS_PARRY_MARGIN = 0.15              # 흰 공격 비율 여유 (숨예산 5.5)
 BOSS_PARRY_BREATH = dict(             # T58: B1~B5는 헤드리스 측정(페이즈별 a·d, 가장 큰 값)으로 확정 (18장 187번)
     borer=19.8, moss_warden=10.3, archsage=3.7, colossus=9.3, scythe=3.1,
     king=6.9,                         # T59: 헤드리스 측정 (P2 흰 공격 부족 보정, 18장)
-    first_miner=2.6,                  # 임시. 패턴 표 어림 — T63에서 같은 방식으로 측정해 확정
+    first_miner=3.5,                  # T63: 헤드리스 측정 (a 0.59·흰 100%·d 1.3 foul, 18장)
 )
 BOSS_RUNE = dict(borer='burrow', moss_warden='brace', archsage='crystal', colossus='breakthrough', scythe='shadow')   # 처치 보상 룬 (11.4 보상)
+BOSS_ENGRAVING = dict(first_miner='first_breath')   # 처치 보상 각인 (11.4 숨은 보스). 룬이 없는 보스는 각인 안내 문구만
 BOSS_CORE = dict(archsage='crystal', colossus='temple', scythe='nest')   # 처치 보상 봉인 핵 id (world_state.cores, 11.4 보상)
 BOSS_CORE_CARD = dict(colossus='temple_core', scythe='nest_core')   # 아이템이 없는 보스의 핵 카드 (룬 카드 뒤, rune_get_mode). B3은 숫돌 카드에 함께
 # B2 이끼 수문장 (T49, ← v2 대검 기사). 첫 줄은 4장 값 그대로, 둘째 줄부터 행동·그림 값. 넉백을 받지 않는다
@@ -933,6 +934,32 @@ BOSS_SCYTHE = dict(hp=560, damage=1, heavy_damage=2, phase_hp=[0.5],
                    fade_alpha=70, dust=dict(count=10, speed=(80, 260), life=0.4, size=7), land_shake=(7, 0.18))
 # 회전 낫날 (11.4 B5). 반사하면 reflect_mult배 피해 (반사 강화 배율과 곱해진다)
 SCYTHE_BLADE = dict(size=40, length=0, color=(170, 150, 230), round=True, reflect_mult=3.0)
+# 숨은 보스 먼저 떨어진 광부 (T63, 11.4). 첫 줄은 4장 값 그대로, 둘째 줄부터 행동·그림 값. 1페이즈, 넉백을 받지 않는다
+# 패턴은 모두 흰색(피해 damage). 거리 near_range 이하면 near, 그보다 멀면 far 가중치 (11.2). 쿨 *_cooldown
+# 받아치기 자세 (공격 아님): 곡괭이를 가로로 들고 guard_time초 정지. 이때 곡괭이로 때리면 받아쳐 플레이어 패링 실패 경직
+#   (PARRY_FAIL_STUN, 피해 없음) → 자세를 풀고 곧바로 다음 패턴. 기다리면 guard_gap초 빈틈
+BOSS_FIRST_MINER = dict(hp=450, damage=1, guard_time=1.0, throw_speed=700, ore=300,
+                        w=44, h=88, color=(120, 108, 96), color_shell=(70, 64, 90),
+                        speed=210, detect_range=1280, near_range=200,
+                        near=dict(combo=3, dash=1, guard=2), far=dict(dash=3, throw=2, guard=1),
+                        dash_cooldown=2.0, throw_cooldown=3.0, guard_cooldown=4.0, guard_gap=1.0,
+                        # 곡괭이 3연타 (흰): 곡괭이를 어깨 위로 telegraph → 각 타 next_telegraph 번쩍임 (연속 패링).
+                        #   패링해도 연타가 끊기지 않고 자세만 쌓인다. 타마다 step px 앞으로. 마지막 타 뒤에만 last_recover
+                        combo=dict(count=3, telegraph=0.5, next_telegraph=0.3, windup=0.1, active=0.1,
+                                   recover=0.1, last_recover=0.8, hitbox=(80, 60), step=20),
+                        # 대시 베기 (흰): 몸을 낮춤 telegraph → speed로 active초 가로지르며 베기 → recover
+                        dash=dict(telegraph=0.4, windup=0.05, active=0.4, recover=0.6, speed=950, hitbox=(70, 60)),
+                        # 곡괭이 투척 (흰): 팔을 크게 젖힘 telegraph → 회전 곡괭이가 range px 날아갔다(벽에 닿아도) 돌아옴.
+                        #   가는 길·오는 길 각각 패링·반사 가능 (반사하면 광부에게 날아감). 곡괭이가 없는 동안과
+                        #   돌아온 뒤 recover초는 맨손 (반격 틈)
+                        throw=dict(telegraph=0.6, windup=0.15, active=0.05, recover=1.2, range=640),
+                        # 그림 (도형): 곡괭이 자루·머리, 머리 등불, 갑각 조각
+                        pickaxe=dict(handle=56, thick=6, head=34, head_h=8), lamp=6,
+                        shell=dict(w=0.6, h=0.35), crouch=0.75, dash_dust=dict(count=6, speed=(60, 180), life=0.3, size=5))
+# 회전 곡괭이 (11.4 숨은 보스). 반사하면 reflect_mult배 피해 (반사 강화 배율과 곱해진다)
+MINER_PICKAXE = dict(size=36, length=0, color=(190, 175, 150), round=True, reflect_mult=2.0, spin=16.0)
+COLOR_MINER_GUARD = (150, 150, 165)     # 받아치기 자세 번쩍임 (공격이 아니라 흰·빨강이 아님)
+COLOR_MINER_LAMP = (255, 210, 120)      # 안전모 등불
 # B6 타락한 왕 에르딘 (T59, 11.4). 첫 줄은 11.4 값, 둘째 줄부터 행동·그림 값. 넉백을 받지 않는다
 # 3페이즈 (페이즈당 300): P1 지상 — 3연베기·도약 찌르기·룬 창·낮은 휩쓸기
 #   P2(66%) 공중 부유(hover px 위, float_speed로 플레이어 위쪽을 따라감) + 아레나에 발판 3개(p2_platforms, oneway)
