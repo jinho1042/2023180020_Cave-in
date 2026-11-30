@@ -329,6 +329,7 @@ def on_boss_defeated(defeated):
     key = defeated.boss_key
     state.bosses_defeated.add(key)
     game_world.add_object(room.release_air(state), config.DEPTH_BG)
+    game_world.add_objects(room.reveal_springs(), config.DEPTH_MAP)   # B6: 숨샘이 드러난다 (11.4, 엔딩 선택은 T60)
     rune = config.BOSS_RUNE.get(key)
     if rune:
         runes.grant(state, rune)

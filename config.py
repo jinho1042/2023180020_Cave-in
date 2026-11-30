@@ -919,6 +919,66 @@ BOSS_SCYTHE = dict(hp=560, damage=1, heavy_damage=2, phase_hp=[0.5],
                    fade_alpha=70, dust=dict(count=10, speed=(80, 260), life=0.4, size=7), land_shake=(7, 0.18))
 # 회전 낫날 (11.4 B5). 반사하면 reflect_mult배 피해 (반사 강화 배율과 곱해진다)
 SCYTHE_BLADE = dict(size=40, length=0, color=(170, 150, 230), round=True, reflect_mult=3.0)
+# B6 타락한 왕 에르딘 (T59, 11.4). 첫 줄은 11.4 값, 둘째 줄부터 행동·그림 값. 넉백을 받지 않는다
+# 3페이즈 (페이즈당 300): P1 지상 — 3연베기·도약 찌르기·룬 창·낮은 휩쓸기
+#   P2(66%) 공중 부유(hover px 위, float_speed로 플레이어 위쪽을 따라감) + 아레나에 발판 3개(p2_platforms, oneway)
+#     — 룬 창 3연속·숨 거두기·룬 화살비·분신 돌진
+#   P3(33%) 완전판: 바닥(방 JSON collapse_floor)이 무너져 아래 pit_room으로 떨어진다 → 지하수가 rising_speed px/s로
+#     water_max px까지 차오름(물 영역 = water 배율). 지상 패턴 + P2 패턴 + 페이크, 속도 × p3_speed_mult
+#     목표판(SCOPE == 'target'): 같은 방에서 P1·P2 패턴 혼합 + 속도 × p3_speed_mult (11.4 축소안)
+# 페이즈 전환마다 숨 + phase_breath_refill, 대사 한 줄(phase_lines), PHASE_TRANSITION_TIME, 투사체 제거
+# 패턴 선택: 거리 near_range 이하면 *_near, 아니면 *_far 가중치 (P2는 거리 무관 p2). 쿨다운은 <이름>_cooldown
+# 페이크 (원칙 14, P3만): 3연베기를 고를 때 feint_chance로 예고(흰)만 하고 feint_recover 멈춤. feint_cycle개에 최대 1회,
+#   다음 패턴은 반드시 흰(feint_next)
+# 패턴별 피해는 11.4 표: 낮은 휩쓸기만 2(heavy_damage), 나머지 1. 숨 거두기는 피해 없음(빨간 공격 1회로 센다)
+BOSS_KING = dict(hp=900, damage=1, heavy_damage=2, phase_hp=[2 / 3, 1 / 3], ore=0,
+                 phase_breath_refill=30.0, p3_speed_mult=1.2, rising_speed=10.0, water_max=700,
+                 pit_room='R6_B6b',
+                 w=70, h=130, color=(170, 130, 60), color_p2=(150, 105, 50), color_p3=(120, 80, 45),
+                 speed=170, detect_range=1280, near_range=220,
+                 hover=300, float_speed=170, float_offset=160,
+                 p2_platforms=[(200, 220, 200, 16), (540, 340, 200, 16), (880, 220, 200, 16)],
+                 sweep_cooldown=3.0, reap_cooldown=9.0, rain_cooldown=5.0, clones_cooldown=5.0,
+                 p1_near=dict(slash=3, sweep=2, leap=1, spear=1), p1_far=dict(leap=3, spear=3),
+                 p2=dict(spear=3, reap=2, rain=2, clones=2),
+                 p3_near=dict(slash=3, sweep=2, leap=1, spear=1, reap=1, rain=1, clones=1),
+                 p3_far=dict(leap=2, spear=2, rain=2, clones=2, reap=1),
+                 feint_chance=0.35, feint_cycle=4, feint_recover=0.6, feint_next=('slash', 'spear'),
+                 phase_lines=['……숨이 모자라는가. 나도 그랬다.', '이 숨만은… 내어줄 수 없다!'],
+                 # 왕의 3연베기 (흰): 검을 비스듬히 telegraph → 각 타 next_telegraph 번쩍임. 패링해도 연타는 이어진다
+                 slash=dict(count=3, telegraph=0.5, next_telegraph=0.3, windup=0.1, active=0.12,
+                            recover=0.1, last_recover=0.8, hitbox=(100, 70), step=20),
+                 # 도약 찌르기 (흰): 검을 뒤로 당김 telegraph → 플레이어 자리로 leap_time초 포물선 도약(착지까지 active,
+                 #   active는 상한) → 착지 후 recover. 가로 max_dx px까지
+                 leap=dict(telegraph=0.6, windup=0.15, active=1.5, recover=0.8, hitbox=(80, 90),
+                           leap_time=0.6, max_dx=700),
+                 # 룬 창 투척 (흰, 반사): 창이 손에 생김 telegraph → 플레이어 몸 중심으로 직선. P2는 count[1]연속
+                 spear=dict(telegraph=0.6, next_telegraph=0.35, windup=0.15, active=0.05, recover=0.25,
+                            last_recover=0.8, speed=650, count=[1, 3, 1]),
+                 # 낮은 휩쓸기 (빨강, 2칸): 검을 바닥에 끌며 '!' telegraph → 발 높이 넓은 검기. 점프로 피한다
+                 sweep=dict(telegraph=0.6, windup=0.15, active=0.2, recover=0.8, hitbox=(440, 44)),
+                 # 숨 거두기 (빨강, 피해 없음): 크게 들이켬 telegraph → active초 동안 왕 앞쪽에 있으면
+                 #   숨 소모 × drain_mult(7.2 결과에 한 번) + 왕 쪽으로 pull_speed px/s. 왕 몸 뒤쪽은 안전 → recover(지침)
+                 reap=dict(telegraph=0.8, windup=0.0, active=3.0, recover=1.0, drain_mult=2.0, pull_speed=140,
+                           dust=dict(count=2, dist=(180, 420), life=0.5, size=6)),
+                 # 룬 화살비 (빨강): 손을 듦 + 빛 기둥 표시 telegraph(+windup) → 기둥마다 화살 하나가 위에서
+                 #   count개, 플레이어 x 중심 gap px 간격 (방 안으로 밀어 넣음). 화살은 플레이어 위 height px에서
+                 rain=dict(telegraph=0.8, windup=0.15, active=0.05, recover=1.0, count=7, gap=170,
+                           speed=900, height=640, column_w=36),
+                 # 분신 돌진 (빨강): 그림자 분신 2체가 방 양 끝(플레이어 발 높이)에 나타남 telegraph
+                 #   → 서로 반대쪽으로 speed px/s 돌진. 그림자 질풍으로 뚫거나 디딤으로 넘는다
+                 clones=dict(telegraph=0.7, windup=0.1, active=0.05, recover=1.0, speed=700, inset=90),
+                 # 그림 (도형): 검·왕관·창
+                 sword=dict(length=90, thick=8), crown=dict(w=44, h=14, spikes=3),
+                 dust=dict(count=10, speed=(80, 260), life=0.4, size=7), land_shake=(7, 0.18))
+KING_SPEAR = dict(size=22, length=90, color=(240, 200, 90), reflect_mult=3.0)   # 룬 창 (반사 시 × reflect_mult)
+KING_ARROW = dict(size=20, length=48, color=(250, 215, 110))                   # 룬 화살비
+KING_CLONE = dict(w=70, h=120, color=(40, 30, 50), alpha=170)                  # 그림자 분신 (투사체)
+COLOR_KING_SWORD = (220, 210, 170)
+COLOR_KING_CROWN = (240, 200, 80)
+COLOR_KING_COLUMN = (255, 220, 120)    # 화살비 빛 기둥 (알파는 MAGIC_CIRCLE warn_alpha)
+SPRING_W, SPRING_H = 160, 40           # 숨샘 (상호작용 영역 = NPC_TALK_RADIUS)
+COLOR_SPRING = (150, 220, 250)
 COLOR_SCYTHE = (200, 200, 225)          # 낫 날
 COLOR_SCYTHE_HANDLE = (60, 45, 40)      # 낫 자루
 # B3 수정 대술사 (T52, ← v2 대마법사). 첫 5줄은 4장 값 그대로, 그다음부터 행동·그림 값. 넉백을 받지 않는다

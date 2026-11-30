@@ -1,0 +1,51 @@
+{
+  "id": "R6_B6b",
+  "region": "tomb",
+  "size": [1, 2],
+  "map_cell": [12, 1],
+  "music": null,
+  "air": null,
+  "hub": false,
+  "platforms": [
+    [0, 0, 1280, 64, "solid"],
+    [0, 64, 40, 1376, "solid"],
+    [1240, 64, 40, 1376, "solid"],
+    [200, 1400, 1040, 40, "solid"],
+    [60, 218, 240, 16, "oneway"],
+    [900, 218, 300, 16, "oneway"],
+    [420, 388, 340, 16, "oneway"],
+    [60, 558, 240, 16, "oneway"],
+    [900, 558, 300, 16, "oneway"],
+    [420, 728, 340, 16, "oneway"],
+    [60, 898, 240, 16, "oneway"],
+    [900, 898, 300, 16, "oneway"],
+    [420, 1068, 340, 16, "oneway"],
+    [60, 1238, 240, 16, "oneway"]
+  ],
+  "hazards": [],
+  "breath_zones": [],
+  "breath_gates": [],
+  "safe_zones": [],
+  "air_vents": [],
+  "breakables": [],
+  "gates": [
+    [40, 1400, 160, 40, "arena", "arena_lid"]
+  ],
+  "switches": [],
+  "exits": [
+    {"id": "U", "rect": [40, 1424, 160, 16], "to": "R6_B6", "to_exit": "D"}
+  ],
+  "spawns": [
+    ["king", 900, 64]
+  ],
+  "objects": [
+    ["spring", 640, 64, "spring"]
+  ],
+  "safe_points": [
+    [640, 64]
+  ],
+  "triggers": [
+    [40, 64, 1200, 1280, "arena", "arena_b6b"]
+  ],
+  "boss": "king"
+}
