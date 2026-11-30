@@ -17,7 +17,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 
 ROOM_DIR = os.path.join(ROOT, 'data', 'rooms')
 ITEMS_PATH = os.path.join(ROOT, 'data', 'items.json')
-COLLECTIBLE_STRICT = False   # T61에서 True (수집품 개수 검사 경고 → 오류)
+COLLECTIBLE_STRICT = True    # T61부터 True: 방 수가 다 찬 구역의 수집품 개수가 12.7 표와 다르면 오류
 OPPOSITE = dict(left='right', right='left', up='down', down='up')
 # 전역에서 겹치면 안 되는 id (세이브에 방 id 없이 저장된다, 13.6 collected·miners_rescued)
 GLOBAL_ID_OBJECTS = ('item', 'miner', 'carver')

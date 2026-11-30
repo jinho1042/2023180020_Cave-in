@@ -1,0 +1,33 @@
+{
+  "id": "R6_G4",
+  "region": "tomb",
+  "size": [2, 1],
+  "map_cell": [-2, 3],
+  "music": "tomb",
+  "air": null,
+  "hub": false,
+  "platforms": [
+    [0, 0, 2560, 64, "solid"],
+    [0, 680, 2560, 40, "solid"],
+    [2520, 264, 40, 416, "solid"],
+    [0, 64, 40, 616, "solid"],
+    [1780, 64, 80, 140, "solid"],
+    [1180, 64, 80, 180, "solid"],
+    [640, 220, 240, 16, "oneway"],
+    [40, 64, 420, 120, "solid"]
+  ],
+  "breath_gates": [
+    [0, 0, 2560, 720, "tomb_b", 5]
+  ],
+  "exits": [
+    {"id": "R", "rect": [2544, 64, 16, 200], "to": "R6_01", "to_exit": "L"}
+  ],
+  "objects": [
+    ["miner", 180, 184, "miner_r6"]
+  ],
+  "spawns": [],
+  "safe_points": [
+    [2360, 64],
+    [180, 184]
+  ]
+}

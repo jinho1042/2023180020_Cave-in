@@ -1,0 +1,33 @@
+{
+  "id": "R5_G1",
+  "region": "nest",
+  "size": [2, 1],
+  "map_cell": [11, 2],
+  "music": "nest",
+  "air": null,
+  "hub": false,
+  "platforms": [
+    [0, 0, 2560, 64, "solid"],
+    [0, 680, 2560, 40, "solid"],
+    [0, 264, 40, 416, "solid"],
+    [2520, 64, 40, 616, "solid"],
+    [700, 64, 80, 140, "solid"],
+    [1300, 64, 80, 180, "solid"],
+    [1680, 220, 240, 16, "oneway"],
+    [2100, 64, 420, 120, "solid"]
+  ],
+  "breath_gates": [
+    [0, 0, 2560, 720, "nest_a", 4]
+  ],
+  "exits": [
+    {"id": "L", "rect": [0, 64, 16, 200], "to": "R5_09", "to_exit": "R2"}
+  ],
+  "objects": [
+    ["miner", 2380, 184, "miner_r5"]
+  ],
+  "spawns": [],
+  "safe_points": [
+    [200, 64],
+    [2380, 184]
+  ]
+}
