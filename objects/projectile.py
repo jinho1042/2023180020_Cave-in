@@ -1,9 +1,12 @@
+import math
+
 from pico2d import *
 
 import config
 import game_framework
 import game_world
 from objects import effect
+from objects.sprite import sprite_image
 from systems import camera, combat, sound
 
 GROUP_PLAYER = 'player:projectile'
@@ -29,6 +32,7 @@ class Projectile:
         self.color = spec['color']
         self.reflect_mult = spec.get('reflect_mult', 1)  # 반사 피해 배율 (기본 1)
         self.round = spec.get('round', False)  # [v2] 마력탄은 원형으로 그린다
+        self.image = spec.get('image')   # 그림 경로 (오른쪽을 보는 그림, 진행 방향으로 돌려 그린다). 없으면 도형
         self.alive = True
         self.reflected = False
         self.posture = config.POSTURE_REFLECT   # 플레이어 소유일 때 보스·정예에 맞으면 쌓는 자세 (9.3)
@@ -70,12 +74,24 @@ class Projectile:
                 return
 
     def draw(self):
-        if self.round:
+        image = sprite_image(self.image) if self.image else None
+        if image is not None:
+            self.draw_image(image)
+        elif self.round:
             effect.draw_disc(self.x, self.y, self.size / 2, self.color)
         else:
             self.draw_arrow()
         if game_world.show_hitbox:
             camera.draw_rect(*self.get_bb(), *config.COLOR_DEBUG_ATTACK)
+
+    def draw_image(self, image):
+        # 진행 방향으로 돌려 그린다. 반사되면 반사 색을 곱해 플레이어 소유임을 보여 준다
+        sx, sy = camera.to_screen(self.x, self.y)
+        if self.reflected:
+            SDL_SetTextureColorMod(image.texture, *config.COLOR_REFLECTED)
+        image.composite_draw(math.atan2(self.dir_y, self.dir_x), '', round(sx), round(sy))
+        if self.reflected:
+            SDL_SetTextureColorMod(image.texture, 255, 255, 255)
 
     def draw_arrow(self):
         # 진행 방향으로 늘어선 작은 사각형으로 화살 몸통을 그리고, 앞쪽 끝에 촉을 그린다
