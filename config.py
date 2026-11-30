@@ -452,6 +452,10 @@ BG_LAYERS = [
     dict(file='near_bottom.png', parallax=0.6, y=0),
     dict(file='near_top.png', parallax=0.6, top=True),
 ]
+# 구역 타일 그림 (T19, docs/프롬프트_범용AI.md 2장): assets/images/tile/<구역>/solid·solid_top·oneway.png
+# 없는 구역은 발판을 COLOR_SOLID·COLOR_ONEWAY 도형으로 그린다 (systems/tiles.py)
+TILE_DIR = 'assets/images/tile'
+TILE_SCALE = 2             # 타일 그림 확대 배율 (배경 back과 같은 픽셀 크기. 32px 그림 = 화면 64px)
 
 # ===== 도입부 (T41, 2.2) =====
 # 광산(R0) 방 + 방 JSON triggers [x, y, w, h, 스크립트 이름, id] (systems/script.py). 처음 한 번만 (flags 'intro_done')
@@ -909,6 +913,10 @@ BOSS_AIR_BURST = dict(count=18, speed=(150, 420), life=0.6, size=8)    # 그로�
 BOSS_INTRO_ROAR = dict(shake=10, shake_time=0.5)   # 등장 포효
 BOSS_DEATH_FLASH = dict(color=(255, 255, 255), alpha=200, time=0.4)
 COLOR_ARENA_GATE = (90, 85, 80)        # 아레나 돌문
+# 기믹 그림 (T19, docs/프롬프트_범용AI.md 3·4장). 없으면 도형으로 그린다
+GATE_TEXTURE = dict(v='assets/images/gimmick/lever_gate.png', h='assets/images/gimmick/lever_gate_h.png')   # 레버문·아레나 문 철창 (1배, 세로/가로 반복)
+WATER_TEXTURE = dict(body='assets/images/env/water.png', top='assets/images/env/water_top.png')   # 물 (TILE_SCALE배)
+SPRING_IMAGE = 'assets/images/env/spring.png'   # 숨샘 수반 (TILE_SCALE배, 공기 줄은 코드가 위에 그린다)
 COLOR_LOCKDOWN_MARK = (40, 30, 25)     # 잠금 전투방 웨이브 예고 그림자 (T66)
 BOSS_PARRY_RECOIL = 0.5    # s, 보스는 패링당해도 길게 비틀거리지 않고 이만큼만 멈칫한다
 COLOR_BOSS_GROGGY = (230, 200, 60)

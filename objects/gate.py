@@ -7,7 +7,8 @@ import game_framework
 import game_world
 from objects import effect
 from objects.npc import Npc
-from systems import camera
+from objects.sprite import sprite_image
+from systems import camera, tiles
 
 
 class Gate:
@@ -146,6 +147,8 @@ class Gate:
             self.draw_seal()
             return
         l, b, r, t = self.get_bb()
+        if self.type in ('arena', 'lever_gate') and self.draw_texture(l, b, r, t):
+            return
         color = config.COLOR_ARENA_GATE if self.type == 'arena' else config.COLOR_GATE
         camera.draw_rect(l, b, r, t, *color, filled=True)
         # 창살: 긴 쪽을 따라 GATE_BAR_GAP 간격
@@ -160,6 +163,16 @@ class Gate:
             self.draw_open_mark()
         if game_world.show_hitbox:
             camera.draw_rect(l, b, r, t, *config.COLOR_DEBUG_BODY)
+
+    def draw_texture(self, l, b, r, t):
+        # 철창 그림 (docs/프롬프트_범용AI.md 4.2). 세로 문은 세로로, 가로 문(구덩이 뚜껑 등)은 눕힌 그림을 가로로 이어 붙인다
+        image = sprite_image(config.GATE_TEXTURE['v' if self.h >= self.w else 'h'])
+        if image is None:
+            return False
+        tiles.fill(image, l, b, r, t, scale=1, from_left=True)
+        if game_world.show_hitbox:
+            camera.draw_rect(l, b, r, t, *config.COLOR_DEBUG_BODY)
+        return True
 
     def draw_curtain(self):
         # 그림자 장막: 짙은 반투명 막 + 세로로 흔들리는 그림자 실

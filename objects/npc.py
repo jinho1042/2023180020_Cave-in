@@ -1,5 +1,6 @@
 import config
 import game_world
+from objects.sprite import sprite_image
 from systems import camera
 
 
@@ -94,7 +95,14 @@ class Npc:
     def draw_spring(self):
         # 숨샘: 바닥의 얕은 샘 + 위로 솟는 공기 줄 세 개
         l, b, r, t = self.get_bb()
-        camera.draw_rect(l, b, r, b + self.h / 3, *config.COLOR_SPRING, filled=True)
+        image = sprite_image(config.SPRING_IMAGE)
+        if image is None:
+            camera.draw_rect(l, b, r, b + self.h / 3, *config.COLOR_SPRING, filled=True)
+        else:
+            # 수반 그림 (아래쪽 가운데 기준, 배경과 같은 픽셀 크기로 TILE_SCALE배)
+            k = config.TILE_SCALE
+            sx, sy = camera.to_screen(self.x - image.w * k / 2, b)
+            image.draw_to_origin(int(sx), int(sy), image.w * k, image.h * k)
         for i in (1, 2, 3):
             x = l + self.w * i / 4
             camera.draw_rect(x - 2, b + self.h / 3, x + 2, t + self.h * (i % 2), *config.COLOR_BREATH_REFILL, filled=True)
