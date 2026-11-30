@@ -2,7 +2,8 @@ import config
 import game_framework
 import game_world
 from objects import effect, pickup
-from systems import camera
+from objects.sprite import sprite_image
+from systems import camera, tiles
 
 
 class Breakable:
@@ -102,10 +103,15 @@ class Breakable:
 
     def draw(self):
         l, b, r, t = self.get_bb()
-        camera.draw_rect(l, b, r, t, *self.color(), filled=True)
+        textured = self.draw_texture(l, b, r, t)
+        if not textured:
+            camera.draw_rect(l, b, r, t, *self.color(), filled=True)
         if self.type == 'crack':
-            self.draw_crack()
+            if not textured or self.hits > 0:
+                self.draw_crack()   # 그림에 금이 있어서, 그림이 있으면 친 뒤부터 갈라진 마디를 더한다
             self.draw_wind()
+        elif textured:
+            pass
         elif self.type == 'soil':
             self.draw_soil(config.SOIL_DOTS, config.COLOR_SOIL_DOT)
         elif self.type == 'hard_soil':
@@ -120,6 +126,15 @@ class Breakable:
             self.draw_ore()
         if game_world.show_hitbox:
             camera.draw_rect(l, b, r, t, *config.COLOR_DEBUG_BODY)
+
+    def draw_texture(self, l, b, r, t):
+        # 부서지는 벽 그림 (docs/프롬프트_범용AI.md 4.1). 타일처럼 TILE_SCALE배로 벽 왼쪽 위부터 반복해 채운다
+        path = config.BREAKABLE_TEXTURE.get(self.type)
+        image = sprite_image(path) if path else None
+        if image is None:
+            return False
+        tiles.fill(image, l, b, r, t, from_left=True)
+        return True
 
     def draw_crack(self):
         # 가운데 세로 균열. 칠수록 갈라진 마디가 늘어난다

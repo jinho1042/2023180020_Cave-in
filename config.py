@@ -914,6 +914,10 @@ BOSS_INTRO_ROAR = dict(shake=10, shake_time=0.5)   # 등장 포효
 BOSS_DEATH_FLASH = dict(color=(255, 255, 255), alpha=200, time=0.4)
 COLOR_ARENA_GATE = (90, 85, 80)        # 아레나 돌문
 # 기믹 그림 (T19, docs/프롬프트_범용AI.md 3·4장). 없으면 도형으로 그린다
+BREAKABLE_TEXTURE = dict(crack='assets/images/gimmick/crack_wall.png',   # 부서지는 벽 (32×32, TILE_SCALE배, 벽 왼쪽 위부터
+                         soil='assets/images/gimmick/soil_wall.png',     # 위아래·좌우 반복). 균열벽은 친 만큼 코드 금이 더해진다
+                         hard_soil='assets/images/gimmick/hard_soil_wall.png',
+                         ore_vein='assets/images/gimmick/ore_vein_wall.png')
 GATE_TEXTURE = dict(v='assets/images/gimmick/lever_gate.png', h='assets/images/gimmick/lever_gate_h.png')   # 레버문·아레나 문 철창 (1배, 세로/가로 반복)
 WATER_TEXTURE = dict(body='assets/images/env/water.png', top='assets/images/env/water_top.png')   # 물 (TILE_SCALE배)
 SPRING_IMAGE = 'assets/images/env/spring.png'   # 숨샘 수반 (TILE_SCALE배, 공기 줄은 코드가 위에 그린다)

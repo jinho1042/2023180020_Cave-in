@@ -61,8 +61,8 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 |---|---|---|---|
 | ✅ | 1. 구역 배경 | 28 / 28 | 7구역 모두 완료 (최종 보스방 때문에 R6을 먼저 함) |
 | ✅ | 2. 구역 타일 | 21 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 7구역 모두 완료 (R6을 최종 보스방 때문에 먼저 함) |
-| ✅ | 3. 환경 · 숨 | 12 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함. NPC 소품까지 완료. 다음: G1 부서지는 벽 |
-| 🔶 진행 중 | 4. 기믹 | 1 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함 |
+| ✅ | 3. 환경 · 숨 | 12 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함. NPC 소품까지 완료 |
+| 🔶 진행 중 | 4. 기믹 | 5 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함. G1 부서지는 벽 완료 (브랜치 `feat/bg-art-gimmick`). 다음: G2 부서지는 것 (나머지) |
 | ⬜ | 5. 아이템 | 0 / 7 | |
 | ⬜ | 6. 아이콘 | 0 / 34 | |
 | ⬜ | 7. UI 화면 | 0 / 3 | |
@@ -86,7 +86,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ✅ | E1. 숨 · 물 | `seat` `air_vent` `air_vent_moss` `water` `water_top` (`seat` `water` `water_top`은 보스방 묶음·사용자 요청으로 먼저 끝냄) |
 | ✅ | E2. 위험 · 석판 | `spike` `acid` `tablet` (`tablet`은 사용자 요청으로 먼저 끝냄) |
 | ✅ | E3. NPC 소품 | `carver_altar` `camp` `forge` |
-| ⬜ | G1. 부서지는 벽 | `crack_wall` `soil_wall` `hard_soil_wall` `ore_vein_wall` |
+| ✅ | G1. 부서지는 벽 | `crack_wall` `soil_wall` `hard_soil_wall` `ore_vein_wall` |
 | ⬜ | G2. 부서지는 것 (나머지) | `ore_chunk` `break_floor` `air_crystal` `thorn_vine_wall` |
 | 🔶 | G3. 문 | ~~`lever_gate`~~ (보스방 묶음에서 끝냄) `one_way` `shadow_curtain` `seal_door` |
 | ⬜ | G4. 스위치 · 상자 | `lever` `crystal_switch` `bolt_trap` `chest` |
@@ -294,16 +294,17 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 ## 4. 기믹 — `assets/images/gimmick/`
 
 > 벽·문은 방마다 높이가 달라서 **세로로 이어 붙이는 텍스처**로 만든다. 표의 크기가 한 칸이다.
+> 부서지는 벽 4종(G1에서 정함)은 방의 벽이 40~48px 폭·최대 240px 높이이고 천장 균열(160×40)·광맥벽(100×120)도 있어서, **32×32 위아래·좌우 모두 이어지는 텍스처**를 타일처럼 `TILE_SCALE`배로 벽 왼쪽 위부터 채운다 (`config.BREAKABLE_TEXTURE`, `objects/breakable.py`의 `draw_texture`). pixen 32×32 (`no_background` 끔, view `side`, lineless), 문구는 `Seamless tileable square texture filling the whole canvas, flat front view of a wall surface, no perspective: ... tiles seamlessly top, bottom, left and right, no border`. 그림이 없으면 예전처럼 도형
 > 벽·문 프롬프트 끝에는 `Must tile seamlessly top and bottom.`을 붙인다. 모두 `no_background=true`.
 
 ### 4.1 부서지는 것 (12.6)
 
 | 상태 | 파일 | 크기 | 프롬프트 |
 |---|---|---|---|
-| ⬜ | `crack_wall.png` | 48×64 | `A section of stone wall with a large visible crack running through it, slightly different color from normal walls so it looks breakable.` (균열벽) |
-| ⬜ | `soil_wall.png` | 48×64 | `A section of soft crumbly brown earth wall with loose clods and pebbles.` (무른 흙벽, 굴착의 룬) |
-| ⬜ | `hard_soil_wall.png` | 48×64 | `A section of dense dark packed earth wall with embedded stones, tougher than soft earth.` (단단한 흙벽, 굴착 Lv3) |
-| ⬜ | `ore_vein_wall.png` | 48×64 | `A section of dark rock wall with diagonal streaks of glittering gold ore (RGB 240,190,90).` (광맥벽) |
+| ✅ | `crack_wall.png` | 32×32 (화면 64×64 반복) | 균열벽. pixen job `70be43b9-b9c4-466c-ba09-fcdf9b28b3f6` (`rough gray-brown stone blocks with one large jagged dark crack running vertically through the middle from top edge to bottom edge, small chips and fissures branching off the crack, muted low-saturation colors`), 첫 판 그대로. 일반 타일보다 밝은 회갈색(밝기 100)이라 부술 수 있는 벽으로 읽힘. 그림에 금이 있어서 코드 금(`draw_crack`)은 한 번 친 뒤부터 더하고, 바람 단서는 그대로 |
+| ✅ | `soil_wall.png` | 32×32 | 무른 흙벽. pixen job `e512ef39-40ba-4f0e-92e1-232d0423b9d2` (`a wall of soft loose crumbly brown soil, irregular scattered lumps and clods of dirt of different sizes with soft dark gaps between them, a few small gray pebbles, random organic placement with no stripes and no rows, muted low-saturation brown colors`), 붉은 기를 HLS 채도 ×0.75. 첫 판(`a08fe8b0…`)은 가로 줄무늬가 뚜렷하고 빨간 점이 섞여 버림 |
+| ✅ | `hard_soil_wall.png` | 32×32 | 단단한 흙벽. pixen job `098e5d02-63c9-48a5-8f44-1732e791f440` (`dense hard dark packed earth, compressed dark brown-gray clay with many embedded angular gray stones and rocks pressed into it, solid and tough looking, random placement, muted low-saturation dark colors`), 무른 흙벽과 같은 흙 계열로 보이게 R ×1.06·B ×0.9 (밝기 74, 무른 흙벽보다 어두움) |
+| ✅ | `ore_vein_wall.png` | 32×32 | 광맥벽. 희귀 광석 색(5장 `rare_ore` = 청록+금, 코드 `COLOR_ORE_VEIN_STREAK`)에 맞춰 금 대신 청록 결. pixen job `0dcf32c3-f4d7-47a3-a3f4-b00ec4179168` (`dark purple-gray rock wall with diagonal veins of glittering deep-teal crystal ore (RGB 120,230,210) running through it, small gold flecks (RGB 240,190,90) along the veins, faint sparkle, muted dark rock`). 청록 결(72,189,216)이 숨 하늘색에 가까워 파랑 우세 픽셀만 색상 −22° (→ 72,216,190), 흰 반짝임 2픽셀은 연한 금(240,214,140) |
 | ⬜ | `ore_chunk.png` | 64×48 | `A single lump of rock studded with gold ore nuggets (RGB 240,190,90), sitting on the ground.` (광석 덩어리) |
 | ⬜ | `break_floor.png` | 32×16 | `A seamless strip of cracked thin stone floor that looks like it could cave in, tile left and right.` (깨지는 바닥, 32×32로 뽑아 자름) |
 | ⬜ | `air_crystal.png` | 48×48 × 2프레임 | `A cluster of crystal with pale sky-blue air (RGB 120,200,240) trapped inside.` 1프레임 온전, 2프레임 깨짐 (결정 숨주머니) |
