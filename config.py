@@ -653,6 +653,18 @@ ENEMY_SPRITES = {
                 dive=dict(path='assets/images/bat/dive.png', durations=[0.1, 0.1]),
                 stagger=dict(path='assets/images/bat/stagger.png', durations=[0.05] * 3),
                 dead=dict(path='assets/images/bat/dead.png', durations=[0.08, 0.1, 0.12, 0.2], hold=0.5, fall=True)),
+    # idle = 서 있는 동안 반복(방패를 앞에 든 숨쉬기), walk = 움직이는 동안 반복
+    # slash = 상태별 한 장: 0 예고(칼을 높이 듦) · 1 공격 모션(내려옴) · 2 베기(Active, 앞으로 뻗음) · 3 후딜레이 (2연타면 두 번)
+    # rush = 0 예고(방패 뒤로 웅크림) · 1 공격 모션 · 돌진(Active) 동안 2·3번 반복(발 구름). 후딜레이는 idle
+    # stagger = 비틀거림(ENEMY_STAGGER_TIME)·움찔(ENEMY_FLINCH_TIME) 동안 한 번, 마지막 유지. dead = 무릎 꺾여 엎드림
+    'shell_warrior': dict(cell=128,
+                          idle=dict(path='assets/images/shell_warrior/idle.png', durations=[0.2] * 4),
+                          walk=dict(path='assets/images/shell_warrior/walk.png', durations=[0.1] * 6),
+                          slash=dict(path='assets/images/shell_warrior/slash.png', durations=[0.1] * 4),
+                          rush=dict(path='assets/images/shell_warrior/rush.png', durations=[0.6, 0.2, 0.1, 0.1]),
+                          stagger=dict(path='assets/images/shell_warrior/stagger.png', durations=[0.05, 0.08, 0.12]),
+                          dead=dict(path='assets/images/shell_warrior/dead.png',
+                                    durations=[0.08, 0.1, 0.1, 0.12, 0.2], hold=0.5)),
 }
 # 동굴 박쥐 (← v2 플라잉 몹): 플레이어 머리 위 hover_height에 떠 있다가 급강하. dive_time 동안(착지하면 즉시) 몸 전체가 공격 판정
 BAT = dict(hp=10, speed=150, dive_speed=600, damage=1, telegraph=0.5, ore=3,
