@@ -3,7 +3,8 @@ import game_framework
 import game_world
 from objects import effect, pickup, projectile
 from objects.enemy_base import DEAD, IDLE, EnemyBase
-from systems import camera, sound
+from objects.sprite import sprite_image
+from systems import camera, sound, tiles
 
 
 class Hazard:
@@ -34,7 +35,11 @@ class Hazard:
 
     def draw(self):
         l, b, r, t = self.get_bb()
-        if self.hazard_type == 'spike':
+        image = sprite_image(config.HAZARD_IMAGE[self.hazard_type]) if self.hazard_type in config.HAZARD_IMAGE else None
+        if image is not None:
+            # 그림 높이를 영역 높이에 맞춰 늘리고 왼쪽 끝부터 가로로 이어 붙인다 (높이 24 = TILE_SCALE배)
+            tiles.fill(image, l, b, r, t, scale=self.h / image.h, from_left=True)
+        elif self.hazard_type == 'spike':
             # 밑변 SPIKE_W짜리 삼각형을 가로로 늘어놓는다. 삼각형은 SPIKE_STEP 두께의 가로줄을 쌓아 그린다
             count = max(1, int(self.w // config.SPIKE_W))
             spike_w = self.w / count

@@ -919,6 +919,7 @@ WATER_TEXTURE = dict(body='assets/images/env/water.png', top='assets/images/env/
 SPRING_IMAGE = 'assets/images/env/spring.png'   # 숨샘 수반 (TILE_SCALE배, 공기 줄은 코드가 위에 그린다)
 TABLET_IMAGE = 'assets/images/env/tablet.png'   # 석판·경고 석판 (TILE_SCALE배 = TABLET_W×TABLET_H)
 SEAT_IMAGE = dict(off='assets/images/env/seat.png', lit='assets/images/env/seat_lit.png')   # 안전지대 앉는 자리 (TILE_SCALE배, lit = 마지막으로 앉은 자리)
+HAZARD_IMAGE = dict(spike='assets/images/env/spike.png', acid='assets/images/env/acid.png')   # 가시·산성 (32×12, 영역 높이에 맞춰 늘려 가로 반복)
 SAFE_ZONE_IMAGE = dict(glow='assets/images/env/safe_glow.png',   # 영역 전체에 늘려 그리는 초록 공기 빛
                        moss='assets/images/env/safe_moss.png')   # 영역 바닥 이끼 띠 (TILE_SCALE배, 가로 반복)
 AIR_VENT_IMAGE = dict(normal='assets/images/env/air_vent.png',     # 숨구멍 (TILE_SCALE배). 가로 4칸 = 공기 흔들림 3프레임 + 쿨다운 중(공기 없음)

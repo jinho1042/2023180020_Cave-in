@@ -61,7 +61,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 |---|---|---|---|
 | ✅ | 1. 구역 배경 | 28 / 28 | 7구역 모두 완료 (최종 보스방 때문에 R6을 먼저 함) |
 | ✅ | 2. 구역 타일 | 21 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 7구역 모두 완료 (R6을 최종 보스방 때문에 먼저 함) |
-| 🔶 진행 중 | 3. 환경 · 숨 | 7 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함. 다음: E2 위험 (`spike` `acid`) |
+| 🔶 진행 중 | 3. 환경 · 숨 | 9 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함. 다음: E3 NPC 소품 (`carver_altar` `camp` `forge`) |
 | 🔶 진행 중 | 4. 기믹 | 1 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함 |
 | ⬜ | 5. 아이템 | 0 / 7 | |
 | ⬜ | 6. 아이콘 | 0 / 34 | |
@@ -84,7 +84,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ✅ | T3. 타일 R4·R5 | `tile/temple/` `tile/nest/` 각 3장 |
 | ✅ | T4. 타일 R6 + 타일 그리기 코드 | `tile/tomb/` 3장 |
 | ✅ | E1. 숨 · 물 | `seat` `air_vent` `air_vent_moss` `water` `water_top` (`seat` `water` `water_top`은 보스방 묶음·사용자 요청으로 먼저 끝냄) |
-| 🔶 | E2. 위험 · 석판 | `spike` `acid` ~~`tablet`~~ (사용자 요청으로 끝냄) |
+| ✅ | E2. 위험 · 석판 | `spike` `acid` `tablet` (`tablet`은 사용자 요청으로 먼저 끝냄) |
 | ⬜ | E3. NPC 소품 | `carver_altar` `camp` `forge` |
 | ⬜ | G1. 부서지는 벽 | `crack_wall` `soil_wall` `hard_soil_wall` `ore_vein_wall` |
 | ⬜ | G2. 부서지는 것 (나머지) | `ore_chunk` `break_floor` `air_crystal` `thorn_vine_wall` |
@@ -280,8 +280,8 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | ✅ | `water.png` | 32×32 | 반투명 청록(40,160,170, 알파 70) + 잔물결. 단순한 반복 무늬라 **직접 그림** (임시 스크립트, 2배로 그림). `BreathZone`의 물 (`config.WATER_TEXTURE`) |
 | ✅ | `water_top.png` | 32×8 | 밝은 청록(120,220,225) 수면 선 + 물결 마루. 직접 그림 |
 | ✅ | `spring.png` | 61×18 | 숨샘 수반 (B6 처치 뒤 나옴, 2배로 그림, 공기 줄은 코드). pixen `fe2dbd18-2e53-432e-94f2-dc73cc689b8f` 160×40 (`a low wide ancient royal spring basin of golden-ochre carved stone ... pale sky-blue air water`)이 기둥·벽까지 꽉 찬 장면으로 나와 오른쪽 수반만 잘라 냄 (x 76~146, y 17~35, 좌우 끝 지움), 금 테두리 밝기 ×0.85·채도 ×0.8 |
-| ⬜ | `spike.png` | 32×16 | `A seamless row of sharp dark stone spikes pointing up, tile left and right.` (32×32로 뽑아 자름) |
-| ⬜ | `acid.png` | 32×16 | `A seamless strip of bubbling murky yellow-green acid pool surface, tile left and right.` (32×32로 뽑아 자름) |
+| ✅ | `spike.png` | 32×12 (화면 높이 = 가시 영역 높이, 24면 TILE_SCALE배) | 가시 (`config.HAZARD_IMAGE`, 영역 높이에 맞춰 늘려 왼쪽 끝부터 가로 반복). pixen 32×32 job `82a126be-64f9-424e-99d6-45853c2524a6` (`A seamless horizontal row of short wide triangular dark gray stone spikes pointing straight up, solid chunky cone shapes with light edge on the left and shadow on the right, sitting on a flat bottom edge, tiles left and right seamlessly.`, single color outline). 첫 판(`5ac47111…`, `four sharp dark gray stone spikes ... thin rocky base strip`)은 가시가 가늘고 지저분해 버림. 가시 줄(y 15~24) + 받침 밝은 띠(25) + 받침 외곽선(30)만 남겨 12줄. 가시 몸통은 어두운 배경에서 보이게 ×1.3, 흰빛에 가까운 받침 띠는 ×0.72 |
+| ✅ | `acid.png` | 32×12 | 산성 (`config.HAZARD_IMAGE`, 가시와 같은 방식으로 그림). pixen 32×32 job `d2b2845b-bf20-4f93-9b00-6d8887b410b8` (`A seamless horizontal strip of bubbling murky yellow-green acid pool, a bright wavy surface line with small bubbles on top and darker murky liquid below ...`, lineless)이 위아래에 돌 띠가 낀 형광 노랑으로 나와 수면 선~액체(y 7~18)만 자르고, 밝기 순서대로 초록 6단계(34,50,22 ~ 180,212,108)로 다시 칠함 (흰 거품도 연두로). 지금 산성을 쓰는 방은 없음 |
 | ✅ | `tablet.png` | 28×40 (화면 56×80 = `TABLET_W×H`) | 석판·경고 석판 (TILE_SCALE배, `config.TABLET_IMAGE`). pixen 32×48 job `83d19715-2da5-4729-8bbc-4be634f4c13d` (`An ancient gray-blue stone tablet standing upright on a small base, rounded top, covered in carved rune symbols (unreadable glyphs, not letters) faintly glowing pale blue, slightly cracked with a chipped corner, front view.`), 여백 자름. 흰빛에 가까운 룬 빛(68픽셀)을 `COLOR_TABLET_RUNE` 쪽 하늘색(150,190,225 등)으로 바꿈 |
 | ⬜ | `carver_altar.png` | 128×96 | `A small hidden carving workshop corner: a stone workbench with chisels and rune stencils, faint pale-blue rune glow.` (숨은 새김터 소품) |
 | ⬜ | `camp.png` | 160×96 | `A small miners' camp: a backpack, a bedroll, an oil lantern and a pickaxe leaning on a rock.` (보름 캠프 소품) |
