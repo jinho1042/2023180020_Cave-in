@@ -638,6 +638,15 @@ COLOR_ENEMY_STAGGER = (220, 210, 90)   # 패링당해 비틀거리는 중 색
 CRAWLER = dict(hp=8, speed=60, damage=1, ore=2,
                w=46, h=22, color=(150, 130, 105), detect_range=0, attack_range=0, attack_cooldown=0,
                edge_probe=4)   # px, 발 앞 이만큼 아래에 바닥이 없으면 발판 끝
+# 적 스프라이트 (docs/프롬프트_픽셀아트.md 2장): 키 = 적 클래스의 sprite_key. 시트 규칙은 PLAYER_SPRITES와 같다
+# walk = 움직이는 동안 반복 (멈추면 그 프레임에서 멈춤)
+# dead = 죽은 자리에서 한 번 재생하고 마지막 프레임을 hold초 보인 뒤 사라진다 (판정 없음, EnemyCorpse)
+ENEMY_SPRITES = {
+    'crawler': dict(cell=64,
+                    walk=dict(path='assets/images/crawler/walk.png', durations=[0.12] * 4),
+                    # 들썩 → 뒤집힘 → 다리 버둥 → 멈춤
+                    dead=dict(path='assets/images/crawler/dead.png', durations=[0.08, 0.1, 0.12, 0.2], hold=0.5)),
+}
 # 동굴 박쥐 (← v2 플라잉 몹): 플레이어 머리 위 hover_height에 떠 있다가 급강하. dive_time 동안(착지하면 즉시) 몸 전체가 공격 판정
 BAT = dict(hp=10, speed=150, dive_speed=600, damage=1, telegraph=0.5, ore=3,
            w=40, h=28, color=(105, 80, 120), detect_range=800, hover_height=220,

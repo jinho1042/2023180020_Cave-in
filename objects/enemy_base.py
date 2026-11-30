@@ -6,6 +6,7 @@ import config
 import game_framework
 import game_world
 from objects import effect, pickup
+from objects.sprite import draw_frame, sprite_frame, sprite_image
 from systems import camera, terrain
 
 # 공통 AI 상태: Idle → Chase → Telegraph → Windup → Active → Recover → (Chase)
@@ -16,6 +17,26 @@ IDLE, CHASE, TELEGRAPH, WINDUP, ACTIVE, RECOVER, STAGGER, FLINCH, DEAD = (
 
 # 지금 방의 안전지대 영역 (l, b, r, t). 일반 적은 이 안으로 들어오지 않는다 (10.1). play_mode.enter_room이 정한다
 safe_zones = []
+
+
+class EnemyCorpse:
+    # 적 사망 그림 (config.ENEMY_SPRITES의 dead): 죽은 자리에서 한 번 재생하고 마지막 프레임을 hold초 보인 뒤 사라진다
+    # 판정·충돌 없음 (그림만). 방을 나가면 game_world.clear()로 같이 지워진다
+    def __init__(self, x, y, face_dir, spec, cell):
+        self.x, self.y, self.face_dir = x, y, face_dir
+        self.spec, self.cell = spec, cell
+        self.t = 0.0
+
+    def update(self):
+        self.t += game_framework.frame_time
+        if self.t >= sum(self.spec['durations']) + self.spec['hold']:
+            game_world.remove_object(self)
+
+    def draw(self):
+        image = sprite_image(self.spec['path'])
+        if image:
+            frame = sprite_frame(self.spec['durations'], self.t, loop=False)
+            draw_frame(image, frame, self.cell, self.x, self.y, self.face_dir)
 
 
 def set_safe_zones(bbs):
@@ -39,6 +60,7 @@ class Attack:
 class EnemyBase:
     is_boss = False  # True면 하단 보스 HUD에 표시
     kind = 'enemy'   # 패링 숨 판정 (8.4): 'enemy' 일반 적 | 'elite' 정예 | 'boss' 보스
+    sprite_key = None   # config.ENEMY_SPRITES의 키. None이거나 시트 파일이 없으면 도형으로 그린다
 
     def __init__(self, x, y, stats, player, platforms):
         # x, y는 발 중심 좌표
@@ -71,6 +93,7 @@ class EnemyBase:
         self.shake_timer = 0.0  # 맞은 뒤 몸을 좌우로 떨며 그리는 시간
         self.dmg_mult = 1.0     # [v2] 루트 난이도 피해 배율 (apply_difficulty)
         self.zone_blocked = False  # 이번 프레임에 안전지대 경계에 막혔는가
+        self.walk_t = 0.0          # walk 시트를 돌린 시간 (움직이는 동안만 흐른다)
 
     def choose_attacks(self):
         # 서브클래스가 이번에 쓸 Attack 목록을 돌려준다
@@ -178,6 +201,10 @@ class EnemyBase:
         self.set_state(DEAD)
         game_world.remove_object(self)
         effect.enemy_killed(self.x, self.y + self.h / 2, self.color)
+        dead = self.sprite_spec('dead')
+        if dead and sprite_image(dead['path']):
+            cell = config.ENEMY_SPRITES[self.sprite_key]['cell']
+            game_world.add_object(EnemyCorpse(self.x, self.y, self.face_dir, dead, cell), config.DEPTH_ENEMY)
         pickup.spill(self.x, self.y + self.h / 2, self.ore, self.player)
 
     def update(self):
@@ -189,6 +216,8 @@ class EnemyBase:
         self.state_timer -= dt
         self.update_ai()
         self.move(dt)
+        if self.vx:
+            self.walk_t += dt
 
     def update_ai(self):
         if self.state == IDLE:
@@ -267,10 +296,34 @@ class EnemyBase:
         amp = config.ENEMY_HIT_SHAKE * self.shake_timer / config.ENEMY_HIT_SHAKE_TIME
         return random.uniform(-amp, amp)
 
+    def sprite_spec(self, name):
+        # config.ENEMY_SPRITES[sprite_key][name] 또는 None
+        return config.ENEMY_SPRITES.get(self.sprite_key, {}).get(name)
+
+    def sprite_anim(self):
+        # (시트 이름, 프레임) 또는 None(도형으로 그림). 시트가 더 있는 적은 상태별로 바꾼다
+        walk = self.sprite_spec('walk')
+        if walk:
+            return 'walk', sprite_frame(walk['durations'], self.walk_t, loop=True)
+        return None
+
+    def draw_sprite(self):
+        # 성공하면 True. 이미지는 처음 그릴 때 한 번만 불러온다
+        anim = self.sprite_anim()
+        if anim is None:
+            return False
+        name, frame = anim
+        image = sprite_image(self.sprite_spec(name)['path'])
+        if image is None:
+            return False
+        draw_frame(image, frame, config.ENEMY_SPRITES[self.sprite_key]['cell'], self.x, self.y, self.face_dir)
+        return True
+
     def draw(self):
         real_x = self.x
         self.x += self.shake_offset()
-        self.draw_body()
+        if not self.draw_sprite():
+            self.draw_body()
         self.x = real_x
 
         attack_bb = self.get_attack_bb()

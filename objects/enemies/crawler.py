@@ -9,6 +9,7 @@ STATS = config.CRAWLER
 class Crawler(EnemyBase):
     # 갱도 벌레 (10.2, 10.3): 바닥을 일정 속도로 기어 다니고 앞이 벽·발판 끝·안전지대 경계면 돌아선다
     # 공격 상태 없음 (몸 접촉 피해만). 플레이어를 쫓지 않는다
+    sprite_key = 'crawler'   # walk·dead 시트 (docs/프롬프트_픽셀아트.md 2.1)
     def __init__(self, x, y, player, platforms):
         super().__init__(x, y, STATS, player, platforms)
         self.state = CHASE

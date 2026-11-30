@@ -1,5 +1,4 @@
 import math
-import os
 
 from pico2d import *
 
@@ -7,6 +6,7 @@ import config
 import game_framework
 import game_world
 from objects import effect, projectile
+from objects.sprite import sprite_frame, sprite_image
 from systems import breath, camera, engravings, input, runes, sound, terrain
 
 # 동작 시작 순서: 패링 → 대시 → 룬 기술 → 점프 → 공격 (같은 프레임에 버퍼에 있으면 이 순서로 처리)
@@ -26,29 +26,6 @@ def fall_motion(vy, t, wet=False):
     if t <= t_cap:
         return vy * t + 0.5 * g * t * t, vy + g * t
     return vy * t_cap + 0.5 * g * t_cap * t_cap + v_max * (t - t_cap), v_max
-
-
-_sprite_images = {}
-
-
-def sprite_image(rel_path):
-    # 플레이어 시트 이미지 (없으면 None → 도형으로 그림). 실패도 기억해 매 프레임 다시 열지 않는다
-    if rel_path not in _sprite_images:
-        path = os.path.join(os.path.dirname(__file__), '..', rel_path)
-        _sprite_images[rel_path] = load_image(path) if os.path.exists(path) else None
-    return _sprite_images[rel_path]
-
-
-def sprite_frame(durations, t, loop):
-    # t초 지났을 때 몇 번 프레임인지. loop가 아니면 마지막 프레임에서 멈춘다
-    total = sum(durations)
-    if loop and total > 0:
-        t %= total
-    for i, d in enumerate(durations):
-        if t < d:
-            return i
-        t -= d
-    return len(durations) - 1
 
 
 class Player:
