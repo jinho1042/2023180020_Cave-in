@@ -917,6 +917,8 @@ COLOR_ARENA_GATE = (90, 85, 80)        # 아레나 돌문
 GATE_TEXTURE = dict(v='assets/images/gimmick/lever_gate.png', h='assets/images/gimmick/lever_gate_h.png')   # 레버문·아레나 문 철창 (1배, 세로/가로 반복)
 WATER_TEXTURE = dict(body='assets/images/env/water.png', top='assets/images/env/water_top.png')   # 물 (TILE_SCALE배)
 SPRING_IMAGE = 'assets/images/env/spring.png'   # 숨샘 수반 (TILE_SCALE배, 공기 줄은 코드가 위에 그린다)
+TABLET_IMAGE = 'assets/images/env/tablet.png'   # 석판·경고 석판 (TILE_SCALE배 = TABLET_W×TABLET_H)
+SEAT_IMAGE = dict(off='assets/images/env/seat.png', lit='assets/images/env/seat_lit.png')   # 안전지대 앉는 자리 (TILE_SCALE배, lit = 마지막으로 앉은 자리)
 COLOR_LOCKDOWN_MARK = (40, 30, 25)     # 잠금 전투방 웨이브 예고 그림자 (T66)
 BOSS_PARRY_RECOIL = 0.5    # s, 보스는 패링당해도 길게 비틀거리지 않고 이만큼만 멈칫한다
 COLOR_BOSS_GROGGY = (230, 200, 60)
