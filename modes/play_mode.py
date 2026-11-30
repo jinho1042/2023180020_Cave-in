@@ -177,6 +177,8 @@ def update():
     breath.tick_clock(dt)   # 숨구멍 쿨다운 시계 (docs/숨예산.md 4.2)
     world.update(dt)
     script.update(dt)
+    if player is None:
+        return  # 엔딩이 끝나 result_mode로 바뀌었다 (script.finish_ending → finish())
     hud.update(dt)
     economy.update(dt)
     if world.frozen():
@@ -252,7 +254,11 @@ def check_npcs():
         carver_mode.talk()   # 룬지기: 대화 → 숨의 룬·강화 목록 (8.3)
         return True
     from modes import dialog_mode
-    dialog_mode.start(near.dialog_id(world.state))
+    if near.kind == 'tablet':
+        world.state.collected.add(config.TABLET_READ_PREFIX + near.id)   # 읽은 석판 = 수집률 (T60, 12.7)
+    # 숨샘: 대사 끝 선택지(봉인/개방)를 고르면 엔딩 (T60, 2.4)
+    then = script.start_ending if near.kind == 'spring' else None
+    dialog_mode.start(near.dialog_id(world.state), then)
     game_framework.push_mode(dialog_mode)
     return True
 
@@ -329,7 +335,7 @@ def on_boss_defeated(defeated):
     key = defeated.boss_key
     state.bosses_defeated.add(key)
     game_world.add_object(room.release_air(state), config.DEPTH_BG)
-    game_world.add_objects(room.reveal_springs(), config.DEPTH_MAP)   # B6: 숨샘이 드러난다 (11.4, 엔딩 선택은 T60)
+    game_world.add_objects(room.reveal_springs(), config.DEPTH_MAP)   # B6: 숨샘이 드러난다 (11.4, ↑ → 엔딩 선택 2.4)
     rune = config.BOSS_RUNE.get(key)
     if rune:
         runes.grant(state, rune)
@@ -449,6 +455,7 @@ def draw_scene():
     if alpha > 0:
         effect.draw_screen_alpha_rect(0, 0, config.SCREEN_W, config.SCREEN_H, config.COLOR_FADE, alpha)
     hud.draw(player, boss if boss and boss.is_alive() else None)
+    script.draw_hud()   # 개방 엔딩 탈출 남은 시간 (2.4)
     if boss and boss.is_alive():
         hud.draw_boss_card(boss)   # 첫 만남 타이틀 카드 (11.2)
     if script.fade_alpha() > 0:

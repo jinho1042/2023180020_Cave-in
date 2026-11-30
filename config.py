@@ -1224,9 +1224,50 @@ COLOR_MAP_ICON = dict(camp=(220, 170, 90), forge=(200, 120, 70), carver=(140, 18
                       boss=(200, 70, 160), boss_done=(110, 80, 100), shortcut=(130, 220, 120))
 COLOR_MAP_PLAYER = (255, 220, 120)
 
-# 결과 화면
-COLOR_RESULT_DEAD = (239, 68, 68)
-COLOR_RESULT_CLEAR = (255, 220, 120)
+# ===== 엔딩 · 크레딧 · 통계 (T60, 2.4) =====
+# B6 처치 후 숨샘에서 ↑ → 대사(data/dialog/spring.json) 끝에 선택지 봉인/개방 (dialog_mode choices)
+# 봉인: 숨이 샘으로 돌아가는 연출 → 암전 → result_mode. 개방: 바람·흔들림 연출 → 탈출 방에서 제한 시간 안에 수직 상승
+#   탈출 방은 광산 구역(공기 있음 = 숨 게이지 없음, 사망 없음). 시간이 다 되면 방 처음부터 (피해 없음, 도입부 붕괴와 같음)
+# 엔딩 글·크레딧 글은 data/dialog/ending_*.json, credits.json
+ESCAPE_ROOM = 'R0_05'
+ENDING = dict(
+    release_time=2.5,          # s, 선택 직후 연출 (숨이 샘으로 돌아감 / 숨샘이 깨어남)
+    release_shake=(6, 2.5),    # 개방 연출 흔들림 (세기 px, 시간 s)
+    release_burst=dict(count=6, speed=(80, 260), life=0.6, size=8),   # 숨샘에서 솟는 공기 조각 (매 burst_every 초)
+    burst_every=0.25,
+    fade=1.5,                  # s, 엔딩 화면으로 넘어가는 암전
+    escape_time=60.0,          # s, 탈출 제한 시간 (2.4)
+    escape_warn=10.0,          # s, 남은 시간이 이 아래면 타이머 빨강
+    escape_shake=(4, 0.5),     # 탈출 중 흔들림, 매 shake_every 초
+    shake_every=1.5,
+    rubble=dict(rate=10, spread=1200, speed=(400, 600), life=2.0, w=(6, 16)),   # 탈출 방 위에서 떨어지는 흙덩이 (연출만)
+    timer_y=60,                # px, 화면 위에서 탈출 타이머 글자 중심까지
+)
+RESULT = dict(
+    line_h=40,                 # px, 엔딩 글·통계 줄 간격
+    story_y=420,               # px, 엔딩 글 첫 줄 높이 (화면 아래 기준)
+    credits_speed=60,          # px/s, 크레딧이 올라가는 속도 (키를 누르고 있으면 × credits_fast)
+    credits_fast=4,
+    credits_gap=40,            # px, 크레딧 줄 간격
+    stats_x=420,               # px, 통계 글 왼쪽
+    stats_y=520,               # px, 통계 첫 줄 높이
+    figure_w=24, figure_h=48, figure_gap=36,   # 엔딩 그림의 광부 도형 (14.5)
+    ground_y=120,              # px, 엔딩 그림의 땅 높이
+)
+# 수집률 (%) 분모: 12.7 '총' 표. 희귀 광석은 방(광맥벽 포함)·상점 몫만 센다 (정예·실종 광부 보상은 다른 수집·처치의 결과)
+COLLECTION_TOTALS = dict(
+    full=dict(rare_ore=18, engraving=21, miner=8, map_stone=6, tablet=15),
+    target=dict(rare_ore=18, engraving=20, miner=8, map_stone=5, tablet=13),
+    minimum=dict(rare_ore=9, engraving=11, miner=3, map_stone=2, tablet=6),
+)
+TABLET_READ_PREFIX = 'tablet:'    # 읽은 석판을 world_state.collected에 '<접두어><석판 id>'로 남긴다 (수집률)
+COLOR_ENDING_SKY = dict(seal=(20, 24, 40), open=(120, 170, 220))     # 엔딩 그림 하늘 (봉인 = 밤, 개방 = 낮)
+COLOR_ENDING_GROUND = (70, 60, 45)
+COLOR_ENDING_PLAYER = (230, 200, 120)
+COLOR_ENDING_MINER = (150, 120, 80)
+COLOR_ENDING_TITLE = (255, 220, 120)
+COLOR_ESCAPE_TIMER = (255, 255, 255)
+COLOR_ESCAPE_WARN = (239, 68, 68)
 
 # 사운드 (assets/sounds/, 없거나 오디오 장치가 없으면 소리 없이 진행)
 # 효과음 파일은 tools/gen_sounds.py로 합성. 볼륨은 0~128

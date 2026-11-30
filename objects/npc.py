@@ -9,7 +9,7 @@ class Npc:
     # 가까이 서서 ↑를 누르면 대화 (play_mode.check_npcs → dialog_mode). 대사는 data/dialog/<id>.json
     # ["carver", x, y, id] = 새김터의 룬지기 오람. 말을 걸면 대화 대신 carver_mode.talk() (T43)
     # ["spring", x, y, id] = 숨샘 (2.4, T59). B6를 처치한 뒤에만 있다 (room.spring_objects). 대사 data/dialog/<id>.json
-    #   엔딩 선택(봉인/개방)은 T60
+    #   대사 끝 선택지(봉인/개방)를 고르면 script.start_ending (T60, 2.4)
     # T39는 보름(상점)과 석판. 하르(T62)는 대사 har.json의 forge로 대장간 목록 (dialog_mode), 숫돌 첫 대사 har_whetstone(T64). 실종 광부는 T61
     def __init__(self, kind, x, y, npc_id):
         self.kind = kind          # 'npc' | 'tablet' | 'warning_tablet' | 'carver' | 'spring'

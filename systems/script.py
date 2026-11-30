@@ -1,9 +1,12 @@
-# 트리거 · 컷신 (2.2 도입부, 11.2 보스 아레나). 엔딩은 T60에서 여기에 더한다
+# 트리거 · 컷신 (2.2 도입부, 11.2 보스 아레나, 2.4 엔딩)
 # 방 JSON triggers [x, y, w, h, 스크립트 이름, id] → 트리거 객체. 몸이 처음 닿으면 enter()를 한 번 부른다 (방에 들어올 때마다 다시)
 # 도입부 스크립트(omen·collapse·fall·fall_end)는 flags 'intro_done'이 없을 때만 동작한다 (이어하기에서는 재생 안 함)
 # sign·hint·fall_backdrop·air_shaft는 방 꾸미기·안내라 늘 동작한다
 # 도입부 흐름: R0_01 작업 → R0_02 이상 징후(omen) → R0_03 붕괴(collapse) → 바닥이 꺼짐(fall, 입력 잠금)
 #   → R0_04 추락(fall_end에서 암전) → R1_01 깨어남(rest_seat 자동 저장, 숨 게이지 등장) → R1_02 첫 밀폐
+# 엔딩 흐름 (T60, 2.4): 숨샘 대화의 선택지 → start_ending('seal' | 'open') → 'release'(입력 잠금, 숨샘 연출)
+#   봉인: → 'out'(암전) → result_mode.  개방: → ESCAPE_ROOM으로 워프('warp') → 'escape'(제한 시간 수직 상승)
+#   → 맨 위 escape_end 트리거 → 'out'(암전) → result_mode. 시간이 다 되면 방 처음부터 (피해 없음)
 
 import math
 import random
@@ -27,12 +30,20 @@ collapse = None   # 지금 방의 붕괴 트리거 (진행 중이면 낙석에 �
 scene = None      # 추락 끝 컷신: None | 'black'(암전 → 깨어나는 방으로) | 'wake'(깨어나며 밝아짐)
 timer = 0.0
 hold = 0.0        # 깨어나는 방에 도착한 뒤 검은 화면 시간
+ending = None         # 고른 엔딩: None | 'seal' | 'open'
+ending_stage = None   # None | 'release' | 'warp' | 'escape' | 'out'
+ending_timer = 0.0
+escape_left = 0.0     # 탈출 남은 시간 (s)
+pulse = 0.0           # 연출 반복 타이머 (숨샘 공기 조각 · 탈출 중 흔들림)
+rubble = 0.0          # 다음 흙덩이까지 남은 개수 누적
 
 
 def init():
     global player, room, collapse, scene, timer, hold
+    global ending, ending_stage, ending_timer, escape_left, pulse, rubble
     player, room, collapse = None, None, None
     scene, timer, hold = None, 0.0, 0.0
+    ending, ending_stage, ending_timer, escape_left, pulse, rubble = None, None, 0.0, 0.0, 0.0, 0.0
 
 
 def intro_done():
@@ -80,6 +91,8 @@ def update(dt):
             scene = None
             player.end_cutscene()
             hud.show_message(text('hint_safe'), config.INTRO['hint_time'])
+    if ending_stage:
+        update_ending(dt)
 
 
 def start_black():
@@ -102,11 +115,115 @@ def wake():
 
 
 def fade_alpha():
+    if ending_stage == 'out':
+        return 255 * min(1.0, ending_timer / config.ENDING['fade'])
     if scene == 'black':
         return 255 * min(1.0, timer / config.INTRO['black_fade'])
     if scene == 'wake':
         return 255 * max(0.0, 1 - timer / config.INTRO['wake_fade'])
     return 0
+
+
+# ---------- 엔딩 (T60, 2.4) ----------
+
+def start_ending(choice):
+    # 숨샘 대화에서 고른 뒤 (dialog_mode가 닫히고 부른다)
+    global ending, ending_stage, ending_timer, pulse
+    ending, ending_stage, ending_timer, pulse = choice, 'release', 0.0, 0.0
+    player.start_cutscene()
+    player.vx = 0.0
+    sound.stop_music()
+    if choice == 'open':
+        camera.shake(*config.ENDING['release_shake'])
+    sound.play('door')
+    print(f'[엔딩] {choice} 선택')
+
+
+def update_ending(dt):
+    global ending_stage, ending_timer, escape_left, pulse
+    spec = config.ENDING
+    ending_timer += dt
+    if ending_stage == 'release':
+        pulse += dt
+        if pulse >= spec['burst_every']:
+            pulse -= spec['burst_every']
+            spring = next((n for n in room.npc_objects if n.kind == 'spring'), None)
+            if spring:
+                effect.burst(spring.x, spring.y + spring.h, spec['release_burst'], config.COLOR_SPRING)
+        if ending_timer >= spec['release_time']:
+            if ending == 'seal':
+                go_out()
+            else:
+                ending_stage = 'warp'
+                world.warp(config.ESCAPE_ROOM)
+    elif ending_stage == 'warp':
+        # 탈출 방에 들어와 밝아지기 시작하면 시간이 간다 (방 처음부터 다시 할 때도 여기로)
+        if room.id == config.ESCAPE_ROOM and world.phase != 'out':
+            ending_stage, escape_left, pulse = 'escape', spec['escape_time'], 0.0
+            player.end_cutscene()
+            camera.shake(*spec['release_shake'])
+    elif ending_stage == 'escape':
+        if world.phase is not None or player.is_hazard_respawning():
+            return
+        escape_left -= dt
+        pulse += dt
+        if pulse >= spec['shake_every']:
+            pulse -= spec['shake_every']
+            camera.shake(*spec['escape_shake'])
+        drop_escape_rubble(dt)
+        if escape_left <= 0:
+            # 시간 초과: 방 처음부터 (피해 없음)
+            ending_stage = 'warp'
+            player.start_cutscene()
+            world.warp(room.id)
+    elif ending_stage == 'out' and ending_timer >= spec['fade']:
+        finish_ending()
+
+
+def drop_escape_rubble(dt):
+    # 화면 위쪽에서 흙덩이가 떨어진다 (연출만, 판정 없음)
+    global rubble
+    spec = config.ENDING['rubble']
+    rubble += spec['rate'] * dt
+    while rubble >= 1:
+        rubble -= 1
+        x = camera.x + random.uniform(0, spec['spread'])
+        size = random.uniform(*spec['w'])
+        game_world.add_object(effect.Particle(x, camera.y + config.SCREEN_H, spec['speed'], spec['life'], size,
+                                              config.COLOR_COLLAPSE, -math.pi / 2), config.DEPTH_EFFECT)
+
+
+def go_out():
+    global ending_stage, ending_timer
+    ending_stage, ending_timer = 'out', 0.0
+    player.start_cutscene()
+
+
+def finish_ending():
+    # 엔딩 기록 → 저장 (통계·플레이 시간) → 엔딩 · 크레딧 · 통계 화면
+    global ending_stage
+    from modes import play_mode, result_mode
+    ending_stage = None
+    state = world.state
+    state.flags.add(f'ending_{ending}')
+    play_mode.save_game()
+    result_mode.set_ending(ending, state, play_mode.play_time)
+    print(f'[엔딩] {ending} 끝 → 결과 화면')
+    game_framework.change_mode(result_mode)
+
+
+def draw_hud():
+    # 탈출 남은 시간 (화면 위 가운데). play_mode.draw_scene이 HUD 다음에 부른다
+    if ending_stage not in ('escape', 'warp') or room.id != config.ESCAPE_ROOM:
+        return
+    f = font.get(config.FONT_SIZE_TEXT)
+    if not f:
+        return
+    spec = config.ENDING
+    left = max(0.0, escape_left if ending_stage == 'escape' else spec['escape_time'])
+    label = f'{left:4.1f}'
+    color = config.COLOR_ESCAPE_WARN if left <= spec['escape_warn'] else config.COLOR_ESCAPE_TIMER
+    f.draw(config.SCREEN_W / 2 - config.FONT_SIZE_TEXT, config.SCREEN_H - spec['timer_y'], label, color)
 
 
 # ---------- 트리거 ----------
@@ -315,6 +432,13 @@ class AirShaft(Trigger):
         super().draw()
 
 
+class EscapeEnd(Trigger):
+    # 탈출 방 맨 위 (2.4 개방): 닿으면 지상으로 → 암전 → 엔딩 화면
+    def enter(self):
+        if ending_stage == 'escape':
+            go_out()
+
+
 class Arena(Trigger):
     # 보스·정예 아레나 (11.2, 10.4): 몸이 닿으면 출구의 아레나 돌문이 닫히고 보스 등장 (첫 만남이면 타이틀 카드)
     # 플레이어가 죽으면 문이 열린다. 보스가 쓰러지면 문 열림 → play_mode.on_boss_defeated (안전지대·기록·저장)
@@ -457,4 +581,5 @@ class Lockdown(Trigger):
 
 
 TRIGGERS = dict(sign=Sign, hint=Hint, omen=Omen, collapse=Collapse, fall=Fall, fall_end=FallEnd,
-                fall_backdrop=FallBackdrop, air_shaft=AirShaft, arena=Arena, lockdown=Lockdown)
+                fall_backdrop=FallBackdrop, air_shaft=AirShaft, arena=Arena, lockdown=Lockdown,
+                escape_end=EscapeEnd)
