@@ -61,7 +61,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 |---|---|---|---|
 | 🔶 진행 중 | 1. 구역 배경 | 16 / 28 | R0 광산·R1 회랑·R2 이끼 동굴·R6 왕의 묘실 완료 (최종 보스방 때문에 R6을 먼저 함). 다음: B3 R3 수정 광맥 |
 | 🔶 진행 중 | 2. 구역 타일 | 3 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 R6 묘실 완료 (최종 보스방 때문에 T4를 먼저 함). 다음: T1 타일 R0·R1 |
-| 🔶 진행 중 | 3. 환경 · 숨 | 3 / 12 | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함 |
+| 🔶 진행 중 | 3. 환경 · 숨 | 5 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함 |
 | 🔶 진행 중 | 4. 기믹 | 1 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함 |
 | ⬜ | 5. 아이템 | 0 / 7 | |
 | ⬜ | 6. 아이콘 | 0 / 34 | |
@@ -83,8 +83,8 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ⬜ | T2. 타일 R2·R3 | `tile/moss/` `tile/crystal/` 각 3장 |
 | ⬜ | T3. 타일 R4·R5 | `tile/temple/` `tile/nest/` 각 3장 |
 | ✅ | T4. 타일 R6 + 타일 그리기 코드 | `tile/tomb/` 3장 |
-| 🔶 | E1. 숨 · 물 | `seat` `air_vent` `air_vent_moss` ~~`water` `water_top`~~ (보스방 묶음에서 끝냄) |
-| ⬜ | E2. 위험 · 석판 | `spike` `acid` `tablet` |
+| 🔶 | E1. 숨 · 물 | ~~`seat`~~ `air_vent` `air_vent_moss` ~~`water` `water_top`~~ (보스방 묶음·사용자 요청으로 끝냄) |
+| 🔶 | E2. 위험 · 석판 | `spike` `acid` ~~`tablet`~~ (사용자 요청으로 끝냄) |
 | ⬜ | E3. NPC 소품 | `carver_altar` `camp` `forge` |
 | ⬜ | G1. 부서지는 벽 | `crack_wall` `soil_wall` `hard_soil_wall` `ore_vein_wall` |
 | ⬜ | G2. 부서지는 것 (나머지) | `ore_chunk` `break_floor` `air_crystal` `thorn_vine_wall` |
@@ -253,7 +253,9 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 
 | 상태 | 파일 | 크기 | 프롬프트 |
 |---|---|---|---|
-| ⬜ | `seat.png` | 96×64 | `A small resting spot in the ruins: a flat stone bench with a worn cushion of moss, a crack above letting in a thin draft of fresh air. Side view.` (안전지대 앉는 자리) |
+| ✅ | `seat.png` · `seat_lit.png` | 34×27 (화면 68×54) | 안전지대 앉는 자리 (TILE_SCALE배, `config.SEAT_IMAGE`). pixen 48×32 job `d491d9c3-70d0-4312-92a2-5f9a9d8a2525` (direction south, `single isolated object on transparent background ... perfectly flat orthographic front view, no perspective, no angle, symmetrical. A low wide gray stone bench ... small upright rectangular stone backrest slab standing straight in the center ... One simple upright vertical rune glyph carved straight in the center of the backrest, glowing faint pale green. Nothing else, no ground, no walls.`). 비스듬한 3/4 구도로 나온 앞 판(`65b83b1e`)은 룬이 기울어 보여 바꿈. 흰빛에 가까운 룬을 꺼짐(66,100,76)/켜짐(165,250,185, 마지막으로 앉은 자리)으로 칠해 두 장 |
+| ✅ | `safe_moss.png` | 32×10 | 안전지대 바닥 이끼 띠 (TILE_SCALE배, 가로 반복, `config.SAFE_ZONE_IMAGE`). pixen 32×32 job `9757d224-b082-425a-893b-12c405f92a49` (`A seamless horizontal strip of thick soft green moss ... tiles left and right seamlessly`, lineless)의 y 16~25만 잘라 밝기 ×0.72·채도 ×0.7 |
+| ✅ | `safe_glow.png` | 64×32 | 안전지대 영역 전체에 늘려 그리는 초록 공기 빛. **직접 그림** (색 `COLOR_SAFE_ZONE`, 아래 알파 64 → 위 0, 좌우 끝 10px 흐림, 알파 6단계로 끊음) |
 | ⬜ | `air_vent.png` | 32×32 × 3프레임 | `A small crack in the rock wall with pale sky-blue air (RGB 120,200,240) seeping out.` → 3프레임 흔들림 (숨구멍) |
 | ⬜ | `air_vent_moss.png` | 32×32 × 3프레임 | 위와 같은 문장 + `surrounded by small clumps of green moss` (R2 이끼 숨구멍) |
 | ✅ | `water.png` | 32×32 | 반투명 청록(40,160,170, 알파 70) + 잔물결. 단순한 반복 무늬라 **직접 그림** (임시 스크립트, 2배로 그림). `BreathZone`의 물 (`config.WATER_TEXTURE`) |
@@ -261,7 +263,7 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | ✅ | `spring.png` | 61×18 | 숨샘 수반 (B6 처치 뒤 나옴, 2배로 그림, 공기 줄은 코드). pixen `fe2dbd18-2e53-432e-94f2-dc73cc689b8f` 160×40 (`a low wide ancient royal spring basin of golden-ochre carved stone ... pale sky-blue air water`)이 기둥·벽까지 꽉 찬 장면으로 나와 오른쪽 수반만 잘라 냄 (x 76~146, y 17~35, 좌우 끝 지움), 금 테두리 밝기 ×0.85·채도 ×0.8 |
 | ⬜ | `spike.png` | 32×16 | `A seamless row of sharp dark stone spikes pointing up, tile left and right.` (32×32로 뽑아 자름) |
 | ⬜ | `acid.png` | 32×16 | `A seamless strip of bubbling murky yellow-green acid pool surface, tile left and right.` (32×32로 뽑아 자름) |
-| ⬜ | `tablet.png` | 64×96 | `An ancient stone tablet standing upright, covered in carved rune text (unreadable symbols, not letters), slightly cracked, side-front view.` (석판) |
+| ✅ | `tablet.png` | 28×40 (화면 56×80 = `TABLET_W×H`) | 석판·경고 석판 (TILE_SCALE배, `config.TABLET_IMAGE`). pixen 32×48 job `83d19715-2da5-4729-8bbc-4be634f4c13d` (`An ancient gray-blue stone tablet standing upright on a small base, rounded top, covered in carved rune symbols (unreadable glyphs, not letters) faintly glowing pale blue, slightly cracked with a chipped corner, front view.`), 여백 자름. 흰빛에 가까운 룬 빛(68픽셀)을 `COLOR_TABLET_RUNE` 쪽 하늘색(150,190,225 등)으로 바꿈 |
 | ⬜ | `carver_altar.png` | 128×96 | `A small hidden carving workshop corner: a stone workbench with chisels and rune stencils, faint pale-blue rune glow.` (숨은 새김터 소품) |
 | ⬜ | `camp.png` | 160×96 | `A small miners' camp: a backpack, a bedroll, an oil lantern and a pickaxe leaning on a rock.` (보름 캠프 소품) |
 | ⬜ | `forge.png` | 160×128 | `A small cave forge made of stacked stones, a glowing orange furnace mouth, an anvil, tongs.` (하르 대장간 소품) |

@@ -108,8 +108,14 @@ class Npc:
             camera.draw_rect(x - 2, b + self.h / 3, x + 2, t + self.h * (i % 2), *config.COLOR_BREATH_REFILL, filled=True)
 
     def draw_tablet(self):
-        # 돌판 + 가운데 룬 문양 줄
+        # 돌판 + 가운데 룬 문양 줄 (그림이 없을 때)
         l, b, r, t = self.get_bb()
+        image = sprite_image(config.TABLET_IMAGE)
+        if image is not None:
+            k = config.TILE_SCALE
+            sx, sy = camera.to_screen(self.x - image.w * k / 2, b)
+            image.draw_to_origin(int(sx), int(sy), image.w * k, image.h * k)
+            return
         camera.draw_rect(l, b, r, t, *config.COLOR_TABLET, filled=True)
         pad = self.w / 4
         for i in range(3):

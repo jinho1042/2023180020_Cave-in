@@ -1,7 +1,8 @@
 import config
 import game_world
 from objects import effect
-from systems import camera
+from objects.sprite import sprite_image
+from systems import camera, tiles
 
 
 class SafeZone:
@@ -29,8 +30,17 @@ class SafeZone:
 
     def draw(self):
         l, b, r, t = self.get_bb()
-        effect.draw_alpha_rect(l, b, r, t, config.COLOR_SAFE_ZONE, config.SAFE_ZONE_ALPHA)
-        camera.draw_rect(l, b, r, b + config.SAFE_ZONE_MOSS_H, *config.COLOR_SAFE_ZONE, filled=True)
+        glow = sprite_image(config.SAFE_ZONE_IMAGE['glow'])
+        moss = sprite_image(config.SAFE_ZONE_IMAGE['moss'])
+        if glow is not None:
+            sx, sy = camera.to_screen(l, b)
+            glow.draw_to_origin(int(sx), int(sy), int(self.w), int(self.h))
+        else:
+            effect.draw_alpha_rect(l, b, r, t, config.COLOR_SAFE_ZONE, config.SAFE_ZONE_ALPHA)
+        if moss is not None:
+            tiles.fill(moss, l, b, r, b + moss.h * config.TILE_SCALE, from_left=True)
+        else:
+            camera.draw_rect(l, b, r, b + config.SAFE_ZONE_MOSS_H, *config.COLOR_SAFE_ZONE, filled=True)
         if self.seat:
             self.draw_seat()
         if game_world.show_hitbox:
@@ -39,14 +49,22 @@ class SafeZone:
     def draw_seat(self):
         # 돌 의자 + 등받이. 마지막으로 앉은 자리면 룬 문양이 밝다
         l, b, r, t = self.seat_bb()
-        back_l = l + config.SEAT_W / 4
-        camera.draw_rect(back_l, t, r - config.SEAT_W / 4, t + config.SEAT_BACK_H, *config.COLOR_SEAT, filled=True)
-        camera.draw_rect(l, b, r, t, *config.COLOR_SEAT, filled=True)
-        rune = config.COLOR_SEAT_RUNE if self.state.rest_seat == self.gid else config.COLOR_SEAT_RUNE_OFF
-        cx, cy = self.seat[0], t + config.SEAT_BACK_H / 2
-        mark = config.SEAT_BACK_H / 6
-        camera.draw_rect(cx - mark, cy - mark * 2, cx + mark, cy + mark * 2, *rune, filled=True)
-        camera.draw_rect(cx - mark * 2, cy - mark / 2, cx + mark * 2, cy + mark / 2, *rune, filled=True)
+        lit = self.state.rest_seat == self.gid
+        cx = self.seat[0]
+        image = sprite_image(config.SEAT_IMAGE['lit' if lit else 'off'])
+        if image is not None:
+            k = config.TILE_SCALE
+            sx, sy = camera.to_screen(cx - image.w * k / 2, b)
+            image.draw_to_origin(int(sx), int(sy), image.w * k, image.h * k)
+        else:
+            back_l = l + config.SEAT_W / 4
+            camera.draw_rect(back_l, t, r - config.SEAT_W / 4, t + config.SEAT_BACK_H, *config.COLOR_SEAT, filled=True)
+            camera.draw_rect(l, b, r, t, *config.COLOR_SEAT, filled=True)
+            rune = config.COLOR_SEAT_RUNE if lit else config.COLOR_SEAT_RUNE_OFF
+            cy = t + config.SEAT_BACK_H / 2
+            mark = config.SEAT_BACK_H / 6
+            camera.draw_rect(cx - mark, cy - mark * 2, cx + mark, cy + mark * 2, *rune, filled=True)
+            camera.draw_rect(cx - mark * 2, cy - mark / 2, cx + mark * 2, cy + mark / 2, *rune, filled=True)
         if self.prompt:
             self.draw_prompt(cx, t + config.SEAT_BACK_H + config.SIT_PROMPT_GAP)
 
