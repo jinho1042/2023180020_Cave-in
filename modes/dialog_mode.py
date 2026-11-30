@@ -19,6 +19,8 @@ from ui import font
 # forge면 같은 카드 화면에 대장간 목록 (T62·T64, 13.3): 곡괭이 Lv2~5(숫돌 뒤)·갑옷 Lv2~5. 숫돌 플래그가 없으면 하르의 no_whetstone 한 줄
 # flag가 있으면 목록을 열 때 world_state.flags에 더한다 (숫돌 첫 대사 har_whetstone을 한 번만)
 # start(id, after): 마지막 페이지를 넘기면 닫고 after()를 부른다 (룬지기 → 룬 획득·강화 목록). Esc로 닫으면 부르지 않는다
+# choices [{id, label, label_en}, ...]가 있으면 마지막 페이지 뒤 선택지 (↑↓ 선택, X·Enter·Space 고름, Z·Esc 닫기)
+#   고르면 닫고 after(고른 id)를 부른다 (숨샘 → 엔딩 봉인/개방, T60)
 
 DIALOG_PATH = os.path.join(os.path.dirname(__file__), '..', config.DIALOG_DIR)
 NEXT_KEYS = (SDLK_z, SDLK_x, SDLK_UP, SDLK_RETURN, SDLK_SPACE)
@@ -30,7 +32,7 @@ after = None       # 끝까지 읽고 닫으면 부를 함수
 page = 0
 shown = 0.0        # 지금 페이지에서 나온 글자 수 (소수 = 다음 글자까지 진행)
 blink = 0.0
-view = 'talk'      # 'talk' | 'shop'
+view = 'talk'      # 'talk' | 'shop' | 'choice'
 market = 'shop'    # 목록 화면 종류: 'shop'(보름) | 'forge'(하르)
 stock = []         # 상품 키 (economy.shop_stock / economy.forge_stock)
 selected = 0
@@ -85,6 +87,9 @@ def next_page():
         shown = page_len()   # 다 나오기 전이면 끝까지 보여 준다
     elif page + 1 < len(pages()):
         page, shown = page + 1, 0.0
+        sound.play('cursor')
+    elif dialog.get('choices'):
+        view, selected = 'choice', 0
         sound.play('cursor')
     elif dialog.get('shop'):
         view, market, stock, selected = 'shop', 'shop', economy.shop_stock(), 0
@@ -151,6 +156,15 @@ def forge():
     selected = min(selected, max(0, len(stock) - 1))
 
 
+def choose():
+    choice_id = dialog['choices'][selected]['id']
+    then = after
+    sound.play('select')
+    game_framework.pop_mode()
+    if then:
+        then(choice_id)
+
+
 def handle_events():
     global selected, notice
     for e in get_events():
@@ -167,6 +181,13 @@ def handle_events():
         elif e.key in CLOSE_KEYS:
             game_framework.pop_mode()
             return
+        elif view == 'choice':
+            if e.key in (SDLK_UP, SDLK_DOWN):
+                selected = (selected + (1 if e.key == SDLK_DOWN else -1)) % len(dialog['choices'])
+                sound.play('cursor')
+            elif e.key in BUY_KEYS:
+                choose()
+                return
         elif e.key in (SDLK_LEFT, SDLK_RIGHT) and stock:
             selected = (selected + (1 if e.key == SDLK_RIGHT else -1)) % len(stock)
             notice = ''
@@ -319,11 +340,30 @@ def draw_cards(text_font, small_font):
         text_font.draw(left + total_w + config.CARD_GAP / 2, mid, '▶', config.COLOR_TEXT_DIM)
 
 
+def draw_choices():
+    # 대화 상자 안에 선택지를 한 줄씩. 고른 줄 앞에 ▶
+    text_font, name_font = font.get(config.FONT_SIZE_TEXT), font.get(config.FONT_SIZE_SMALL)
+    l, b, r, t = box_rect()
+    draw_box(l, b, r, t)
+    if not text_font:
+        return
+    pad, line_h = config.DIALOG_BOX['pad'], config.DIALOG_BOX['line_h']
+    name_font.draw(l + pad, t - pad / 2 - config.FONT_SIZE_SMALL / 2, name(), config.COLOR_DIALOG_NAME)
+    y = t - pad - config.FONT_SIZE_SMALL - line_h / 2
+    for i, choice in enumerate(dialog['choices']):
+        label = font.text(choice['label'], choice.get('label_en', choice['label']))
+        mark = '▶ ' if i == selected else '   '
+        text_font.draw(l + pad, y, mark + label, config.COLOR_TEXT if i == selected else config.COLOR_TEXT_DIM)
+        y -= line_h
+
+
 def draw():
     play_mode.draw_scene()
     if view == 'shop':
         effect.draw_screen_alpha_rect(0, 0, config.SCREEN_W, config.SCREEN_H, config.COLOR_DIM, config.DIM_ALPHA)
         draw_shop()
+    elif view == 'choice':
+        draw_choices()
     else:
         draw_talk()
     update_canvas()

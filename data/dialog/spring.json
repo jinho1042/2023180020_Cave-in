@@ -20,5 +20,17 @@
       "Will you mend the seal,",
       "or wake the spring and open the gates?"
     ]
+  ],
+  "choices": [
+    {
+      "id": "seal",
+      "label": "봉인을 잇는다",
+      "label_en": "Mend the seal"
+    },
+    {
+      "id": "open",
+      "label": "샘을 깨운다",
+      "label_en": "Wake the spring"
+    }
   ]
 }

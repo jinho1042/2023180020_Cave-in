@@ -1,0 +1,20 @@
+{
+  "title": "봉인",
+  "title_en": "The Seal",
+  "pages": [
+    ["왕이 품었던 숨이 숨샘으로 돌아갔다.", "봉인이 다시 이어지고,", "에르딘 유적은 깊은 잠에 들었다."],
+    ["무너진 갱도 위로 밧줄이 내려왔다.", "보름이 먼저 올라가 손을 내밀었다."],
+    ["산 아래 어딘가에서 샘은 아직 숨 쉬고 있다.", "그것을 아는 사람은 이제 몇 되지 않는다."]
+  ],
+  "pages_en": [
+    ["The breath the king held returned to the spring.", "The seal was mended,", "and the ruins of Erdin fell into deep sleep."],
+    ["A rope came down past the collapsed shaft.", "Borum climbed first and reached back a hand."],
+    ["Somewhere under the mountain, the spring still breathes.", "Only a few people know it now."]
+  ],
+  "miners_pages": [
+    ["구해 낸 광부들이 하나둘 밧줄을 붙잡았다.", "모두 함께 지상의 공기를 마셨다."]
+  ],
+  "miners_pages_en": [
+    ["One by one, the rescued miners took the rope.", "Together they breathed the air above."]
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "title": "개방",
+  "title_en": "The Opening",
+  "pages": [
+    ["숨샘이 깨어나 봉인이 풀렸다.", "수백 년 만에 유적 전체에 바람이 불었다."],
+    ["무너지는 갱도를 빠져나오자", "산 위로 해가 떠 있었다."],
+    ["바람은 이제 산 아래까지 닿는다.", "땅속의 왕국도 다시 숨을 쉰다."]
+  ],
+  "pages_en": [
+    ["The spring awoke and the seal broke.", "For the first time in centuries, wind swept the ruins."],
+    ["Out of the collapsing shaft,", "the sun stood over the mountain."],
+    ["The wind now reaches beneath the mountain.", "The buried kingdom breathes again."]
+  ],
+  "miners_pages": [
+    ["뒤따라 실종되었던 광부들이 모두 걸어 나왔다.", "보름이 한 사람씩 이름을 불렀다."]
+  ],
+  "miners_pages_en": [
+    ["Behind you, every lost miner walked out.", "Borum called each of them by name."]
+  ]
+}
