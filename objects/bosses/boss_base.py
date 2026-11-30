@@ -4,7 +4,8 @@ import config
 import game_framework
 import game_world
 from objects import effect, magic_circle, pickup, projectile
-from objects.enemy_base import ACTIVE, CHASE, DEAD, STAGGER, WINDUP, EnemyBase
+from objects.enemy_base import ACTIVE, CHASE, DEAD, STAGGER, WINDUP, EnemyBase, EnemyCorpse
+from objects.sprite import sprite_image
 from systems import camera, sound
 
 # 보스 공통 구조 (11.2)
@@ -317,6 +318,12 @@ class BossBase(EnemyBase):
         # 쓰러짐: 광석 드롭 + 품고 있던 공기가 풀림. 문·안전지대·저장은 script.Arena가 이어서 한다
         self.set_state(DEAD)
         game_world.remove_object(self)
+        dead = self.sprite_spec('dead')
+        if dead and sprite_image(dead['path']):
+            # 시트의 dead는 DYING 동안 재생했으므로, 쓰러진 마지막 장면만 hold초 남긴다
+            last = dict(dead, durations=[0] * (len(dead['durations']) - 1) + [0.01])
+            game_world.add_object(EnemyCorpse(self, last, config.ENEMY_SPRITES[self.sprite_key]['cell']),
+                                  config.DEPTH_ENEMY)
         cx, cy = self.x, self.y + self.h / 2
         effect.enemy_killed(cx, cy, self.color)
         effect.air_burst(cx, cy)
@@ -339,6 +346,19 @@ class BossBase(EnemyBase):
             return
         super().draw_body()
         self.draw_cracks()
+
+    def sprite_tint(self):
+        # 시트로 그릴 때도 체력 단계마다 어두워진다 (도형의 body_color와 같은 배율)
+        k = config.BOSS_STAGE_DARKEN ** self.damage_stage()
+        return None if k >= 1 else (int(255 * k),) * 3
+
+    def draw_sprite_overlay(self):
+        # 시트 위 균열(체력 단계)과 그로기 약점 빛 (몸 가운데). 몸 그림은 시트가 맡는다
+        self.draw_cracks()
+        if self.state == GROGGY:
+            weak = config.BOSS_WEAK_POINT
+            if int(self.state_timer / weak['blink']) % 2 == 0:
+                effect.draw_disc(self.x, self.y + self.h * config.GROGGY_SQUASH, weak['radius'], weak['color'])
 
     def draw_groggy(self):
         # 쓰러진 몸(낮게) + 깜빡이는 약점 (11.2)

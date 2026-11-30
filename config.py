@@ -675,6 +675,34 @@ ENEMY_SPRITES = {
                           stagger=dict(path='assets/images/shell_warrior/stagger.png', durations=[0.05, 0.08, 0.12]),
                           dead=dict(path='assets/images/shell_warrior/dead.png',
                                     durations=[0.08, 0.1, 0.1, 0.12, 0.2], hold=0.5)),
+    # B6 타락한 왕 에르딘 (docs/프롬프트_픽셀아트.md 4.6). 셀 256, 발 = 셀 맨 아래 가운데
+    # 공격 시트는 상태마다 한 장: 0 예고 · 1 공격 모션 · 2 공격(Active) · 3 후딜레이 (objects/bosses/fallen_king.py STATE_FRAME)
+    #   slash = 검을 머리 위로 높이 듦 → 내려침 → 앞으로 낮게 뻗음 → 회수 (3연베기는 세 번, 페이크는 0번에서 멈춤)
+    # 아직 없는 시트는 idle 첫 장으로 대신한다
+    'king': dict(cell=256,
+                 idle=dict(path='assets/images/king/idle.png', durations=[0.25] * 4),
+                 walk=dict(path='assets/images/king/walk.png', durations=[0.15] * 4),
+                 slash=dict(path='assets/images/king/slash.png', durations=[0.1] * 4),
+                 # leap = 검을 몸 뒤로 당기고 반대 팔을 앞으로 → 숙이며 내밂 → 찌르며 날아감(2·3) → 깊이 숙인 착지(4)
+                 leap=dict(path='assets/images/king/leap.png', durations=[0.1] * 5),
+                 # spear = 왼팔을 어깨 뒤로 젖힘(손 위 빛 창은 코드) → 머리 위로 휘두름 → 팔을 앞으로 뻗음(후딜레이도 유지)
+                 spear=dict(path='assets/images/king/spear.png', durations=[0.1] * 4),
+                 # sweep = 깊이 웅크려 검끝을 바닥에 댐 → 끌어당김 → 발목 높이로 뻗음 → 일어섬
+                 sweep=dict(path='assets/images/king/sweep.png', durations=[0.1] * 4),
+                 # inhale = 숨 거두기 예고·지속 동안 반복 (두 팔을 벌리고 고개를 젖혀 들이켬), tired = 그 뒤 지침 반복
+                 inhale=dict(path='assets/images/king/inhale.png', durations=[0.15] * 4),
+                 tired=dict(path='assets/images/king/tired.png', durations=[0.3] * 2),
+                 # raise_hand = 룬 화살비: 왼팔을 높이 들고 손에 금빛 (0 예고 · 1·2 유지, 후딜레이는 평소 자세)
+                 raise_hand=dict(path='assets/images/king/raise.png', durations=[0.1] * 4),
+                 # salute = 분신 돌진: 검을 얼굴 앞에 세로로 세움 (칼끝 보랏빛), summon = 페이즈 전환 포효 반복
+                 salute=dict(path='assets/images/king/salute.png', durations=[0.1] * 4),
+                 summon=dict(path='assets/images/king/summon.png', durations=[0.15] * 4),
+                 # float = 2페이즈 부유 (다리를 늘어뜨린 한 장 + 2px 내린 복사본으로 둥실거림)
+                 float=dict(path='assets/images/king/float.png', durations=[0.4] * 2),
+                 # groggy = 한쪽 무릎을 꿇음 (반복), dead = 무릎 꿇고 고개 젖혀 숨을 내뱉고 엎어짐 (합 = BOSS_DEATH_FALL)
+                 #   쓰러진 뒤 마지막 장면을 hold초 남긴다 (boss_base.fall)
+                 groggy=dict(path='assets/images/king/groggy.png', durations=[0.2] * 4),
+                 dead=dict(path='assets/images/king/dead.png', durations=[0.2, 0.25, 0.25, 0.3, 0.3, 0.2], hold=3.0)),
 }
 # 동굴 박쥐 (← v2 플라잉 몹): 플레이어 머리 위 hover_height에 떠 있다가 급강하. dive_time 동안(착지하면 즉시) 몸 전체가 공격 판정
 BAT = dict(hp=10, speed=150, dive_speed=600, damage=1, telegraph=0.5, ore=3,
@@ -1081,9 +1109,12 @@ BOSS_KING = dict(hp=900, damage=1, heavy_damage=2, phase_hp=[2 / 3, 1 / 3], ore=
                  # 그림 (도형): 검·왕관·창
                  sword=dict(length=90, thick=8), crown=dict(w=44, h=14, spikes=3),
                  dust=dict(count=10, speed=(80, 260), life=0.4, size=7), land_shake=(7, 0.18))
-KING_SPEAR = dict(size=22, length=90, color=(240, 200, 90), reflect_mult=3.0)   # 룬 창 (반사 시 × reflect_mult)
-KING_ARROW = dict(size=20, length=48, color=(250, 215, 110))                   # 룬 화살비
-KING_CLONE = dict(w=70, h=120, color=(40, 30, 50), alpha=170)                  # 그림자 분신 (투사체)
+KING_SPEAR = dict(size=22, length=90, color=(240, 200, 90), reflect_mult=3.0,   # 룬 창 (반사 시 × reflect_mult)
+                  image='assets/images/projectile/rune_spear.png')
+KING_ARROW = dict(size=20, length=48, color=(250, 215, 110),                   # 룬 화살비 (그림은 오른쪽을 봄)
+                  image='assets/images/projectile/rune_arrow.png')
+KING_CLONE = dict(w=70, h=120, color=(40, 30, 50), alpha=170,                  # 그림자 분신 (투사체)
+                  glow=(120, 70, 170))   # 시트로 그릴 때 더하는 보랏빛 (어두운 방에서도 보이게)
 COLOR_KING_SWORD = (220, 210, 170)
 COLOR_KING_CROWN = (240, 200, 80)
 COLOR_KING_COLUMN = (255, 220, 120)    # 화살비 빛 기둥 (알파는 MAGIC_CIRCLE warn_alpha)

@@ -7,15 +7,21 @@ import config
 import game_framework
 import game_world
 from objects import effect, projectile
-from objects.bosses.boss_base import GROGGY, PHASE_TRANSITION, BossBase
+from objects.bosses.boss_base import DYING, GROGGY, INTRO, PHASE_TRANSITION, BossBase
 from objects.breath_zone import BreathZone
 from objects.enemy_base import ACTIVE, CHASE, RECOVER, TELEGRAPH, WINDUP, Attack
 from objects.platform import Platform
+from objects.sprite import draw_frame, sprite_frame, sprite_image
 from systems import camera, sound, terrain
 
 STATS = config.BOSS_KING
 FALLEN = 'Fallen'   # P3 바닥 붕괴 뒤 구덩이 방으로 넘어가기를 기다림 (보이지 않고 무적, 완전판)
 SLASH_POSE = ('slash', 'feint')   # 검을 비스듬히 드는 자세 (페이크는 3연베기 자세만 하고 멈춘다)
+# 시트 (config.ENEMY_SPRITES['king']): 공격마다 시트가 따로 있고 상태마다 한 장씩 보여 준다.
+#   예고 자세가 공격마다 달라서 그림만 보고도 무슨 공격인지 알 수 있게 한다 (흰/빨강 번쩍임은 코드가 덧그림)
+STATE_FRAME = {TELEGRAPH: 0, WINDUP: 1, ACTIVE: 2, RECOVER: 3}
+ATTACK_SHEET = dict(slash='slash', feint='slash', leap='leap', spear='spear', sweep='sweep',
+                    reap='inhale', rain='raise_hand', clones='salute')
 # P3 바닥 붕괴 → 구덩이 방(pit_room)의 왕이 이어받는 값: dict(hp, meters, meter_void). 그 밖의 방에서 만들면 비운다
 carry = None
 
@@ -34,17 +40,35 @@ class ShadowClone(projectile.Projectile):
         self.w, self.h = spec['w'], spec['h']
 
     def get_bb(self):
-        return self.x - self.w / 2, self.y - self.h / 2, self.x + self.w / 2, self.y + self.h / 2
+        # 아래를 1px 띄운다: game_world.overlap은 맞닿음도 겹침으로 쳐서, 발이 바닥 윗면에 닿으면
+        # 생기자마자 지형에 부딪혀 사라졌다 (벽에 닿으면 사라지는 것은 그대로)
+        return self.x - self.w / 2, self.y - self.h / 2 + 1, self.x + self.w / 2, self.y + self.h / 2
 
     def draw(self):
-        draw_silhouette(self.x, self.y - self.h / 2, config.KING_CLONE['alpha'])
+        draw_silhouette(self.x, self.y - self.h / 2, config.KING_CLONE['alpha'], self.dir_x)
         if game_world.show_hitbox:
             camera.draw_rect(*self.get_bb(), *config.COLOR_DEBUG_ATTACK)
 
 
-def draw_silhouette(x, y, alpha):
-    # 그림자 분신 모양 (발 중심 x, y): 몸 + 왕관 자리
+def draw_silhouette(x, y, alpha, face_dir=1):
+    # 그림자 분신 모양 (발 중심 x, y). 왕 walk 시트가 있으면 그 그림을 분신 색으로 칠해 걷는 모습으로
     spec = config.KING_CLONE
+    walk = config.ENEMY_SPRITES['king'].get('walk')
+    image = sprite_image(walk['path']) if walk else None
+    if image is not None:
+        frame = sprite_frame(walk['durations'], get_time(), loop=True)
+        cell = config.ENEMY_SPRITES['king']['cell']
+        SDL_SetTextureColorMod(image.texture, *spec['color'])
+        SDL_SetTextureAlphaMod(image.texture, int(alpha))
+        draw_frame(image, frame, cell, x, y, face_dir)
+        # 어두운 방에서도 보이게 보랏빛을 더해 한 번 더 (패링 불가 공격이라 꼭 보여야 한다)
+        SDL_SetTextureBlendMode(image.texture, SDL_BLENDMODE_ADD)
+        SDL_SetTextureColorMod(image.texture, *spec['glow'])
+        draw_frame(image, frame, cell, x, y, face_dir)
+        SDL_SetTextureBlendMode(image.texture, SDL_BLENDMODE_BLEND)
+        SDL_SetTextureAlphaMod(image.texture, 255)
+        SDL_SetTextureColorMod(image.texture, 255, 255, 255)
+        return
     half = spec['w'] / 2
     effect.draw_alpha_rect(x - half, y, x + half, y + spec['h'], spec['color'], alpha)
     crown = STATS['crown']
@@ -60,6 +84,7 @@ class FallenKing(BossBase):
     #   목표판은 같은 방에서 P1·P2 패턴 혼합. 둘 다 속도 × p3_speed_mult
     # 페이즈 전환마다 숨 + phase_breath_refill, 대사 한 줄 (11.4)
     boss_key = 'king'
+    sprite_key = 'king'   # config.ENEMY_SPRITES['king'] (docs/프롬프트_픽셀아트.md 4.6)
     PROJECTILE_ATTACKS = ('spear',)
 
     def __init__(self, x, y, player, platforms):
@@ -498,8 +523,8 @@ class FallenKing(BossBase):
             for x in self.columns:
                 effect.draw_alpha_rect(x - half, 0, x + half, self.rain_top, config.COLOR_KING_COLUMN, alpha)
         elif self.is_attack('clones', TELEGRAPH, WINDUP):
-            for x, _ in self.clone_spots():
-                draw_silhouette(x, self.clone_y, config.KING_CLONE['alpha'] / 2)
+            for x, direction in self.clone_spots():
+                draw_silhouette(x, self.clone_y, config.KING_CLONE['alpha'] / 2, direction)
         elif self.is_attack('reap', TELEGRAPH, WINDUP, ACTIVE):
             self.draw_reap_dust()
             if self.state == ACTIVE:
@@ -519,6 +544,67 @@ class FallenKing(BossBase):
             y = mouth_y + dist * math.sin(ang)
             camera.draw_rect(x - d['size'] / 2, y - d['size'] / 2, x + d['size'] / 2, y + d['size'] / 2,
                              *config.COLOR_ROCK, filled=True)
+
+    def sprite_anim(self):
+        # (시트, 프레임). 아직 없는 시트는 idle 첫 장으로 대신한다 (idle도 없으면 도형)
+        name, frame = self.king_anim()
+        if self.sprite_spec(name) is None:
+            if self.sprite_spec('idle') is None:
+                return None
+            return 'idle', 0
+        return name, frame
+
+    def king_anim(self):
+        def loop(sheet, t):
+            spec = self.sprite_spec(sheet)
+            return sheet, sprite_frame(spec['durations'], t, loop=True) if spec else 0
+
+        def once(sheet, total):
+            spec = self.sprite_spec(sheet)
+            return sheet, sprite_frame(spec['durations'], total - self.state_timer, loop=False) if spec else 0
+
+        if self.state == DYING:
+            return once('dead', config.BOSS_DEATH_FALL)
+        if self.state == GROGGY:
+            return loop('groggy', self.anim_t)
+        if self.state == PHASE_TRANSITION:
+            return loop('summon', self.anim_t)   # 포효: 두 팔을 양옆으로 벌림 (공격이 아니라서 숨 거두기와 비슷해도 된다)
+        attack = self.attack.name if self.attack is not None else None
+        if attack and self.state in STATE_FRAME:
+            sheet = ATTACK_SHEET[attack]
+            if attack == 'reap':
+                # 숨 거두기: 들이켜는 동안 inhale 반복, 지친 동안 tired 반복
+                return loop('tired' if self.state == RECOVER else 'inhale', self.anim_t)
+            if attack == 'leap' and self.state in (ACTIVE, RECOVER):
+                # 도약 찌르기: 날아가는 동안 2·3번 반복, 착지 후 4번
+                if self.state == RECOVER:
+                    return 'leap', 4
+                return 'leap', 2 + int(self.anim_t / 0.1) % 2
+            if attack in ('rain', 'clones') and self.state == RECOVER:
+                pass   # 손을 내리고 평소 자세로
+            else:
+                return sheet, STATE_FRAME[self.state]
+        if self.floating:
+            return loop('float', self.anim_t)
+        if self.vx and self.state != INTRO:
+            return loop('walk', self.walk_t)
+        return loop('idle', self.anim_t)
+
+    def draw_sprite_overlay(self):
+        super().draw_sprite_overlay()
+        # 룬 창 예고: 젖힌 손 위에 생기는 빛의 창 (투사체 그림, 없으면 막대)
+        if self.pose(('spear',), TELEGRAPH, WINDUP):
+            s = STATS['sword']
+            l, b, r, t = self.get_bb()
+            front = r if self.face_dir > 0 else l
+            angle = math.radians(10) if self.face_dir > 0 else math.pi - math.radians(10)
+            image = sprite_image(config.KING_SPEAR['image'])
+            if image is None:
+                self.draw_line(front - self.face_dir * s['length'] / 2, t + s['thick'], angle, s['length'],
+                               config.KING_SPEAR['color'], s['thick'])
+                return
+            hx, hy = camera.to_screen(self.x - self.face_dir * self.w * 0.2, t + s['thick'])
+            image.composite_draw(angle, '', round(hx), round(hy))
 
     def pose(self, names, *states):
         return self.attack is not None and self.attack.name in names and self.state in states
