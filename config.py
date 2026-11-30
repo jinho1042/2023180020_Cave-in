@@ -201,14 +201,16 @@ PLAYER_W, PLAYER_H = PLAYER_SIZE
 # 플레이어 스프라이트 (docs/프롬프트_픽셀아트.md 1장): 가로 한 줄 시트, 오른쪽을 봄, 발바닥 = 셀 맨 아래 가운데
 # 파일이 없거나 시트가 없는 상태는 도형으로 그린다 (0장 5번)
 PLAYER_SPRITE_CELL = 128   # px
-PLAYER_SPRITES = {'idle': dict(path='assets/images/player/idle.png', frames=4, frame_time=0.15),
-                  'run': dict(path='assets/images/player/run.png', frames=6, frame_time=0.1),
-                  'jump': dict(path='assets/images/player/jump.png', frames=2, frame_time=0),   # 상승·낙하 프레임 고정
-                  # 공격: 시작부터 한 번 재생. 2번 프레임(내려치는 순간)이 판정 ATTACK_ACTIVE 안에 들도록
-                  'attack_a': dict(path='assets/images/player/attack_a.png', frames=3, frame_time=0.05),
-                  'attack_b': dict(path='assets/images/player/attack_b.png', frames=3, frame_time=0.05),
-                  'attack_up': dict(path='assets/images/player/attack_up.png', frames=3, frame_time=0.05),
-                  'attack_down': dict(path='assets/images/player/attack_down.png', frames=3, frame_time=0.05)}
+# durations = 프레임마다 보여 줄 시간(s). 반복 동작은 처음부터 돌고, 히트스톱 중에는 멈춘다 (frame_time 기준)
+# 공격: 시작부터 한 번 재생. 준비는 짧게, 2번(내려치는 순간)은 판정 ATTACK_ACTIVE 안에, 3번(마무리)은 길게
+#       trail = 휘두름 궤적 시트(흰색 계열). 곡괭이 레벨 색(COLOR_PICKAXE)을 곱해 몸 위에 그린다
+PLAYER_ATTACK_DURATIONS = [0.03, 0.07, 0.2]
+PLAYER_SPRITES = {'idle': dict(path='assets/images/player/idle.png', durations=[0.15] * 4),
+                  'run': dict(path='assets/images/player/run.png', durations=[0.1] * 6),
+                  'jump': dict(path='assets/images/player/jump.png', durations=[0, 0]),   # 상승·낙하 프레임 고정
+                  **{name: dict(path=f'assets/images/player/{name}.png', durations=PLAYER_ATTACK_DURATIONS,
+                                trail=f'assets/images/player/{name}_trail.png')
+                     for name in ('attack_a', 'attack_b', 'attack_up', 'attack_down')}}
 # 강착지 큰 먼지: 발밑에서 좌우로 퍼진다
 HARD_LAND_DUST = dict(count=16, speed=(120, 320), life=0.35, size=7, color=(150, 140, 120),
                       spread=30)   # 도, 바닥에서 위로 퍼지는 최대 각도

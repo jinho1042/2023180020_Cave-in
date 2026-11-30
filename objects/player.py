@@ -31,12 +31,24 @@ def fall_motion(vy, t, wet=False):
 _sprite_images = {}
 
 
-def sprite_image(name):
+def sprite_image(rel_path):
     # 플레이어 시트 이미지 (없으면 None → 도형으로 그림). 실패도 기억해 매 프레임 다시 열지 않는다
-    if name not in _sprite_images:
-        path = os.path.join(os.path.dirname(__file__), '..', config.PLAYER_SPRITES[name]['path'])
-        _sprite_images[name] = load_image(path) if os.path.exists(path) else None
-    return _sprite_images[name]
+    if rel_path not in _sprite_images:
+        path = os.path.join(os.path.dirname(__file__), '..', rel_path)
+        _sprite_images[rel_path] = load_image(path) if os.path.exists(path) else None
+    return _sprite_images[rel_path]
+
+
+def sprite_frame(durations, t, loop):
+    # t초 지났을 때 몇 번 프레임인지. loop가 아니면 마지막 프레임에서 멈춘다
+    total = sum(durations)
+    if loop and total > 0:
+        t %= total
+    for i, d in enumerate(durations):
+        if t < d:
+            return i
+        t -= d
+    return len(durations) - 1
 
 
 class Player:
@@ -81,6 +93,7 @@ class Player:
         self.attack_cooldown = 0.0
         self.swing_alt = False     # 옆 공격 모션 두 가지를 번갈아 (판정은 같음)
         self.attack_anim = 0.0     # 공격 그림 남은 시간 (판정 attack_active와 따로 센다)
+        self.loop_anim, self.loop_t = None, 0.0   # 반복 그림(idle·run) 이름과 그 동작을 시작한 뒤 지난 시간
         self.swing_count = 0
         self.swing_landed = False  # 이번 휘두름이 무언가를 맞혔는가 (반동·포고는 휘두름당 1번)
         self.swing_strong = False  # 이번 휘두름이 세 번째 일격인가
@@ -904,6 +917,10 @@ class Player:
         self.hard_land_timer = max(0, self.hard_land_timer - dt)
         self.attack_active = max(0, self.attack_active - dt)
         self.attack_anim = max(0, self.attack_anim - dt)
+        anim = self.sprite_anim()
+        name = anim[0] if anim else None
+        self.loop_t = self.loop_t + dt if name == self.loop_anim else 0.0
+        self.loop_anim = name
         self.attack_cooldown = max(0, self.attack_cooldown - dt)
         self.since_last_strike += dt
         self.dash_strike_timer = max(0, self.dash_strike_timer - dt)
@@ -1178,9 +1195,8 @@ class Player:
             return None
         if self.attack_anim > 0:
             name = self.attack_sprite()
-            spec = config.PLAYER_SPRITES[name]
             elapsed = self.sprite_time(name) - self.attack_anim
-            return name, min(spec['frames'] - 1, int(elapsed / spec['frame_time']))
+            return name, sprite_frame(config.PLAYER_SPRITES[name]['durations'], elapsed, loop=False)
         if not self.on_ground:
             return 'jump', 0 if self.vy > 0 else 1   # 1번 상승, 2번 낙하
         return ('idle' if self.vx == 0 else 'run'), None
@@ -1193,20 +1209,25 @@ class Player:
 
     @staticmethod
     def sprite_time(name):
-        spec = config.PLAYER_SPRITES[name]
-        return spec['frames'] * spec['frame_time']
+        return sum(config.PLAYER_SPRITES[name]['durations'])
 
     def draw_sprite(self, name, frame=None):
         # 성공하면 True. 이미지는 처음 그릴 때 한 번만 불러온다 (헤드리스 측정은 draw를 부르지 않음)
-        image = sprite_image(name)
+        spec, cell = config.PLAYER_SPRITES[name], config.PLAYER_SPRITE_CELL
+        image = sprite_image(spec['path'])
         if image is None:
             return False
-        spec, cell = config.PLAYER_SPRITES[name], config.PLAYER_SPRITE_CELL
         if frame is None:
-            frame = int(get_time() / spec['frame_time']) % spec['frames']
+            frame = sprite_frame(spec['durations'], self.loop_t if name == self.loop_anim else 0, loop=True)
         sx, sy = camera.to_screen(self.x, self.y)
-        image.clip_composite_draw(frame * cell, 0, cell, cell, 0, '' if self.face_dir > 0 else 'h',
-                                  round(sx), round(sy) + cell // 2, cell, cell)
+        args = (frame * cell, 0, cell, cell, 0, '' if self.face_dir > 0 else 'h',
+                round(sx), round(sy) + cell // 2, cell, cell)
+        image.clip_composite_draw(*args)
+        trail = sprite_image(spec['trail']) if 'trail' in spec else None
+        if trail:
+            # 휘두름 궤적: 흰색 시트에 곡괭이 레벨 색을 곱한다 (13.3)
+            SDL_SetTextureColorMod(trail.texture, *self.pickaxe_color())
+            trail.clip_composite_draw(*args)
         return True
 
     def draw(self):
