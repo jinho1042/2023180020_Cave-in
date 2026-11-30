@@ -1,4 +1,5 @@
 import math
+import os
 
 from pico2d import *
 
@@ -25,6 +26,17 @@ def fall_motion(vy, t, wet=False):
     if t <= t_cap:
         return vy * t + 0.5 * g * t * t, vy + g * t
     return vy * t_cap + 0.5 * g * t_cap * t_cap + v_max * (t - t_cap), v_max
+
+
+_sprite_images = {}
+
+
+def sprite_image(name):
+    # 플레이어 시트 이미지 (없으면 None → 도형으로 그림). 실패도 기억해 매 프레임 다시 열지 않는다
+    if name not in _sprite_images:
+        path = os.path.join(os.path.dirname(__file__), '..', config.PLAYER_SPRITES[name]['path'])
+        _sprite_images[name] = load_image(path) if os.path.exists(path) else None
+    return _sprite_images[name]
 
 
 class Player:
@@ -1155,8 +1167,35 @@ class Player:
             effect.draw_alpha_rect(x - half_w, y, x + half_w, y + config.PLAYER_H, config.COLOR_PLAYER_SHADOW,
                                    spec['alpha'] * life / spec['life'])
 
+    def sprite_anim(self):
+        # 시트로 그릴 동작 이름. 시트가 없는 상태는 None (도형으로 그린다)
+        if (self.on_ground and self.vx == 0 and not self.dead and not self.sitting
+                and not (self.is_skill_active() or self.is_breaking() or self.is_dashing()
+                         or self.is_parrying() or self.is_parry_stunned() or self.is_hard_landing()
+                         or self.is_wall_sliding() or self.is_hit() or self.is_attacking()
+                         or self.is_mending() or self.break_charging)):
+            return 'idle'
+        return None
+
+    def draw_sprite(self, name):
+        # 성공하면 True. 이미지는 처음 그릴 때 한 번만 불러온다 (헤드리스 측정은 draw를 부르지 않음)
+        image = sprite_image(name)
+        if image is None:
+            return False
+        spec, cell = config.PLAYER_SPRITES[name], config.PLAYER_SPRITE_CELL
+        frame = int(get_time() / spec['frame_time']) % spec['frames']
+        sx, sy = camera.to_screen(self.x, self.y)
+        image.clip_composite_draw(frame * cell, 0, cell, cell, 0, '' if self.face_dir > 0 else 'h',
+                                  round(sx), round(sy) + cell // 2, cell, cell)
+        return True
+
     def draw(self):
         self.draw_shadow_trail()
+        anim = self.sprite_anim()
+        if anim and not self.is_blink_hidden() and self.draw_sprite(anim):
+            if game_world.show_hitbox:
+                camera.draw_rect(*self.get_bb(), *config.COLOR_DEBUG_BODY)
+            return
         l, b, r, t = self.get_bb()
         attack_bb = self.get_attack_bb()
         if not self.is_blink_hidden():
