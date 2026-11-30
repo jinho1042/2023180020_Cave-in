@@ -844,7 +844,8 @@ BOSS_PARRY_SHARE_DIV = 8
 BOSS_PARRY_MARGIN = 0.15              # 흰 공격 비율 여유 (숨예산 5.5)
 BOSS_PARRY_BREATH = dict(             # T58: B1~B5는 헤드리스 측정(페이즈별 a·d, 가장 큰 값)으로 확정 (18장 187번)
     borer=19.8, moss_warden=10.3, archsage=3.7, colossus=9.3, scythe=3.1,
-    first_miner=2.6, king=2.5,        # 임시. 패턴 표 어림 — T63·T59에서 같은 방식으로 측정해 확정
+    king=6.9,                         # T59: 헤드리스 측정 (P2 흰 공격 부족 보정, 18장)
+    first_miner=2.6,                  # 임시. 패턴 표 어림 — T63에서 같은 방식으로 측정해 확정
 )
 BOSS_RUNE = dict(borer='burrow', moss_warden='brace', archsage='crystal', colossus='breakthrough', scythe='shadow')   # 처치 보상 룬 (11.4 보상)
 BOSS_CORE = dict(archsage='crystal', colossus='temple', scythe='nest')   # 처치 보상 봉인 핵 id (world_state.cores, 11.4 보상)

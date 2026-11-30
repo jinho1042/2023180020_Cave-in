@@ -30,3 +30,12 @@
 {"type": "boss", "boss": "scythe", "phase": 2, "breath_lv": 5, "time": 73.5, "drain": 95.6, "attacks": 53, "white": 45, "parries": 0, "won": false, "note": "headless"}
 {"type": "boss", "boss": "scythe", "phase": 1, "breath_lv": 5, "time": 74.4, "drain": 96.7, "attacks": 60, "white": 56, "parries": 0, "won": false, "note": "headless"}
 {"type": "boss", "boss": "scythe", "phase": 2, "breath_lv": 5, "time": 73.5, "drain": 95.6, "attacks": 45, "white": 32, "parries": 0, "won": false, "note": "headless"}
+{"type": "boss", "boss": "king", "phase": 1, "breath_lv": 5, "time": 75.0, "drain": 112.5, "attacks": 42, "white": 33, "parries": 0, "won": true, "note": "headless"}
+{"type": "boss", "boss": "king", "phase": 2, "breath_lv": 5, "time": 75.0, "drain": 135.1, "attacks": 37, "white": 27, "parries": 0, "won": true, "note": "headless"}
+{"type": "boss", "boss": "king", "phase": 3, "breath_lv": 5, "time": 75.0, "drain": 126.0, "attacks": 39, "white": 27, "parries": 0, "won": true, "note": "headless"}
+{"type": "boss", "boss": "king", "phase": 1, "breath_lv": 5, "time": 75.0, "drain": 112.5, "attacks": 50, "white": 42, "parries": 0, "won": true, "note": "headless"}
+{"type": "boss", "boss": "king", "phase": 2, "breath_lv": 5, "time": 75.0, "drain": 130.6, "attacks": 35, "white": 22, "parries": 0, "won": true, "note": "headless"}
+{"type": "boss", "boss": "king", "phase": 3, "breath_lv": 5, "time": 75.0, "drain": 121.5, "attacks": 41, "white": 30, "parries": 0, "won": true, "note": "headless"}
+{"type": "boss", "boss": "king", "phase": 1, "breath_lv": 5, "time": 75.0, "drain": 112.5, "attacks": 42, "white": 36, "parries": 0, "won": true, "note": "headless"}
+{"type": "boss", "boss": "king", "phase": 2, "breath_lv": 5, "time": 75.0, "drain": 126.1, "attacks": 38, "white": 24, "parries": 0, "won": true, "note": "headless"}
+{"type": "boss", "boss": "king", "phase": 3, "breath_lv": 5, "time": 75.0, "drain": 121.5, "attacks": 39, "white": 31, "parries": 0, "won": true, "note": "headless"}
