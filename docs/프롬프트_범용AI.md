@@ -61,8 +61,8 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 |---|---|---|---|
 | 🔶 진행 중 | 1. 구역 배경 | 16 / 28 | R0 광산·R1 회랑·R2 이끼 동굴·R6 왕의 묘실 완료 (최종 보스방 때문에 R6을 먼저 함). 다음: B3 R3 수정 광맥 |
 | 🔶 진행 중 | 2. 구역 타일 | 3 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 R6 묘실 완료 (최종 보스방 때문에 T4를 먼저 함). 다음: T1 타일 R0·R1 |
-| ⬜ | 3. 환경 · 숨 | 0 / 11 | |
-| ⬜ | 4. 기믹 | 0 / 16 | |
+| 🔶 진행 중 | 3. 환경 · 숨 | 3 / 12 | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함 |
+| 🔶 진행 중 | 4. 기믹 | 1 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함 |
 | ⬜ | 5. 아이템 | 0 / 7 | |
 | ⬜ | 6. 아이콘 | 0 / 34 | |
 | ⬜ | 7. UI 화면 | 0 / 3 | |
@@ -78,16 +78,17 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ⬜ | B4. R4 침수 신전 배경 | `bg/temple/` 4장 |
 | ⬜ | B5. R5 그림자 둥지 배경 | `bg/nest/` 4장 |
 | ✅ | B6. R6 왕의 묘실 배경 | `bg/tomb/` 4장 |
+| ✅ | X1. 최종 보스방 기믹 (사용자 요청) | `lever_gate`(+눕힌 `lever_gate_h`) `water` `water_top` `spring` + 그리기 코드 |
 | ⬜ | T1. 타일 R0·R1 (그리기 코드는 T4 때 만듦) | `tile/mine/` `tile/corridor/` 각 3장 |
 | ⬜ | T2. 타일 R2·R3 | `tile/moss/` `tile/crystal/` 각 3장 |
 | ⬜ | T3. 타일 R4·R5 | `tile/temple/` `tile/nest/` 각 3장 |
 | ✅ | T4. 타일 R6 + 타일 그리기 코드 | `tile/tomb/` 3장 |
-| ⬜ | E1. 숨 · 물 | `seat` `air_vent` `air_vent_moss` `water` `water_top` |
+| 🔶 | E1. 숨 · 물 | `seat` `air_vent` `air_vent_moss` ~~`water` `water_top`~~ (보스방 묶음에서 끝냄) |
 | ⬜ | E2. 위험 · 석판 | `spike` `acid` `tablet` |
 | ⬜ | E3. NPC 소품 | `carver_altar` `camp` `forge` |
 | ⬜ | G1. 부서지는 벽 | `crack_wall` `soil_wall` `hard_soil_wall` `ore_vein_wall` |
 | ⬜ | G2. 부서지는 것 (나머지) | `ore_chunk` `break_floor` `air_crystal` `thorn_vine_wall` |
-| ⬜ | G3. 문 | `lever_gate` `one_way` `shadow_curtain` `seal_door` |
+| 🔶 | G3. 문 | ~~`lever_gate`~~ (보스방 묶음에서 끝냄) `one_way` `shadow_curtain` `seal_door` |
 | ⬜ | G4. 스위치 · 상자 | `lever` `crystal_switch` `bolt_trap` `chest` |
 | ⬜ | I1. 광석 · 숫돌 | `ore` `rare_ore` `engraving` `whetstone` |
 | ⬜ | I2. 핵 | `core_crystal` `core_temple` `core_nest` |
@@ -255,8 +256,9 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | ⬜ | `seat.png` | 96×64 | `A small resting spot in the ruins: a flat stone bench with a worn cushion of moss, a crack above letting in a thin draft of fresh air. Side view.` (안전지대 앉는 자리) |
 | ⬜ | `air_vent.png` | 32×32 × 3프레임 | `A small crack in the rock wall with pale sky-blue air (RGB 120,200,240) seeping out.` → 3프레임 흔들림 (숨구멍) |
 | ⬜ | `air_vent_moss.png` | 32×32 × 3프레임 | 위와 같은 문장 + `surrounded by small clumps of green moss` (R2 이끼 숨구멍) |
-| ⬜ | `water.png` | 32×32 | `A seamless semi-transparent teal water tile (RGB 40,160,170) with faint ripples, tile on all sides.` |
-| ⬜ | `water_top.png` | 32×8 | `A seamless thin bright teal water surface line (RGB 120,220,225) with small wave crests, tile left and right.` (32×32로 뽑아 자름) |
+| ✅ | `water.png` | 32×32 | 반투명 청록(40,160,170, 알파 70) + 잔물결. 단순한 반복 무늬라 **직접 그림** (임시 스크립트, 2배로 그림). `BreathZone`의 물 (`config.WATER_TEXTURE`) |
+| ✅ | `water_top.png` | 32×8 | 밝은 청록(120,220,225) 수면 선 + 물결 마루. 직접 그림 |
+| ✅ | `spring.png` | 61×18 | 숨샘 수반 (B6 처치 뒤 나옴, 2배로 그림, 공기 줄은 코드). pixen `fe2dbd18-2e53-432e-94f2-dc73cc689b8f` 160×40 (`a low wide ancient royal spring basin of golden-ochre carved stone ... pale sky-blue air water`)이 기둥·벽까지 꽉 찬 장면으로 나와 오른쪽 수반만 잘라 냄 (x 76~146, y 17~35, 좌우 끝 지움), 금 테두리 밝기 ×0.85·채도 ×0.8 |
 | ⬜ | `spike.png` | 32×16 | `A seamless row of sharp dark stone spikes pointing up, tile left and right.` (32×32로 뽑아 자름) |
 | ⬜ | `acid.png` | 32×16 | `A seamless strip of bubbling murky yellow-green acid pool surface, tile left and right.` (32×32로 뽑아 자름) |
 | ⬜ | `tablet.png` | 64×96 | `An ancient stone tablet standing upright, covered in carved rune text (unreadable symbols, not letters), slightly cracked, side-front view.` (석판) |
@@ -290,7 +292,7 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 
 | 상태 | 파일 | 크기 | 프롬프트 |
 |---|---|---|---|
-| ⬜ | `lever_gate.png` | 48×64 | `A section of heavy iron portcullis bars, dark rusted brown-red iron (RGB 110,60,50), front view.` (레버문 · 아레나 문) |
+| ✅ | `lever_gate.png` | 32×64 | 녹슨 철창 (막대 4개 + 가로 띠 2개 + 리벳). 레버문·아레나 문 겸용, **1배**로 그림(플레이어와 같은 픽셀 크기), 문 왼쪽 위부터 반복. 가로 문(구덩이 뚜껑)은 90° 돌린 `lever_gate_h.png`. pixen `cd6dc40a…`는 돌 테두리·풀이 붙은 문 한 짝이라 세로로 안 이어져서 **직접 그림** |
 | ⬜ | `one_way.png` | 48×64 | `A section of a thick wooden plank door reinforced with iron bands, with a heavy bolt on one side only.` (한쪽 문 · 숏컷) |
 | ⬜ | `shadow_curtain.png` | 48×64 × 3프레임 | `A section of a curtain of drifting black shadow mist.` → 3프레임 느린 일렁임 (그림자 장막) |
 | ⬜ | `seal_door.png` | 192×256 | `A massive sealed ancient royal gate of golden-ochre stone, carved rune circle in the center with three empty round sockets for cores.` (봉인문, 크기 고정) |

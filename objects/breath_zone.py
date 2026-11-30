@@ -1,7 +1,8 @@
 import config
 import game_world
 from objects import effect
-from systems import camera
+from objects.sprite import sprite_image
+from systems import camera, tiles
 
 
 class BreathZone:
@@ -18,6 +19,8 @@ class BreathZone:
         if not camera.visible(self.get_bb()):
             return
         l, b, r, t = self.get_bb()
+        if self.air == 'water' and self.draw_water(l, b, r, t):
+            return
         color = config.COLOR_BREATH_ZONE.get(self.air, config.COLOR_BREATH_ZONE['normal'])
         effect.draw_alpha_rect(l, b, r, t, color, config.BREATH_ZONE_ALPHA)
         if self.air == 'spore':
@@ -32,6 +35,19 @@ class BreathZone:
             camera.draw_rect(l, t - config.WATER_SURFACE_H, r, t, *config.COLOR_WATER_SURFACE, filled=True)
         if game_world.show_hitbox:
             camera.draw_rect(l, b, r, t, *color)
+
+    def draw_water(self, l, b, r, t):
+        # 물 그림 (반투명 물 + 윗면 물결, docs/프롬프트_범용AI.md 3장). 배경과 같은 픽셀 크기로 TILE_SCALE배
+        body, top = sprite_image(config.WATER_TEXTURE['body']), sprite_image(config.WATER_TEXTURE['top'])
+        if body is None:
+            return False
+        tiles.fill(body, l, b, r, t)
+        if top is not None:
+            k = config.TILE_SCALE
+            tiles.fill(top, l, max(b, t - top.h * k), r, t)
+        if game_world.show_hitbox:
+            camera.draw_rect(l, b, r, t, *config.COLOR_BREATH_ZONE['water'])
+        return True
 
     def get_bb(self):
         return self.x, self.y, self.x + self.w, self.y + self.h

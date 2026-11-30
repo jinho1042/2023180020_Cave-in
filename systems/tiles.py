@@ -14,17 +14,18 @@ def image(name):
     return sprite_image(f'{config.TILE_DIR}/{region}/{name}.png') if region else None
 
 
-def fill(img, l, b, r, t):
-    # 월드 사각형 (l, b, r, t)를 img로 채운다. 가로는 월드 격자에 맞춰 옆 발판과 이어지고,
-    # 세로는 위쪽 t에서 아래로 쌓는다. 화면 밖 칸은 건너뛴다
-    k = config.TILE_SCALE
+def fill(img, l, b, r, t, scale=None, from_left=False):
+    # 월드 사각형 (l, b, r, t)를 img로 채운다. 가로는 월드 격자에 맞춰 옆 발판과 이어지고
+    # (from_left면 사각형 왼쪽 끝부터), 세로는 위쪽 t에서 아래로 쌓는다. 화면 밖 칸은 건너뛴다
+    # 문·물 같은 기믹 텍스처도 이 함수로 채운다 (scale = 그림 확대 배율, 기본 TILE_SCALE)
+    k = config.TILE_SCALE if scale is None else scale
     tw, th = img.w * k, img.h * k
     view_l, view_b = camera.offset_x, camera.offset_y
     l2, r2 = max(l, view_l), min(r, view_l + config.SCREEN_W)
     b2, t2 = max(b, view_b), min(t, view_b + config.SCREEN_H)
     if l2 >= r2 or b2 >= t2:
         return
-    x0 = math.floor(l2 / tw) * tw
+    x0 = l + math.floor((l2 - l) / tw) * tw if from_left else math.floor(l2 / tw) * tw
     y = t - math.floor((t - t2) / th) * th   # t2를 덮는 첫 칸의 위쪽
     while y > b2:
         cb, ct = max(y - th, b2), min(y, t2)
