@@ -1191,11 +1191,15 @@ class Player:
     def sprite_anim(self):
         # (시트 이름, 고정 프레임 또는 None=시간으로 돌림). 시트가 없는 상태는 None (도형으로 그린다)
         if (self.dead or self.sitting
-                or self.is_skill_active() or self.is_breaking()
+                or self.is_skill_active()
                 or self.is_parrying() or self.is_parry_stunned()
                 or self.is_wall_sliding() or self.is_hit()
-                or self.is_mending() or self.break_charging):
+                or self.is_mending()):
             return None
+        if self.break_charging:
+            return 'break_charge', None
+        if self.breaking:
+            return 'break_dash', None
         if self.is_hard_landing():
             elapsed = config.HARD_LAND_LOCK - self.hard_land_timer
             return 'hard_land', sprite_frame(config.PLAYER_SPRITES['hard_land']['durations'], elapsed, loop=False)
@@ -1245,6 +1249,7 @@ class Player:
         self.draw_shadow_trail()
         anim = self.sprite_anim()
         if anim and not self.is_blink_hidden() and self.draw_sprite(*anim):
+            self.draw_rings()
             if game_world.show_hitbox:
                 camera.draw_rect(*self.get_bb(), *config.COLOR_DEBUG_BODY)
             return
@@ -1289,6 +1294,14 @@ class Player:
             camera.draw_rect(eye_x - eye / 2, t - eye * 3, eye_x + eye / 2, t - eye * 2, *config.COLOR_TEXT, filled=True)
             if attack_bb:
                 camera.draw_rect(*self.slash_rect(attack_bb), *self.pickaxe_color(), filled=True)
+        self.draw_rings()
+        if game_world.show_hitbox:
+            camera.draw_rect(l, b, r, t, *config.COLOR_DEBUG_BODY)
+            if attack_bb:
+                camera.draw_rect(*attack_bb, *config.COLOR_DEBUG_ATTACK)
+
+    def draw_rings(self):
+        # 숨 고르기·돌파 충전 점 고리 (시트로 그릴 때도 덧그린다)
         if self.is_mending():
             # 숨 고르기: 몸 둘레 점 고리가 완료에 가까울수록 조여든다
             ring = config.MEND_RING
@@ -1303,10 +1316,6 @@ class Player:
             radius = ring['radius'][0] + (ring['radius'][1] - ring['radius'][0]) * k
             color = config.COLOR_BREAK_READY if k >= 1 else config.COLOR_PLAYER_BREAK
             effect.draw_ring(self.x, self.y + config.PLAYER_H / 2, radius, radius, ring['dots'], ring['size'], color)
-        if game_world.show_hitbox:
-            camera.draw_rect(l, b, r, t, *config.COLOR_DEBUG_BODY)
-            if attack_bb:
-                camera.draw_rect(*attack_bb, *config.COLOR_DEBUG_ATTACK)
 
     def get_bb(self):
         half_w = config.PLAYER_W / 2

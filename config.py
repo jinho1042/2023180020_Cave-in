@@ -219,6 +219,9 @@ PLAYER_SPRITES = {'idle': dict(path='assets/images/player/idle.png', durations=[
                   # 대시·그림자 질풍: 합이 DASH_TIME과 같다. 그림자는 대시 그림을 남색 실루엣으로 바꾼 것
                   'dash': dict(path='assets/images/player/dash.png', durations=[0.08, 0.08, 0.09]),
                   'shadow_dash': dict(path='assets/images/player/shadow_dash.png', durations=[0.08, 0.08, 0.09]),
+                  # 돌파 충전·돌진: 길이가 정해지지 않은 상태라 반복한다
+                  'break_charge': dict(path='assets/images/player/break_charge.png', durations=[0.12] * 3),
+                  'break_dash': dict(path='assets/images/player/break_dash.png', durations=[0.05] * 3),
                   **{name: dict(path=f'assets/images/player/{name}.png', durations=PLAYER_ATTACK_DURATIONS,
                                 trail=f'assets/images/player/{name}_trail.png')
                      for name in ('attack_a', 'attack_b', 'attack_up', 'attack_down')}}
