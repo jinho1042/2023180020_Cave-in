@@ -231,6 +231,8 @@ PLAYER_SPRITES = {'idle': dict(path='assets/images/player/idle.png', durations=[
                   'rockfall': dict(path='assets/images/player/rockfall.png', durations=[0.05, 0.05, 0.1]),
                   # 패링: 손잡이를 가슴 앞에 가로로 들어 막음. 판정 시간(각인으로 바뀜) 동안 마지막 프레임 유지
                   'parry': dict(path='assets/images/player/parry.png', durations=[0.04, 0.11]),
+                  # 헛패링 경직: 곡괭이를 땅으로 늘어뜨리고 휘청임. 합이 PARRY_FAIL_STUN과 같다
+                  'parry_stun': dict(path='assets/images/player/parry_stun.png', durations=[0.1, 0.15, 0.15]),
                   **{name: dict(path=f'assets/images/player/{name}.png', durations=PLAYER_ATTACK_DURATIONS,
                                 trail=f'assets/images/player/{name}_trail.png')
                      for name in ('attack_a', 'attack_b', 'attack_up', 'attack_down')}}
