@@ -60,8 +60,8 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | 상태 | 장 | 완료 | 비고 |
 |---|---|---|---|
 | ✅ | 1. 구역 배경 | 28 / 28 | 7구역 모두 완료 (최종 보스방 때문에 R6을 먼저 함) |
-| ✅ | 2. 구역 타일 | 21 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 7구역 모두 완료 (R6을 최종 보스방 때문에 먼저 함). 다음: E1 숨 · 물 (`air_vent` `air_vent_moss`) |
-| 🔶 진행 중 | 3. 환경 · 숨 | 5 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함 |
+| ✅ | 2. 구역 타일 | 21 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 7구역 모두 완료 (R6을 최종 보스방 때문에 먼저 함) |
+| 🔶 진행 중 | 3. 환경 · 숨 | 7 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함. 다음: E2 위험 (`spike` `acid`) |
 | 🔶 진행 중 | 4. 기믹 | 1 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함 |
 | ⬜ | 5. 아이템 | 0 / 7 | |
 | ⬜ | 6. 아이콘 | 0 / 34 | |
@@ -83,7 +83,7 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ✅ | T2. 타일 R2·R3 | `tile/moss/` `tile/crystal/` 각 3장 |
 | ✅ | T3. 타일 R4·R5 | `tile/temple/` `tile/nest/` 각 3장 |
 | ✅ | T4. 타일 R6 + 타일 그리기 코드 | `tile/tomb/` 3장 |
-| 🔶 | E1. 숨 · 물 | ~~`seat`~~ `air_vent` `air_vent_moss` ~~`water` `water_top`~~ (보스방 묶음·사용자 요청으로 끝냄) |
+| ✅ | E1. 숨 · 물 | `seat` `air_vent` `air_vent_moss` `water` `water_top` (`seat` `water` `water_top`은 보스방 묶음·사용자 요청으로 먼저 끝냄) |
 | 🔶 | E2. 위험 · 석판 | `spike` `acid` ~~`tablet`~~ (사용자 요청으로 끝냄) |
 | ⬜ | E3. NPC 소품 | `carver_altar` `camp` `forge` |
 | ⬜ | G1. 부서지는 벽 | `crack_wall` `soil_wall` `hard_soil_wall` `ore_vein_wall` |
@@ -275,8 +275,8 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | ✅ | `seat.png` · `seat_lit.png` | 34×27 (화면 68×54) | 안전지대 앉는 자리 (TILE_SCALE배, `config.SEAT_IMAGE`). pixen 48×32 job `d491d9c3-70d0-4312-92a2-5f9a9d8a2525` (direction south, `single isolated object on transparent background ... perfectly flat orthographic front view, no perspective, no angle, symmetrical. A low wide gray stone bench ... small upright rectangular stone backrest slab standing straight in the center ... One simple upright vertical rune glyph carved straight in the center of the backrest, glowing faint pale green. Nothing else, no ground, no walls.`). 비스듬한 3/4 구도로 나온 앞 판(`65b83b1e`)은 룬이 기울어 보여 바꿈. 흰빛에 가까운 룬을 꺼짐(66,100,76)/켜짐(165,250,185, 마지막으로 앉은 자리)으로 칠해 두 장 |
 | ✅ | `safe_moss.png` | 32×10 | 안전지대 바닥 이끼 띠 (TILE_SCALE배, 가로 반복, `config.SAFE_ZONE_IMAGE`). pixen 32×32 job `9757d224-b082-425a-893b-12c405f92a49` (`A seamless horizontal strip of thick soft green moss ... tiles left and right seamlessly`, lineless)의 y 16~25만 잘라 밝기 ×0.72·채도 ×0.7 |
 | ✅ | `safe_glow.png` | 64×32 | 안전지대 영역 전체에 늘려 그리는 초록 공기 빛. **직접 그림** (색 `COLOR_SAFE_ZONE`, 아래 알파 64 → 위 0, 좌우 끝 10px 흐림, 알파 6단계로 끊음) |
-| ⬜ | `air_vent.png` | 32×32 × 3프레임 | `A small crack in the rock wall with pale sky-blue air (RGB 120,200,240) seeping out.` → 3프레임 흔들림 (숨구멍) |
-| ⬜ | `air_vent_moss.png` | 32×32 × 3프레임 | 위와 같은 문장 + `surrounded by small clumps of green moss` (R2 이끼 숨구멍) |
+| ✅ | `air_vent.png` | 26×35 × 4칸 (화면 52×70) | 숨구멍 (TILE_SCALE배, `config.AIR_VENT_IMAGE`). pixen 48×48 job `99c2110f-52f4-45bc-90e4-99bddaa32fd0` (`Single isolated small irregular round rock outcrop on transparent background (not a square, no frame), dark gray-brown stone with a dark jagged crack hole in the middle. Soft puffy pale sky-blue air mist clouds (RGB 120,200,240) gently drifting up out of the crack hole.`, selective outline). 처음 문구(`A small crack in the rock wall ...`, `4547c134…`)는 네모난 벽돌 덩어리 + 번개 같은 공기라 버림. 공기 픽셀(파랑 ≥ 빨강+25)만 떼어 **스크립트로 4칸**: 0·1·2 = 바위 윗끝 위 공기를 위로 갈수록 좌우 ±2px 흔듦 (코드가 0,1,0,2 순서로 0.2초씩), 3 = 쿨다운 중 (공기를 지우고 바위 안쪽 빈칸은 틈 색 22,29,45로 메움). 바위 가운데 = 숨구멍 중심 (`rock_cy` 12). 그림이 있으면 예전 공기 점은 안 그림 |
+| ✅ | `air_vent_moss.png` | 35×33 × 4칸 | R2 이끼 숨구멍. pixen 48×48 job `a63d6c1f-aaaa-4cb2-975d-379730b08361` (위 문장에 `, surrounded by small clumps of soft green moss growing on the rock`). 공기가 거의 흰색(224,252,254)이라 밝기 순서대로 `air_vent`의 하늘색 5단계(75,124,149 ~ 187,233,253)로 다시 칠하고, 형광 연두 이끼는 R2 타일처럼 HLS 밝기 ×0.75·채도 ×0.6. 4칸 만드는 법은 위와 같음 (틈 색 18,16,40). 그림이 있으면 예전 이끼 덩이 원은 안 그림 |
 | ✅ | `water.png` | 32×32 | 반투명 청록(40,160,170, 알파 70) + 잔물결. 단순한 반복 무늬라 **직접 그림** (임시 스크립트, 2배로 그림). `BreathZone`의 물 (`config.WATER_TEXTURE`) |
 | ✅ | `water_top.png` | 32×8 | 밝은 청록(120,220,225) 수면 선 + 물결 마루. 직접 그림 |
 | ✅ | `spring.png` | 61×18 | 숨샘 수반 (B6 처치 뒤 나옴, 2배로 그림, 공기 줄은 코드). pixen `fe2dbd18-2e53-432e-94f2-dc73cc689b8f` 160×40 (`a low wide ancient royal spring basin of golden-ochre carved stone ... pale sky-blue air water`)이 기둥·벽까지 꽉 찬 장면으로 나와 오른쪽 수반만 잘라 냄 (x 76~146, y 17~35, 좌우 끝 지움), 금 테두리 밝기 ×0.85·채도 ×0.8 |

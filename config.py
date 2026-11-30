@@ -921,6 +921,10 @@ TABLET_IMAGE = 'assets/images/env/tablet.png'   # 석판·경고 석판 (TILE_SC
 SEAT_IMAGE = dict(off='assets/images/env/seat.png', lit='assets/images/env/seat_lit.png')   # 안전지대 앉는 자리 (TILE_SCALE배, lit = 마지막으로 앉은 자리)
 SAFE_ZONE_IMAGE = dict(glow='assets/images/env/safe_glow.png',   # 영역 전체에 늘려 그리는 초록 공기 빛
                        moss='assets/images/env/safe_moss.png')   # 영역 바닥 이끼 띠 (TILE_SCALE배, 가로 반복)
+AIR_VENT_IMAGE = dict(normal='assets/images/env/air_vent.png',     # 숨구멍 (TILE_SCALE배). 가로 4칸 = 공기 흔들림 3프레임 + 쿨다운 중(공기 없음)
+                      moss='assets/images/env/air_vent_moss.png',  # 이끼 동굴 숨구멍
+                      cells=4, used=3, order=(0, 1, 0, 2), frame_time=0.2,   # 흔들림은 order 순서로 frame_time초씩
+                      rock_cy=12)   # 칸 아래 끝에서 바위 가운데까지 (그림 px). 바위 가운데 = 숨구멍 중심
 COLOR_LOCKDOWN_MARK = (40, 30, 25)     # 잠금 전투방 웨이브 예고 그림자 (T66)
 BOSS_PARRY_RECOIL = 0.5    # s, 보스는 패링당해도 길게 비틀거리지 않고 이만큼만 멈칫한다
 COLOR_BOSS_GROGGY = (230, 200, 60)
