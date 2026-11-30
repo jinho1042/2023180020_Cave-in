@@ -1191,10 +1191,13 @@ class Player:
     def sprite_anim(self):
         # (시트 이름, 고정 프레임 또는 None=시간으로 돌림). 시트가 없는 상태는 None (도형으로 그린다)
         if (self.dead or self.sitting
-                or self.is_parrying() or self.is_parry_stunned()
+                or self.is_parry_stunned()
                 or self.is_hit()
                 or self.is_mending()):
             return None
+        if self.is_parrying():
+            elapsed = self.parry_window - self.parry_timer
+            return 'parry', sprite_frame(config.PLAYER_SPRITES['parry']['durations'], elapsed, loop=False)
         if self.is_casting():
             elapsed = config.SKILL_CAST_TIME - self.cast_timer
             return 'cast', sprite_frame(config.PLAYER_SPRITES['cast']['durations'], elapsed, loop=False)
