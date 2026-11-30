@@ -1,7 +1,7 @@
 from pico2d import *
 
 import config
-from systems import camera
+from systems import camera, tiles
 
 
 class Platform:
@@ -30,6 +30,8 @@ class Platform:
         pass
 
     def draw(self):
+        if tiles.draw(self):   # 구역 타일 그림이 있으면 타일로 (systems/tiles.py)
+            return
         color = config.COLOR_SOLID if self.kind == 'solid' else config.COLOR_ONEWAY
         camera.draw_rect(self.left, self.bottom, self.right, self.top, *color, filled=True)
 

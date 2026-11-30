@@ -452,6 +452,10 @@ BG_LAYERS = [
     dict(file='near_bottom.png', parallax=0.6, y=0),
     dict(file='near_top.png', parallax=0.6, top=True),
 ]
+# 구역 타일 그림 (T19, docs/프롬프트_범용AI.md 2장): assets/images/tile/<구역>/solid·solid_top·oneway.png
+# 없는 구역은 발판을 COLOR_SOLID·COLOR_ONEWAY 도형으로 그린다 (systems/tiles.py)
+TILE_DIR = 'assets/images/tile'
+TILE_SCALE = 2             # 타일 그림 확대 배율 (배경 back과 같은 픽셀 크기. 32px 그림 = 화면 64px)
 
 # ===== 도입부 (T41, 2.2) =====
 # 광산(R0) 방 + 방 JSON triggers [x, y, w, h, 스크립트 이름, id] (systems/script.py). 처음 한 번만 (flags 'intro_done')

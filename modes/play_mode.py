@@ -6,7 +6,7 @@ import game_framework
 import game_world
 from objects import effect, projectile
 from objects.player import Player
-from systems import background, breath, camera, combat, economy, engravings, hitstop, input, runes, save, script, sound, world
+from systems import background, breath, camera, combat, economy, engravings, hitstop, input, runes, save, script, sound, tiles, world
 from ui import font, hud
 
 player = None
@@ -35,6 +35,7 @@ def enter_room(new_room, arrival):
     hitstop.reset()
     camera.reset()
     room = new_room
+    tiles.region = room.region
     game_world.set_room_size(room.width, room.height)
     camera.set_room(room.width, room.height)
     script.enter_room(room, player)   # 트리거 (도입부 등). 배경 쪽에 그려지도록 먼저 넣는다
