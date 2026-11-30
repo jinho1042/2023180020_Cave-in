@@ -4,6 +4,7 @@ import random
 import config
 from objects.air_vent import AirVent
 from objects.bosses.crystal_archsage import CrystalArchsage
+from objects.bosses.fallen_king import FallenKing
 from objects.bosses.moss_warden import MossWarden
 from objects.bosses.rockshell_borer import RockshellBorer
 from objects.bosses.scythe_sovereign import ScytheSovereign
@@ -41,7 +42,7 @@ ENEMY_TYPES = {'crawler': Crawler, 'bat': Bat, 'shell_warrior': ShellWarrior, 't
                'scythe_mantis': ScytheMantis, 'shadow_stalker': ShadowStalker}
 # 보스 (11.4): 방 JSON boss 값 = 키. 보스 자리는 spawns에 같은 이름으로 둔다 ([종류, x, y])
 BOSS_TYPES = {'borer': RockshellBorer, 'moss_warden': MossWarden, 'archsage': CrystalArchsage,
-              'colossus': TempleColossus, 'scythe': ScytheSovereign}
+              'colossus': TempleColossus, 'scythe': ScytheSovereign, 'king': FallenKing}
 # 정예 (10.4): objects ["elite", x, y, 종류, id]
 ELITE_TYPES = {'shell_captain': ShellCaptain, 'temple_golem': TempleGolem}
 ARENA_ZONE_ID = 'arena'   # 처치 후 아레나 전체를 덮는 안전지대 id (앉는 자리 없음, 11.2)
@@ -90,12 +91,23 @@ class Room:
         self.gates = [tuple(g[:6]) + (dict(g[6]) if len(g) > 6 else {},) for g in data.get('gates', [])]
         # lockdown: 잠금 전투방 {id, waves: [[[종류, x, y], ...], ...], reward_ore?} (T66, systems/script.py Lockdown)
         self.lockdown = data.get('lockdown')
+        # B6 아레나 (T59, 11.4): collapse_floor [x, y, w, h] = P3에서 무너지는 바닥 (완전판은 처치 뒤에도 없음),
+        # after_boss_platforms [[x, y, w, h, 종류], ...] = 보스를 처치한 뒤에만 있는 발판 (구덩이에서 올라오는 길)
+        self.collapse_floor = data.get('collapse_floor')
+        self.after_boss_platforms = data.get('after_boss_platforms', [])
         for field in ('hazards', 'water', 'breath_zones', 'safe_zones', 'air_vents', 'breakables',
                       'switches', 'objects', 'triggers'):
             setattr(self, field, [tuple(item) for item in data.get(field, [])])
 
     def build(self, state):
         # 기믹 객체를 만든다 (12.6). 부서진 벽·열린 문은 만들지 않는다 (5.6)
+        defeated = self.boss_defeated(state)
+        self.collapse_platform = None
+        if self.collapse_floor and not (defeated and config.SCOPE == 'full'):
+            self.collapse_platform = Platform(*self.collapse_floor, 'solid')
+            self.platforms.append(self.collapse_platform)
+        if defeated:
+            self.platforms += [Platform(*p) for p in self.after_boss_platforms]
         # 닫힌 문·부서지기 전 벽은 terrain에 넣어 플레이어·적·투사체가 지형처럼 부딪힌다
         bolt_traps = [BoltTrap(*h, self.platforms, self.width) for h in self.hazards if h[4] in BoltTrap.KINDS]
         # 가시 덩굴벽은 함정이면서 지형 (아래 terrain에도 넣는다, T65)
@@ -122,6 +134,9 @@ class Room:
         self.air_vent_objects = [AirVent(self.id, *v, self.region) for v in self.air_vents]
         # NPC·석판·룬지기 (2.5): ↑로 말 걸기. 지형이 아니라 곡괭이에도 맞지 않는다
         self.npc_objects = [Npc(*o[:4]) for o in self.objects if o[0] in ('npc', 'tablet', 'warning_tablet', 'carver')]
+        # 숨샘 (2.4, T59): 보스를 처치한 뒤에만 (처치 순간에는 reveal_springs)
+        if defeated:
+            self.npc_objects += self.spring_objects()
         # 연습 석상 (9.5): 부서진 것은 만들지 않는다. 적 목록에 넣어 패링 판정을 쓴다 (spawn_enemies)
         self.statues = [(o[1], o[2], o[3]) for o in self.objects
                         if o[0] == 'statue' and f'{self.id}:{o[3]}' not in state.broken]
@@ -147,6 +162,15 @@ class Room:
         self.safe_zone_objects.append(zone)
         enemy_base.set_safe_zones(z.get_bb() for z in self.safe_zone_objects)
         return zone
+
+    def spring_objects(self):
+        return [Npc(*o[:4]) for o in self.objects if o[0] == 'spring']
+
+    def reveal_springs(self):
+        # 보스를 처치한 순간 숨샘이 드러난다. 새 객체를 돌려준다 (play_mode가 월드에 넣음)
+        springs = self.spring_objects()
+        self.npc_objects += springs
+        return springs
 
     def seat_of(self, zone_id):
         # objects의 ["seat", x, y, 안전지대 id] → (x, y). 없으면 None

@@ -1,0 +1,48 @@
+{
+  "id": "R6_B6",
+  "region": "tomb",
+  "size": [1, 1],
+  "map_cell": [12, 3],
+  "music": null,
+  "air": null,
+  "hub": false,
+  "platforms": [
+    [0, 0, 48, 64, "solid"],
+    [1232, 0, 48, 64, "solid"],
+    [0, 680, 1280, 40, "solid"],
+    [0, 264, 40, 416, "solid"],
+    [1240, 64, 40, 616, "solid"]
+  ],
+  "collapse_floor": [48, 0, 1184, 64],
+  "after_boss_platforms": [
+    [48, 104, 200, 16, "oneway"]
+  ],
+  "hazards": [],
+  "breath_zones": [],
+  "breath_gates": [],
+  "safe_zones": [],
+  "air_vents": [],
+  "breakables": [],
+  "gates": [
+    [16, 64, 32, 200, "arena", "arena_door"]
+  ],
+  "switches": [],
+  "exits": [
+    {"id": "L", "rect": [0, 64, 16, 200], "to": "R6_03", "to_exit": "R"},
+    {"id": "D", "rect": [48, 0, 1184, 16], "to": "R6_B6b", "to_exit": "U"}
+  ],
+  "spawns": [
+    ["king", 900, 64]
+  ],
+  "objects": [],
+  "rune_variants": {
+    "breakthrough": {"objects": [["spring", 640, 64, "spring"]]}
+  },
+  "safe_points": [
+    [120, 64]
+  ],
+  "triggers": [
+    [300, 64, 40, 400, "arena", "arena_b6"]
+  ],
+  "boss": "king"
+}

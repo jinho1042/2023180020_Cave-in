@@ -8,12 +8,19 @@ class Npc:
     # ["warning_tablet", x, y, 석판 id] = 경고·안내 석판. 모양·대화는 석판과 같고 수집품(12.7)으로 세지 않음 (18장 60번)
     # 가까이 서서 ↑를 누르면 대화 (play_mode.check_npcs → dialog_mode). 대사는 data/dialog/<id>.json
     # ["carver", x, y, id] = 새김터의 룬지기 오람. 말을 걸면 대화 대신 carver_mode.talk() (T43)
+    # ["spring", x, y, id] = 숨샘 (2.4, T59). B6를 처치한 뒤에만 있다 (room.spring_objects). 대사 data/dialog/<id>.json
+    #   엔딩 선택(봉인/개방)은 T60
     # T39는 보름(상점)과 석판. 하르(T62)는 대사 har.json의 forge로 대장간 목록 (dialog_mode), 숫돌 첫 대사 har_whetstone(T64). 실종 광부는 T61
     def __init__(self, kind, x, y, npc_id):
-        self.kind = kind          # 'npc' | 'tablet' | 'warning_tablet' | 'carver'
+        self.kind = kind          # 'npc' | 'tablet' | 'warning_tablet' | 'carver' | 'spring'
         self.x, self.y = x, y
         self.id = npc_id
-        self.w, self.h = (config.TABLET_W, config.TABLET_H) if kind in ('tablet', 'warning_tablet') else (config.NPC_W, config.NPC_H)
+        if kind in ('tablet', 'warning_tablet'):
+            self.w, self.h = config.TABLET_W, config.TABLET_H
+        elif kind == 'spring':
+            self.w, self.h = config.SPRING_W, config.SPRING_H
+        else:
+            self.w, self.h = config.NPC_W, config.NPC_H
         self.prompt = False       # 말 걸 수 있으면 머리 위에 ↑ 표시 (play_mode가 매 프레임 정함)
 
     def update(self):
@@ -40,6 +47,8 @@ class Npc:
             self.draw_tablet()
         elif self.kind == 'carver':
             self.draw_carver()
+        elif self.kind == 'spring':
+            self.draw_spring()
         else:
             self.draw_npc()
         if self.prompt:
@@ -60,6 +69,14 @@ class Npc:
         mid = (b + t) / 2
         camera.draw_rect(l, b, r, mid, *config.COLOR_CARVER_STONE, filled=True)
         camera.draw_rect(l, mid, r, t, *config.COLOR_NPC.get(self.id, config.COLOR_NPC_DEFAULT), filled=True)
+
+    def draw_spring(self):
+        # 숨샘: 바닥의 얕은 샘 + 위로 솟는 공기 줄 세 개
+        l, b, r, t = self.get_bb()
+        camera.draw_rect(l, b, r, b + self.h / 3, *config.COLOR_SPRING, filled=True)
+        for i in (1, 2, 3):
+            x = l + self.w * i / 4
+            camera.draw_rect(x - 2, b + self.h / 3, x + 2, t + self.h * (i % 2), *config.COLOR_BREATH_REFILL, filled=True)
 
     def draw_tablet(self):
         # 돌판 + 가운데 룬 문양 줄

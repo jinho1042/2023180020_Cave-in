@@ -38,6 +38,9 @@ drained_total = 0.0       # 공기 배율로 나간 숨 누계 (숨 고르기·�
 no_refill = False         # F8 회복 끄기: 숨구멍·숨주머니·패링·그로기 숨 0, 안전지대도 채우지 않고 소모 계속
 explore = None            # F8 '한 숨 탐험' 진행 중: dict(region, rooms, time, used, void)
 explore_done = None       # 방금 끝난 탐험 기록 (play_mode가 알림을 띄우고 비운다)
+# 시간 효과 배율 (11.4 B6 숨 거두기): 배율 영역이 아니라 7.2 결과에 한 번 곱한다. 효과를 거는 쪽이 매 프레임
+# 정하고 update()가 쓰고 나면 1로 돌린다 (효과가 끝나거나 보스가 사라지면 저절로 풀린다)
+time_mult = 1.0
 
 
 def init(state):
@@ -176,6 +179,8 @@ def drain_multiplier(room, player):
     # 순서 4: 버팀의 룬 Lv3로 벽에 매달린 동안은 결과 × brace_lv3_drain_mult (T65)
     if player.is_wall_sliding() and player.can('brace_breath'):
         m *= config.RUNE_LV_EFFECT['brace_lv3_drain_mult']
+    # 시간 효과 (B6 숨 거두기): 결과 × time_mult
+    m *= time_mult
     return m, name
 
 
@@ -188,8 +193,14 @@ def gate_at(room, player):
 
 def update(dt, player, room, safe_zone):
     # safe_zone = 몸이 들어 있는 안전지대 (없으면 None, play_mode.check_safe_zones가 찾는다)
-    global value, has_gauge, mult, air, gate, locked_rate, flash_timer
+    global flash_timer, time_mult
     flash_timer = max(0, flash_timer - dt)
+    update_body(dt, player, room, safe_zone)
+    time_mult = 1.0
+
+
+def update_body(dt, player, room, safe_zone):
+    global value, has_gauge, mult, air, gate, locked_rate
     if blackout:
         update_blackout(dt, player)
         return
