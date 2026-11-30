@@ -1191,14 +1191,14 @@ class Player:
     def sprite_anim(self):
         # (시트 이름, 고정 프레임 또는 None=시간으로 돌림). 시트가 없는 상태는 None (도형으로 그린다)
         # loop_t = 그 그림을 시작한 뒤 지난 시간 (update에서 그림 이름이 같으면 누적)
+        if self.dead:
+            return 'dead', sprite_frame(config.PLAYER_SPRITES['dead']['durations'], self.loop_t, loop=False)
         if self.blackout:
             return 'blackout', sprite_frame(config.PLAYER_SPRITES['blackout']['durations'], self.loop_t, loop=False)
         if self.sitting:
             return 'rest', None
         if self.is_mending():
             return 'mend', None
-        if self.dead:
-            return None
         if self.is_hit():
             elapsed = config.PLAYER_HIT_STUN - self.hit_timer
             return 'hit', sprite_frame(config.PLAYER_SPRITES['hit']['durations'], elapsed, loop=False)
