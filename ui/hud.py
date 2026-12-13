@@ -6,6 +6,7 @@ from pico2d import *
 import config
 
 from objects import effect
+from objects.sprite import sprite_image
 from systems import breath, economy
 from ui import font as fonts
 
@@ -28,14 +29,27 @@ def finish():
     font = None
 
 
+def draw_engraving_icon(eid, x, y):
+    # 각인 아이콘을 (x, y) 가운데에 (목록 이름 왼쪽). 그림이 없으면 안 그림
+    icon = sprite_image(config.ENGRAVING_ICON.format(eid))
+    if icon is not None:
+        size = config.ENGRAVING_ICON_SIZE
+        icon.draw(x, y, size, size)
+
+
 def draw_hp_cells(player):
     # 좌상단 체력 칸 (6.7): 최대 체력만큼 틀, 남은 체력만큼 채움. 1칸 남으면 경고색
     size, edge = config.HP_CELL, config.HP_BAR_BORDER
     t = config.SCREEN_H - config.HUD_MARGIN
     b = t - size
     fill = config.COLOR_HP_LOW if player.hp == 1 else config.COLOR_HP_FILL
+    icons = {k: sprite_image(p) for k, p in config.HP_ICON.items()}
     for i in range(player.max_hp):
         l = config.HUD_MARGIN + i * (size + config.HP_CELL_GAP)
+        icon = icons['full' if i < player.hp else 'empty']
+        if icon is not None:
+            icon.draw(l + size / 2, b + size / 2, size, size)
+            continue
         draw_rectangle(l - edge, b - edge, l + size + edge, t + edge, *config.COLOR_HUD_FRAME, filled=True)
         color = fill if i < player.hp else config.COLOR_HP_BACK
         draw_rectangle(l, b, l + size, t, *color, filled=True)

@@ -4,6 +4,7 @@ import random
 import config
 import game_framework
 import game_world
+from objects.sprite import sprite_image
 from systems import camera
 
 
@@ -32,7 +33,11 @@ class ItemPickup:
         color = config.COLOR_ITEM.get(self.kind, config.COLOR_ITEM['rare_ore'])
         camera.draw_rect(l - g, b - g, r + g, t + g, *config.COLOR_ITEM_GLOW)
         cx, cy = (l + r) / 2, (b + t) / 2
-        if self.kind == 'map_stone':
+        image = sprite_image(config.ITEM_IMAGE[self.kind]) if self.kind in config.ITEM_IMAGE else None
+        if image is not None:
+            sx, sy = camera.to_screen(cx, cy)
+            image.draw(round(sx), round(sy))
+        elif self.kind == 'map_stone':
             # 납작한 돌판 + 가운데 지도 줄
             camera.draw_rect(l, b + 4, r, t - 4, *color, filled=True)
             camera.draw_rect(l + 5, cy - 2, r - 5, cy + 2, *config.COLOR_ITEM_GLOW, filled=True)

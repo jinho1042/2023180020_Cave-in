@@ -5,6 +5,7 @@ import config
 import game_framework
 import game_world
 from objects import effect
+from objects.sprite import sprite_image
 from systems import camera, economy, engravings, sound, terrain
 
 
@@ -83,6 +84,12 @@ class OrePiece:
         if self.value <= 0:
             return
         l, b, r, t = self.get_bb()
+        image = sprite_image(config.ORE_PIECE_IMAGE)
+        if image is not None:
+            sx, sy = camera.to_screen((l + r) / 2, (b + t) / 2)
+            size = max(self.size, image.w)
+            image.draw(round(sx), round(sy), size, size)
+            return
         # 어두운 테두리 + 밝은 가운데 (광석 덩어리와 같은 색)
         camera.draw_rect(l, b, r, t, *config.COLOR_ORE_CHUNK, filled=True)
         inset = self.size / 4

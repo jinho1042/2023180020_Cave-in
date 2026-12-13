@@ -5,6 +5,7 @@ from pico2d import *
 import config
 import game_framework
 from modes import play_mode
+from objects.sprite import sprite_image
 from systems import save, sound
 
 # 타이틀 (13.7): 이어하기 / 새 게임(덮어쓰기 확인) / 조작법 / 종료. DEBUG면 '디버그 이어하기' 추가
@@ -162,6 +163,9 @@ def draw():
     elif view == 'confirm':
         draw_confirm(text_font, ['저장된 게임을 덮어씁니다.', '새 게임을 시작할까요?'], confirm_yes)
     else:
+        bg = sprite_image(config.TITLE_BG)
+        if bg is not None:
+            bg.draw(config.SCREEN_W / 2, config.SCREEN_H / 2, config.SCREEN_W, config.SCREEN_H)
         if title_font:
             title_font.draw(config.SCREEN_W / 2 - 180, config.SCREEN_H - 160, 'AVENGER', config.COLOR_TEXT)
         draw_menu(text_font, [label for label, _ in items], selected, [enabled(a) for _, a in items])

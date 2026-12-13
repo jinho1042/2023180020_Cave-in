@@ -11,6 +11,7 @@ class TrainingStatue(EnemyBase):
     # R1 패링 연습 석상 (9.5): 진행을 막지 않는 선택 요소. objects의 ["statue", x, y, id], (x, y) = 아래쪽 중심
     # 플레이어가 near_range 안에 있으면 interval마다 흰 내려치기 (피해 0). hits_to_break번 패링하면 부서지며 광석 (영구)
     # 적 목록에 넣어 combat의 패링 판정을 그대로 쓴다. 움직이지 않고, 몸 접촉 피해·곡괭이 피해가 없다
+    sprite_key = 'statue'   # 한 장 그림 (config.ENEMY_SPRITES, 최소판 빠른 에셋)
     kind = 'statue'   # 패링 숨 0 (8.4)
 
     def __init__(self, room_id, x, y, statue_id, player, platforms, state):

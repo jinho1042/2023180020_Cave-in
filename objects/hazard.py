@@ -3,7 +3,8 @@ import game_framework
 import game_world
 from objects import effect, pickup, projectile
 from objects.enemy_base import DEAD, IDLE, EnemyBase
-from systems import camera, sound
+from objects.sprite import sprite_image
+from systems import camera, sound, tiles
 
 
 class Hazard:
@@ -34,7 +35,11 @@ class Hazard:
 
     def draw(self):
         l, b, r, t = self.get_bb()
-        if self.hazard_type == 'spike':
+        image = sprite_image(config.HAZARD_IMAGE[self.hazard_type]) if self.hazard_type in config.HAZARD_IMAGE else None
+        if image is not None:
+            # 그림 높이를 영역 높이에 맞춰 늘리고 왼쪽 끝부터 가로로 이어 붙인다 (높이 24 = TILE_SCALE배)
+            tiles.fill(image, l, b, r, t, scale=self.h / image.h, from_left=True)
+        elif self.hazard_type == 'spike':
             # 밑변 SPIKE_W짜리 삼각형을 가로로 늘어놓는다. 삼각형은 SPIKE_STEP 두께의 가로줄을 쌓아 그린다
             count = max(1, int(self.w // config.SPIKE_W))
             spike_w = self.w / count
@@ -162,6 +167,14 @@ class ThornVine(Hazard):
     def draw(self):
         spec = config.THORN_VINE
         l, b, r, t = self.left, self.bottom, self.right, self.top
+        image = sprite_image(config.THORN_VINE_IMAGE)
+        if image is not None:
+            # 그림 (docs/프롬프트_범용AI.md 4.1): 벽 가운데에 맞춰 위에서부터 세로 반복. 가시는 그림이 양옆으로 내민다
+            m = max(0, (image.w * config.TILE_SCALE - self.w) / 2)
+            tiles.fill(image, l - m, b, r + m, t, from_left=True)
+            if game_world.show_hitbox:
+                camera.draw_rect(*self.get_bb(), *config.COLOR_DEBUG_ATTACK)
+            return
         camera.draw_rect(l, b, r, t, *config.COLOR_THORN_VINE, filled=True)
         # 양옆 면에 엇갈린 가시 (바깥으로 spike px)
         half = spec['spike'] / 2
@@ -247,7 +260,15 @@ class BoltTrap(Hazard):
 
     def draw(self):
         l, b, r, t = self.get_bb()
-        camera.draw_rect(l, b, r, t, *config.COLOR_BOLT_TRAP, filled=True)
+        image = sprite_image(config.BOLT_TRAP_IMAGE)
+        if image is None:
+            camera.draw_rect(l, b, r, t, *config.COLOR_BOLT_TRAP, filled=True)
+        else:
+            # 몸 높이에 맞춰 줄이고 가운데. 쏘는 쪽이 왼쪽이면 뒤집는다
+            h = t - b
+            w = image.w * h / image.h
+            sx, sy = camera.to_screen((l + r) / 2, (b + t) / 2)
+            image.composite_draw(0, '' if self.dir_x > 0 else 'h', round(sx), round(sy), round(w), round(h))
         # 활: 쏘는 쪽 면에 세로 막대, 예고 중이면 흰색으로 깜빡인다
         bow_w = max(4, self.w / 4)
         color = config.COLOR_BOLT_TRAP_BOW

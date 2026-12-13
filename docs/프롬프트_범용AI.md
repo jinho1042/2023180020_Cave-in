@@ -59,13 +59,16 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 
 | 상태 | 장 | 완료 | 비고 |
 |---|---|---|---|
-| 🔶 진행 중 | 1. 구역 배경 | 16 / 28 | R0 광산·R1 회랑·R2 이끼 동굴·R6 왕의 묘실 완료 (최종 보스방 때문에 R6을 먼저 함). 다음: B3 R3 수정 광맥 |
-| 🔶 진행 중 | 2. 구역 타일 | 3 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 R6 묘실 완료 (최종 보스방 때문에 T4를 먼저 함). 다음: T1 타일 R0·R1 |
-| 🔶 진행 중 | 3. 환경 · 숨 | 5 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함 |
-| 🔶 진행 중 | 4. 기믹 | 1 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함 |
+| ✅ | 1. 구역 배경 | 28 / 28 | 7구역 모두 완료 (최종 보스방 때문에 R6을 먼저 함) |
+| ✅ | 2. 구역 타일 | 21 / 21 | 타일 그리기 코드(`systems/tiles.py`)와 7구역 모두 완료 (R6을 최종 보스방 때문에 먼저 함) |
+| ✅ | 3. 환경 · 숨 | 12 / 12 (+ 안전지대 `safe_moss` `safe_glow`) | 최종 보스방용으로 `water` `water_top` `spring`(숨샘, 새로 추가) 먼저 함. `seat`(+`seat_lit`) `tablet`은 사용자 요청으로 먼저 함. NPC 소품까지 완료 |
+| 🔶 진행 중 | 4. 기믹 | 12 / 16 | 최종 보스방용으로 `lever_gate`(아레나 문 겸용) 먼저 함. G1 부서지는 벽·G2 부서지는 것·G3 문 완료 (브랜치 `feat/bg-art-gimmick`). 다음: G4 스위치 · 상자 |
 | ⬜ | 5. 아이템 | 0 / 7 | |
 | ⬜ | 6. 아이콘 | 0 / 34 | |
 | ⬜ | 7. UI 화면 | 0 / 3 | |
+
+> **2026-12-13 최소판 빠른 에셋 (사용자 요청 '첫 라운드 에셋을 어색해도 최대한 빠르게', 브랜치 `feat/min-quick-assets`)**: 아래 표의 순서와 별개로 최소판(R0~R2)에 보이는 것만 한 장씩 뽑아 넣었다 (pixen 1회, 다시 뽑기 없음). 표의 ⬜는 그대로 두고, 제대로 만들 때 덮어쓴다.
+> `gimmick/bolt_trap.png` · `item/` `ore` `rare_ore` `engraving` `map_stone` · `icon/` `hp_full` `hp_empty` · 룬 `rune_breath` `rune_burrow` `rune_brace` · 각인 12개(`parry_breath` `third_strike` `wind_step` `sharp_counter` `thorn_shell` `counter_wave` `breath_echo` `compass` `ore_magnet` `deep_lung` `long_handle` `stone_skin`) · `ui/title_bg.png`. 최소판에 안 나오는 `lever` `crystal_switch` `chest`, 핵·숫돌, 지도 아이콘, 엔딩(T20 전)은 안 함. 알려진 문제: 룬 아이콘 3개의 배경판이 제각각, `rune_brace`는 풀 덮인 흙 블록, 나침반 아이콘에 빨간 선
 
 **묶음 (세션 단위)**
 
@@ -74,21 +77,21 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ✅ | B0. R0 광산 배경 | `bg/mine/` back · far · near_top · near_bottom |
 | ✅ | B1. R1 잊힌 회랑 배경 | `bg/corridor/` 4장 |
 | ✅ | B2. R2 이끼 동굴 배경 | `bg/moss/` 4장 |
-| ⬜ | B3. R3 수정 광맥 배경 | `bg/crystal/` 4장 |
-| ⬜ | B4. R4 침수 신전 배경 | `bg/temple/` 4장 |
-| ⬜ | B5. R5 그림자 둥지 배경 | `bg/nest/` 4장 |
+| ✅ | B3. R3 수정 광맥 배경 | `bg/crystal/` 4장 |
+| ✅ | B4. R4 침수 신전 배경 | `bg/temple/` 4장 |
+| ✅ | B5. R5 그림자 둥지 배경 | `bg/nest/` 4장 |
 | ✅ | B6. R6 왕의 묘실 배경 | `bg/tomb/` 4장 |
 | ✅ | X1. 최종 보스방 기믹 (사용자 요청) | `lever_gate`(+눕힌 `lever_gate_h`) `water` `water_top` `spring` + 그리기 코드 |
-| ⬜ | T1. 타일 R0·R1 (그리기 코드는 T4 때 만듦) | `tile/mine/` `tile/corridor/` 각 3장 |
-| ⬜ | T2. 타일 R2·R3 | `tile/moss/` `tile/crystal/` 각 3장 |
-| ⬜ | T3. 타일 R4·R5 | `tile/temple/` `tile/nest/` 각 3장 |
+| ✅ | T1. 타일 R0·R1 (그리기 코드는 T4 때 만듦) | `tile/mine/` `tile/corridor/` 각 3장 |
+| ✅ | T2. 타일 R2·R3 | `tile/moss/` `tile/crystal/` 각 3장 |
+| ✅ | T3. 타일 R4·R5 | `tile/temple/` `tile/nest/` 각 3장 |
 | ✅ | T4. 타일 R6 + 타일 그리기 코드 | `tile/tomb/` 3장 |
-| 🔶 | E1. 숨 · 물 | ~~`seat`~~ `air_vent` `air_vent_moss` ~~`water` `water_top`~~ (보스방 묶음·사용자 요청으로 끝냄) |
-| 🔶 | E2. 위험 · 석판 | `spike` `acid` ~~`tablet`~~ (사용자 요청으로 끝냄) |
-| ⬜ | E3. NPC 소품 | `carver_altar` `camp` `forge` |
-| ⬜ | G1. 부서지는 벽 | `crack_wall` `soil_wall` `hard_soil_wall` `ore_vein_wall` |
-| ⬜ | G2. 부서지는 것 (나머지) | `ore_chunk` `break_floor` `air_crystal` `thorn_vine_wall` |
-| 🔶 | G3. 문 | ~~`lever_gate`~~ (보스방 묶음에서 끝냄) `one_way` `shadow_curtain` `seal_door` |
+| ✅ | E1. 숨 · 물 | `seat` `air_vent` `air_vent_moss` `water` `water_top` (`seat` `water` `water_top`은 보스방 묶음·사용자 요청으로 먼저 끝냄) |
+| ✅ | E2. 위험 · 석판 | `spike` `acid` `tablet` (`tablet`은 사용자 요청으로 먼저 끝냄) |
+| ✅ | E3. NPC 소품 | `carver_altar` `camp` `forge` |
+| ✅ | G1. 부서지는 벽 | `crack_wall` `soil_wall` `hard_soil_wall` `ore_vein_wall` |
+| ✅ | G2. 부서지는 것 (나머지) | `ore_chunk` `break_floor` `air_crystal` `thorn_vine_wall` |
+| ✅ | G3. 문 | ~~`lever_gate`~~ (보스방 묶음에서 끝냄) `one_way` `shadow_curtain` `seal_door` |
 | ⬜ | G4. 스위치 · 상자 | `lever` `crystal_switch` `bolt_trap` `chest` |
 | ⬜ | I1. 광석 · 숫돌 | `ore` `rare_ore` `engraving` `whetstone` |
 | ⬜ | I2. 핵 | `core_crystal` `core_temple` `core_nest` |
@@ -193,9 +196,18 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | ✅ | R2 이끼 동굴 | `far` | `4b1655ee-d253-4e9d-affa-b55ad531d586` (거대 버섯·석순). 투명 띠 대신 천장·바닥·옅은 동굴 벽까지 꽉 찬 장면으로 나옴 → `--max-bright 45 --erase 0,0,14,128 498,0,14,128 0,0,512,12 350,12,52,34 14,12,16,14 --crop-y 0,113 --keep-edge bottom --seamless --haze 12,17,11,0.8` (테두리·종유석 지우고 바닥 줄 위까지만) |
 | ✅ | R2 이끼 동굴 | `near_top` | `279958ec-3f6b-421d-a25c-3d7c0cdac907` (매달린 뿌리·덩굴·거꾸로 난 버섯). `--keep-edge top --seamless --dim 0.5 --desat 0.4`. 원본이 아래 끝(y≈120)까지 내려와 세로 256으로 둠 |
 | ✅ | R2 이끼 동굴 | `near_bottom` | `ddff2c2f-8463-47ac-a690-73b0e2eaae39` (이끼 바위·버섯·고사리·뿌리 그루터기, 시트처럼 여러 줄). `--keep-edge bottom --seamless --dim 0.6 --desat 0.85`로 아래 줄만 남음 |
-| ⬜ | R3 수정 광맥 | 4장 | |
-| ⬜ | R4 침수 신전 | 4장 | |
-| ⬜ | R5 그림자 둥지 | 4장 | |
+| ✅ | R3 수정 광맥 | `back` | `f2afda47-eedf-447d-9edb-7f07a686019f` (벽: 수정 기둥·매달린 수정·수정에 먹힌 책장·책상·창, 아래에 돌바닥 줄). 프롬프트에 R2의 `No ledges, no shelves across the wall, no platforms, no horizontal lines` 넣음. 원본이 연보라·회색이라 `--dim 0.45 --haze 30,16,48,0.3`으로 보랏빛을 살림 (밝기 31, 평균색 24,17,31). desat을 넣으면 게임에서 청회색으로 보였음 |
+| ✅ | R3 수정 광맥 | `far` | `4caefdf9-d0d6-4709-8e1c-2ce35f927cdf` (바닥에서 솟은 수정 첨탑·기운 수정·돌무더기, 위에 매달린 수정은 `--keep-edge bottom`으로 사라짐). `--keep-edge bottom --seamless --haze 16,12,20,0.75`. 1차 `0e30cec8…`는 열주·천장이 위 가장자리까지 꽉 차 버림, 2차 `ecd9f7a2…`는 어두운 동굴 벽이 꽉 찬 장면이라 버림 → `far`도 `near_bottom`처럼 **"rising up from the bottom edge … Every object rests directly on the bottom edge"** 문구로 쓰니 됨 |
+| ✅ | R3 수정 광맥 | `near_top` | `fe24d13d-2cc8-4714-b502-ee73f18c03d4` (돌 천장 띠·회백색 종유석, 아래에 바닥 줄·오른쪽 끝에 벽이 딸려 옴). 오른쪽 벽을 `--erase`로 지우면 천장 띠에 구멍이 나서 **원본을 x 0~478로 미리 자른 뒤** `--crop-y 0,82 --keep-edge top --seamless --dim 0.45 --desat 0.3 --haze 30,20,42,0.35` (세로 164, 가로 1912) |
+| ✅ | R3 수정 광맥 | `near_bottom` | `5c88dd46-8503-4fb4-852d-d9e8ae74f6a8` (돌무더기·책 더미·큰 수정 무리·책상·책장, 위에 떠 있는 수정 꽃은 `--keep-edge bottom`으로 사라짐). `--keep-edge bottom --seamless --dim 0.35 --desat 0.5` (밝기 24) |
+| ✅ | R4 침수 신전 | `back` | `be5fe188-c39d-4188-aa7f-1c571a03b944` (벽: 청록 돌기둥·물결·물고기 부조·벽감의 여신상·늘어진 수초, 아래에 돌바닥 줄). R2의 `No ledges, no shelves across the wall, no platforms, no horizontal lines` 넣음. `--dim 0.45 --desat 0.2 --haze 12,32,34,0.3` (밝기 30). 한 번에 됨 |
+| ✅ | R4 침수 신전 | `far` | `8b9d3a21-5eb8-406a-ac9d-31d022fe3f54` (R3처럼 '바닥에서 솟은' 문구: 부러진 기둥·작은 사당 지붕 2개·수초 줄기, 뒤에 옅은 회색 아치 띠·아래에 벽돌 바닥 띠·위에 매달린 수초가 딸려 옴). 회색 아치는 `--max-bright`로는 기둥 밝은 칸(≈25~58)과 안 갈려서 **무채색 칸(최댓값 ≥28, 채널 차 ≤8)을 미리 지운 뒤** `--erase 466,0,30,18 496,0,16,99 245,0,104,99 --crop-y 0,99 --keep-edge bottom --seamless --haze 9,20,21,0.78` (세로 198). 245,0,104,99는 '기운 거대 석상'이 엎드려 기는 사람처럼 보여 지운 것 |
+| ✅ | R4 침수 신전 | `near_top` | `b29cd73c-8788-4631-a481-42369a41c253` (돌 천장 띠·종유석·수초·뿌리 줄기, 프롬프트에 `No walls, no pillars, no floor, no lamps` 넣음). `--keep-edge top --seamless --dim 0.5 --desat 0.4 --haze 10,24,26,0.4` (원본이 갈색 기운 검정이라 청록 haze, 밝기 17). 뿌리가 아래 끝까지 내려와 세로 256 |
+| ✅ | R4 침수 신전 | `near_bottom` | `fea5047d-f46d-4610-8a84-90e306d316f6` (돌무더기·기둥 그루터기·갈대, 낮게 깔림). `--crop-y 72,128 --keep-edge bottom --seamless --dim 0.4 --desat 0.5` (세로 112, 밝기 20). 1차 `2f7145f1…`는 기둥·벽돌 벽이 띠 전체를 꽉 채워 버림 → 물건 수를 줄이고 `the upper half completely empty and transparent. No walls, no background` 넣으니 됨 |
+| ✅ | R5 그림자 둥지 | `back` | `746e74d2-25e7-4aff-83ce-273148cfcdc4` (벽 전체에 크고 작은 검은 고치·그 사이로 얽힌 청회색 실·늘어진 실 가닥). `--dim 0.4 --desat 0.35 --haze 12,15,34,0.35` (밝기 26, 평균색 16,18,26). 실이 하늘색(숨 색)에 가까워 desat·haze로 낮춤. 1차 `76b5a577…`는 벽돌 선반이 가로로 지나가고 흰 뼈가 있어, 2차 `78ee3fc1…`는 계단식 벽돌 구조물이 발판처럼 보여 버림 → `Only rock, cocoons and silk, no bricks, no stone blocks, no stairs` 넣으니 됨 |
+| ✅ | R5 그림자 둥지 | `far` | `319a73f2-5462-49a6-b86b-d477b3ab46fc` (R3처럼 '바닥에서 솟은' 문구 + `the upper part completely empty and transparent. No walls, no background`: 고치 더미·실 감긴 부러진 기둥·실 첨탑·실 천막). 양 끝에서 잘린 고치 더미·천막이 이음새에서 맞지 않아 `--erase 0,0,41,128 474,0,38,128 --keep-edge bottom --seamless --haze 11,12,19,0.75` (back 평균색보다 어둡게). 한 번에 됨 |
+| ✅ | R5 그림자 둥지 | `near_top` | `733c0080-b660-41e8-a804-149213d1622c` (바위 천장 띠·처진 실 휘장·실에 매달린 고치). `--crop-y 0,112 --keep-edge top --seamless --dim 0.5 --desat 0.4 --haze 10,12,24,0.3` (세로 224, 밝기 14). 한 번에 됨 |
+| ✅ | R5 그림자 둥지 | `near_bottom` | `3c14a820-83f9-429a-b45d-76306243f043` (실 덮인 바위 더미·실 감긴 기둥·고치, 아래 바닥 띠로 모두 이어짐). 원본이 초록빛이라 `--keep-edge bottom --seamless --dim 0.4 --desat 0.85 --haze 10,12,24,0.3` (밝기 24). 1차 `34fa51e4…`는 작은 고치 더미가 웅크린 사람처럼 보여, 3차 `081b8690…`는 휘장 덩어리가 허공에 떠서 버림 |
 | ✅ | R6 왕의 묘실 | `back` | `5c6c3372-1d1f-4c92-80ff-1fc1ff5acdff` (벽: 왕 부조·기둥·늘어진 깃발·석관 벽감, 비스듬한 빛줄기). 원본이 회갈색 쪽이라 `--dim 0.42 --desat 0.1 --haze 34,24,10,0.25`로 황토빛을 살림 (밝기 28, 평균색 28,21,13). 가로 처마 줄이 하나 있지만 어두워서 발판처럼 안 보임 |
 | ✅ | R6 왕의 묘실 | `far` | `3101529c-1e7d-4aa0-871b-7126e5a0f306` (오벨리스크·왕 좌상·열주·작은 신전, 아래에 계단 있는 바닥 띠). 작은 항아리 3개가 사람처럼 보여 `--erase 175,86,24,15 350,86,16,15 395,86,28,15`, 바닥 띠 위까지 `--crop-y 0,101 --keep-edge bottom --seamless --haze 16,12,7,0.8` (세로 202) |
 | ✅ | R6 왕의 묘실 | `near_top` | `8f4b4b01-5697-43f7-8fb8-7269157f440f` (천장 띠·찢긴 깃발·사슬·종유석). 흰 네모 선 `--max-bright 243`, 바닥까지 내려온 기둥 2개·올가미 묶음·고리 달린 밧줄 `--erase 172,13,34,115 476,13,36,115 252,13,60,95 196,13,34,95`, `--crop-y 0,108 --keep-edge top --seamless --dim 0.5 --desat 0.4`. 1차 `7f238530…`는 벽·기둥이 아래까지 꽉 차고 흰 거미줄·밝은 등불이 있어 버림 → 프롬프트에 `No walls, no pillars, no lamps, no cobwebs` 추가 |
@@ -206,6 +218,10 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 - R0 `back`은 가로로 같은 칸이 반복되는 벽이라 좀 단조롭다. 화면 고정이라 움직여도 그대로다.
 - R1 `near_top`·`near_bottom`도 좌우 반전으로 이었다. R1 `far`는 세로 102px로 낮고 기둥이 비슷하게 반복된다.
 - R2 `near_top`은 좌우 반전으로 이었고 세로 256 전부를 써서 화면 위쪽 1/3을 덮는다 (어둡게 해 둠). R2 `far`는 왼쪽 큰 버섯 갓이 원본 왼쪽 끝에서 잘려 이음새 근처에 세로로 곧은 면이 있다.
+- R3 `near_top`은 좌우 반전으로 이었다 (1912px마다 대칭). R3 `back`의 매달린 수정·책장이 가로로 비슷하게 반복된다. `near_bottom` 책장 위의 회백색 얼룩(원본의 수정 조각)은 어둡게 해 눈에 띄지 않는다.
+- 게임 화면 확인: 안전지대가 있는 방(R3_01 등)은 초록 빛이 덮여 배경이 밝고 푸르게 보인다. 구역 색은 안전지대가 없는 방(R3_02)에서 본다.
+- R4 `near_top`·`near_bottom`은 좌우 반전으로 이었다. `near_bottom`은 낮은 돌무더기·그루터기가 비슷하게 반복되지만 대부분 발판에 가려진다. `far`는 석상을 지워 기둥 2개·사당 2개·갈대만 남아 조금 단출하다.
+- R5 `near_top`·`near_bottom`은 좌우 반전으로 이었다. `near_bottom` 기둥 사이에 가로 실이 걸려 있지만 어둡고 대부분 발판에 가려진다. `back`의 실 줄이 조금 촘촘해 화면이 바쁘게 보일 수 있다 (밝기는 26으로 낮음).
 - R6 `near_top`·`near_bottom`은 좌우 반전으로 이었다. R6 `far`의 열주 들보가 화면 가운데쯤 가로로 있지만 haze로 어두워 발판처럼 보이진 않는다. `near_bottom`의 네모난 기둥 그루터기는 대부분 바닥 발판에 가려진다.
 - Pixen 투명 띠는 **위아래 두 줄로 나뉜 그림**이 자주 나온다 (R1 `far`·`near_top`). 다시 뽑기 전에 `--crop-y`로 한 줄만 쓸 수 있는지 본다. **뒤가 꽉 찬 장면**(R2 `far`)이면 `--max-bright`.
 
@@ -231,18 +247,24 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 
 | 구역 | 몸통 재료 (`solid`) | 윗면 장식 (`solid_top`) | 발판 재료 (`oneway`) | 상태 |
 |---|---|---|---|---|
-| R0 광산 | `dark packed brown earth and rock` | `packed dirt and small pebbles` | `wooden plank with iron nails` | ⬜ ⬜ ⬜ |
-| R1 잊힌 회랑 | `dark blue-gray stone bricks` | `worn flagstone edge` | `broken stone ledge` | ⬜ ⬜ ⬜ |
-| R2 이끼 동굴 | `dark damp green-gray rock` | `a thin layer of green moss` | `a giant mushroom cap shelf` | ⬜ ⬜ ⬜ |
-| R3 수정 광맥 | `dark violet-gray rock` | `small violet crystal sprouts` | `a flat crystal slab` | ⬜ ⬜ ⬜ |
-| R4 침수 신전 | `dark carved teal stone` | `wet stone with a thin waterline` | `a carved temple ledge` | ⬜ ⬜ ⬜ |
-| R5 그림자 둥지 | `dark navy rock` | `sticky black silk strands` | `a taut bundle of silk threads` | ⬜ ⬜ ⬜ |
+| R0 광산 | `dark packed brown earth and rock` | `packed dirt and small pebbles` | `wooden plank with iron nails` | ✅ ✅ ✅ |
+| R1 잊힌 회랑 | `dark blue-gray stone bricks` | `worn flagstone edge` | `broken stone ledge` | ✅ ✅ ✅ |
+| R2 이끼 동굴 | `dark damp green-gray rock` | `a thin layer of green moss` | ~~`a giant mushroom cap shelf`~~ 윗면 띠를 잘라 씀 | ✅ ✅ ✅ |
+| R3 수정 광맥 | `dark violet-gray rock` | `small violet crystal sprouts` | ~~`a flat crystal slab`~~ 윗면 띠를 잘라 씀 | ✅ ✅ ✅ |
+| R4 침수 신전 | `dark carved teal stone` | `wet stone with a thin waterline` | ~~`a carved temple ledge`~~ 윗면 띠를 잘라 씀 | ✅ ✅ ✅ |
+| R5 그림자 둥지 | `dark navy rock` | `sticky black silk strands` | `a taut bundle of silk threads` | ✅ ✅ ✅ |
 | R6 왕의 묘실 | `dark golden-ochre stone blocks` | `a carved golden trim` | `a gilded stone beam` | ✅ ✅ ✅ |
 
 (상태 칸 순서: `solid` `solid_top` `oneway`)
 
 | 구역 | PixelLab job / 처리 |
 |---|---|
+| R0 광산 | 타일셋 `bb9eace5-62d3-4fae-89b7-afb0e3ec386c` (몸통 문구에 `, muted, low saturation`) → R6 방법으로 `solid`·`solid_top`. 몸통이 어두워(밝기 41, back 26) RGB ×1.3, 윗면 흙 띠(y 0~9)는 광석 금색에 가까워 HLS 밝기 ×0.75·채도 ×0.65. `oneway` = pixen `3cf6e247-b83b-4e4f-abbc-a2a4a7043fc2` (판자 두 장이 나옴) → 위 판자 한 장 x 1~30, y 1~12만 잘라 **30×12** (양 끝 보라 못 자국이 30px마다 판자 이음매처럼 보임), 밝기 ×0.8·채도 ×1.15 (그대로면 분홍빛 회색이라 떠 보임) |
+| R1 잊힌 회랑 | 타일셋 `d532a883-185c-462d-ba64-efec2515dc80` (몸통 문구에 `, muted, low saturation`) → R6 방법으로 `solid`·`solid_top`, 색 보정 없음 (몸통 밝기 63, back 27). `oneway`는 pixen `22fe2504…`가 둥근 돌덩이 하나라 반복하면 끊겨 버리고, **`solid_top`의 위 13줄(판석 띠 + 아래 어두운 그림자 줄)을 잘라 32×13**으로 씀 (타일셋에서 나와 좌우로 이어짐) |
+| R2 이끼 동굴 | 타일셋 `2cdf9909-5c8d-4e04-8b07-32acb4e2977d` (몸통 문구에 `, muted, low saturation`) → R6 방법으로 `solid`·`solid_top` (몸통 밝기 61, back 26). 윗면 이끼가 형광 연두(103,177,27)라 `solid_top` 위 12줄만 HLS 밝기 ×0.75·채도 ×0.6 (안전지대 초록과도 덜 겹침). `oneway`는 pixen `abe21e15…`(회색 알약 모양, 끝이 둥글어 안 이어짐)·`e59e125e…`(버섯 갓 일부를 크게 그림) 둘 다 못 써서 R1처럼 **`solid_top` 위 13줄(이끼 띠 + 어두운 그림자 줄)을 잘라 32×13** |
+| R3 수정 광맥 | 타일셋 `627dcaaa-4694-4a8f-9e94-012b41cc1c9e` (몸통 문구에 `, muted, low saturation`) → R6 방법으로 `solid`·`solid_top`. 윗면에 수정 싹은 안 나오고 보라 돌 테두리로 나옴 (그대로 씀). 몸통(밝기 63)이 배경의 회보라 수정 기둥과 섞여 보여 `solid` 전체와 `solid_top` 13줄 아래를 RGB ×1.2. `oneway`는 pixen `77235aa2…`가 4px 두께 줄이라 너무 얇아 **`solid_top` 위 13줄을 잘라 32×13** (밝히기 전) |
+| R4 침수 신전 | 타일셋 `d40a38b8-e7cd-4f4f-a90b-0d30240fa819` (몸통 문구에 `, muted, low saturation`) → R6 방법으로 `solid`·`solid_top`, 색 보정 없음 (몸통 밝기 73, back 30). 윗면은 밝은 청록 판석 테두리로 나옴. `oneway`는 pixen `8ed0bce5…`가 양 끝이 둥근 선반 + 밑에 갈색 벽돌이라 안 이어져 **`solid_top` 위 13줄을 잘라 32×13** |
+| R5 그림자 둥지 | 타일셋 `40c141f9-cd60-45b3-b609-eed525a129eb` (몸통 문구에 `, muted, low saturation`) → R6 방법으로 `solid`·`solid_top`. 윗면에 실은 안 나오고 짙은 남색 돌 테두리로 나옴 (그대로 씀). 몸통이 어두워(밝기 49, back 26) 둘 다 RGB ×1.25 (→ 61). `oneway` = pixen `a76ec5d6-b504-47f7-a169-1ea02dfe6347` (`thin horizontal taut bundle of thick dark gray-navy silk threads ... seamless tileable left and right`) → 6px 꼰 실 한 가닥 (y 13~18, 좌우로 이어짐). 다른 구역 발판만큼 두껍게 하려고 **가닥 두 줄을 쌓아 32×12** (아래 줄은 16px 밀고 밝기 ×0.8) |
 | R6 왕의 묘실 | 타일셋 `26c40b9c-917e-4d0e-bf2b-efc5bb9babe0` (base tile `0a76ddf0-fabc-4ce3-8125-f24082b0aa3f`, 몸통 문구에 `, muted, low saturation` 덧붙임) → 위 방법으로 `solid`·`solid_top`. `oneway` = pixen `f5f0d622-679b-45d4-b943-88b30a0b53f9` (`horizontal gilded stone beam ... seamless tileable left and right`), y 11~22만 잘라 32×11. 게임에서 몸통 밝기 ≈75로 배경(28)보다 확실히 밝고, 벽돌 크기가 배경과 맞음 |
 
 ---
@@ -256,17 +278,17 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 | ✅ | `seat.png` · `seat_lit.png` | 34×27 (화면 68×54) | 안전지대 앉는 자리 (TILE_SCALE배, `config.SEAT_IMAGE`). pixen 48×32 job `d491d9c3-70d0-4312-92a2-5f9a9d8a2525` (direction south, `single isolated object on transparent background ... perfectly flat orthographic front view, no perspective, no angle, symmetrical. A low wide gray stone bench ... small upright rectangular stone backrest slab standing straight in the center ... One simple upright vertical rune glyph carved straight in the center of the backrest, glowing faint pale green. Nothing else, no ground, no walls.`). 비스듬한 3/4 구도로 나온 앞 판(`65b83b1e`)은 룬이 기울어 보여 바꿈. 흰빛에 가까운 룬을 꺼짐(66,100,76)/켜짐(165,250,185, 마지막으로 앉은 자리)으로 칠해 두 장 |
 | ✅ | `safe_moss.png` | 32×10 | 안전지대 바닥 이끼 띠 (TILE_SCALE배, 가로 반복, `config.SAFE_ZONE_IMAGE`). pixen 32×32 job `9757d224-b082-425a-893b-12c405f92a49` (`A seamless horizontal strip of thick soft green moss ... tiles left and right seamlessly`, lineless)의 y 16~25만 잘라 밝기 ×0.72·채도 ×0.7 |
 | ✅ | `safe_glow.png` | 64×32 | 안전지대 영역 전체에 늘려 그리는 초록 공기 빛. **직접 그림** (색 `COLOR_SAFE_ZONE`, 아래 알파 64 → 위 0, 좌우 끝 10px 흐림, 알파 6단계로 끊음) |
-| ⬜ | `air_vent.png` | 32×32 × 3프레임 | `A small crack in the rock wall with pale sky-blue air (RGB 120,200,240) seeping out.` → 3프레임 흔들림 (숨구멍) |
-| ⬜ | `air_vent_moss.png` | 32×32 × 3프레임 | 위와 같은 문장 + `surrounded by small clumps of green moss` (R2 이끼 숨구멍) |
+| ✅ | `air_vent.png` | 26×35 × 4칸 (화면 52×70) | 숨구멍 (TILE_SCALE배, `config.AIR_VENT_IMAGE`). pixen 48×48 job `99c2110f-52f4-45bc-90e4-99bddaa32fd0` (`Single isolated small irregular round rock outcrop on transparent background (not a square, no frame), dark gray-brown stone with a dark jagged crack hole in the middle. Soft puffy pale sky-blue air mist clouds (RGB 120,200,240) gently drifting up out of the crack hole.`, selective outline). 처음 문구(`A small crack in the rock wall ...`, `4547c134…`)는 네모난 벽돌 덩어리 + 번개 같은 공기라 버림. 공기 픽셀(파랑 ≥ 빨강+25)만 떼어 **스크립트로 4칸**: 0·1·2 = 바위 윗끝 위 공기를 위로 갈수록 좌우 ±2px 흔듦 (코드가 0,1,0,2 순서로 0.2초씩), 3 = 쿨다운 중 (공기를 지우고 바위 안쪽 빈칸은 틈 색 22,29,45로 메움). 바위 가운데 = 숨구멍 중심 (`rock_cy` 12). 그림이 있으면 예전 공기 점은 안 그림 |
+| ✅ | `air_vent_moss.png` | 35×33 × 4칸 | R2 이끼 숨구멍. pixen 48×48 job `a63d6c1f-aaaa-4cb2-975d-379730b08361` (위 문장에 `, surrounded by small clumps of soft green moss growing on the rock`). 공기가 거의 흰색(224,252,254)이라 밝기 순서대로 `air_vent`의 하늘색 5단계(75,124,149 ~ 187,233,253)로 다시 칠하고, 형광 연두 이끼는 R2 타일처럼 HLS 밝기 ×0.75·채도 ×0.6. 4칸 만드는 법은 위와 같음 (틈 색 18,16,40). 그림이 있으면 예전 이끼 덩이 원은 안 그림 |
 | ✅ | `water.png` | 32×32 | 반투명 청록(40,160,170, 알파 70) + 잔물결. 단순한 반복 무늬라 **직접 그림** (임시 스크립트, 2배로 그림). `BreathZone`의 물 (`config.WATER_TEXTURE`) |
 | ✅ | `water_top.png` | 32×8 | 밝은 청록(120,220,225) 수면 선 + 물결 마루. 직접 그림 |
 | ✅ | `spring.png` | 61×18 | 숨샘 수반 (B6 처치 뒤 나옴, 2배로 그림, 공기 줄은 코드). pixen `fe2dbd18-2e53-432e-94f2-dc73cc689b8f` 160×40 (`a low wide ancient royal spring basin of golden-ochre carved stone ... pale sky-blue air water`)이 기둥·벽까지 꽉 찬 장면으로 나와 오른쪽 수반만 잘라 냄 (x 76~146, y 17~35, 좌우 끝 지움), 금 테두리 밝기 ×0.85·채도 ×0.8 |
-| ⬜ | `spike.png` | 32×16 | `A seamless row of sharp dark stone spikes pointing up, tile left and right.` (32×32로 뽑아 자름) |
-| ⬜ | `acid.png` | 32×16 | `A seamless strip of bubbling murky yellow-green acid pool surface, tile left and right.` (32×32로 뽑아 자름) |
+| ✅ | `spike.png` | 32×12 (화면 높이 = 가시 영역 높이, 24면 TILE_SCALE배) | 가시 (`config.HAZARD_IMAGE`, 영역 높이에 맞춰 늘려 왼쪽 끝부터 가로 반복). pixen 32×32 job `82a126be-64f9-424e-99d6-45853c2524a6` (`A seamless horizontal row of short wide triangular dark gray stone spikes pointing straight up, solid chunky cone shapes with light edge on the left and shadow on the right, sitting on a flat bottom edge, tiles left and right seamlessly.`, single color outline). 첫 판(`5ac47111…`, `four sharp dark gray stone spikes ... thin rocky base strip`)은 가시가 가늘고 지저분해 버림. 가시 줄(y 15~24) + 받침 밝은 띠(25) + 받침 외곽선(30)만 남겨 12줄. 가시 몸통은 어두운 배경에서 보이게 ×1.3, 흰빛에 가까운 받침 띠는 ×0.72 |
+| ✅ | `acid.png` | 32×12 | 산성 (`config.HAZARD_IMAGE`, 가시와 같은 방식으로 그림). pixen 32×32 job `d2b2845b-bf20-4f93-9b00-6d8887b410b8` (`A seamless horizontal strip of bubbling murky yellow-green acid pool, a bright wavy surface line with small bubbles on top and darker murky liquid below ...`, lineless)이 위아래에 돌 띠가 낀 형광 노랑으로 나와 수면 선~액체(y 7~18)만 자르고, 밝기 순서대로 초록 6단계(34,50,22 ~ 180,212,108)로 다시 칠함 (흰 거품도 연두로). 지금 산성을 쓰는 방은 없음 |
 | ✅ | `tablet.png` | 28×40 (화면 56×80 = `TABLET_W×H`) | 석판·경고 석판 (TILE_SCALE배, `config.TABLET_IMAGE`). pixen 32×48 job `83d19715-2da5-4729-8bbc-4be634f4c13d` (`An ancient gray-blue stone tablet standing upright on a small base, rounded top, covered in carved rune symbols (unreadable glyphs, not letters) faintly glowing pale blue, slightly cracked with a chipped corner, front view.`), 여백 자름. 흰빛에 가까운 룬 빛(68픽셀)을 `COLOR_TABLET_RUNE` 쪽 하늘색(150,190,225 등)으로 바꿈 |
-| ⬜ | `carver_altar.png` | 128×96 | `A small hidden carving workshop corner: a stone workbench with chisels and rune stencils, faint pale-blue rune glow.` (숨은 새김터 소품) |
-| ⬜ | `camp.png` | 160×96 | `A small miners' camp: a backpack, a bedroll, an oil lantern and a pickaxe leaning on a rock.` (보름 캠프 소품) |
-| ⬜ | `forge.png` | 160×128 | `A small cave forge made of stacked stones, a glowing orange furnace mouth, an anvil, tongs.` (하르 대장간 소품) |
+| ✅ | `carver_altar.png` | 37×35 (화면 74×70) | 숨은 새김터 작업대 (TILE_SCALE배, `config.NPC_PROP`의 `oram`, 오람 왼쪽 110px). pixen 64×48 job `310f0f33-154f-48ce-87e7-cda2c3a73b01` (direction south, `Single isolated object on transparent background, perfectly flat orthographic front view, no perspective, no angle, no top surface visible ... A small carving workshop: a low flat rectangular gray-blue stone workbench seen straight from the front, two chisels and a small hammer lying on its top edge, two upright carved stone rune tablets standing behind it with faint pale-blue glowing rune glyphs ...`), 여백 자름. 첫 판(`e4253075…`, 0.2 공통 스타일 문구)은 아이소메트릭 구도라 버림 (이번 것도 살짝 비스듬하지만 읽힘). 흰빛에 가까운 룬 빛(31픽셀)을 석판 룬 하늘색(150,190,225 / 159,204,238)으로 바꿈 |
+| ✅ | `camp.png` | 68×30 (화면 136×60) | 보름 캠프 (TILE_SCALE배, `NPC_PROP`의 `borum`, 보름 왼쪽 150px. R0의 `borum_mine`에는 없음). pixen 80×48 job `022edc43-4c8b-43fb-ac00-752119242e10` (direction south, `... perfectly flat orthographic front view ... A small miners' camp set on the ground in a row: a rolled-up brown bedroll, a worn leather backpack, a small lit oil lantern with a warm dim glow standing on a flat rock, and a pickaxe leaning against the rock. ... no people.`), 여백 자름. 랜턴 불 흰 심(5픽셀)은 연노랑(240,214,140), 붉은 랜턴 테는 G를 R−76까지 올려 주황으로 |
+| ✅ | `forge.png` | 62×60 (화면 124×120) | 하르 대장간 (TILE_SCALE배, `NPC_PROP`의 `har`, 하르 오른쪽 80px — 하르가 화로 앞에 섬). pixen 80×64 job `eef7fff8-0a2b-4ff4-bb38-611fae1a3b6b` (direction south, `... perfectly flat orthographic front view ... A small cave forge: a squat furnace built of stacked rough gray stones with a short chimney, a glowing orange furnace mouth with dim embers, beside it a dark iron anvil on a wooden stump, a pair of tongs leaning on the stump. ... no people.`), 여백 자름. 화구 테두리 빨강(4.8%)을 G를 R−76까지 올려 주황으로 (붉은빛 0%) |
 
 > 포자 지대·탁한 공기·숨 게이트 빗금은 코드가 그린다 (만들지 않는다).
 
@@ -275,29 +297,30 @@ python tools/bg_layer.py <출력.png> <원본.png> [--dim 0.35] [--desat 0.3] [-
 ## 4. 기믹 — `assets/images/gimmick/`
 
 > 벽·문은 방마다 높이가 달라서 **세로로 이어 붙이는 텍스처**로 만든다. 표의 크기가 한 칸이다.
+> 부서지는 벽 4종(G1에서 정함)은 방의 벽이 40~48px 폭·최대 240px 높이이고 천장 균열(160×40)·광맥벽(100×120)도 있어서, **32×32 위아래·좌우 모두 이어지는 텍스처**를 타일처럼 `TILE_SCALE`배로 벽 왼쪽 위부터 채운다 (`config.BREAKABLE_TEXTURE`, `objects/breakable.py`의 `draw_texture`). pixen 32×32 (`no_background` 끔, view `side`, lineless), 문구는 `Seamless tileable square texture filling the whole canvas, flat front view of a wall surface, no perspective: ... tiles seamlessly top, bottom, left and right, no border`. 그림이 없으면 예전처럼 도형
 > 벽·문 프롬프트 끝에는 `Must tile seamlessly top and bottom.`을 붙인다. 모두 `no_background=true`.
 
 ### 4.1 부서지는 것 (12.6)
 
 | 상태 | 파일 | 크기 | 프롬프트 |
 |---|---|---|---|
-| ⬜ | `crack_wall.png` | 48×64 | `A section of stone wall with a large visible crack running through it, slightly different color from normal walls so it looks breakable.` (균열벽) |
-| ⬜ | `soil_wall.png` | 48×64 | `A section of soft crumbly brown earth wall with loose clods and pebbles.` (무른 흙벽, 굴착의 룬) |
-| ⬜ | `hard_soil_wall.png` | 48×64 | `A section of dense dark packed earth wall with embedded stones, tougher than soft earth.` (단단한 흙벽, 굴착 Lv3) |
-| ⬜ | `ore_vein_wall.png` | 48×64 | `A section of dark rock wall with diagonal streaks of glittering gold ore (RGB 240,190,90).` (광맥벽) |
-| ⬜ | `ore_chunk.png` | 64×48 | `A single lump of rock studded with gold ore nuggets (RGB 240,190,90), sitting on the ground.` (광석 덩어리) |
-| ⬜ | `break_floor.png` | 32×16 | `A seamless strip of cracked thin stone floor that looks like it could cave in, tile left and right.` (깨지는 바닥, 32×32로 뽑아 자름) |
-| ⬜ | `air_crystal.png` | 48×48 × 2프레임 | `A cluster of crystal with pale sky-blue air (RGB 120,200,240) trapped inside.` 1프레임 온전, 2프레임 깨짐 (결정 숨주머니) |
-| ⬜ | `thorn_vine_wall.png` | 32×64 | `A wall-hugging strip of thick thorny vines, dark green with brown thorns.` (가시 덩굴벽) |
+| ✅ | `crack_wall.png` | 32×32 (화면 64×64 반복) | 균열벽. pixen job `70be43b9-b9c4-466c-ba09-fcdf9b28b3f6` (`rough gray-brown stone blocks with one large jagged dark crack running vertically through the middle from top edge to bottom edge, small chips and fissures branching off the crack, muted low-saturation colors`), 첫 판 그대로. 일반 타일보다 밝은 회갈색(밝기 100)이라 부술 수 있는 벽으로 읽힘. 그림에 금이 있어서 코드 금(`draw_crack`)은 한 번 친 뒤부터 더하고, 바람 단서는 그대로 |
+| ✅ | `soil_wall.png` | 32×32 | 무른 흙벽. pixen job `e512ef39-40ba-4f0e-92e1-232d0423b9d2` (`a wall of soft loose crumbly brown soil, irregular scattered lumps and clods of dirt of different sizes with soft dark gaps between them, a few small gray pebbles, random organic placement with no stripes and no rows, muted low-saturation brown colors`), 붉은 기를 HLS 채도 ×0.75. 첫 판(`a08fe8b0…`)은 가로 줄무늬가 뚜렷하고 빨간 점이 섞여 버림 |
+| ✅ | `hard_soil_wall.png` | 32×32 | 단단한 흙벽. pixen job `098e5d02-63c9-48a5-8f44-1732e791f440` (`dense hard dark packed earth, compressed dark brown-gray clay with many embedded angular gray stones and rocks pressed into it, solid and tough looking, random placement, muted low-saturation dark colors`), 무른 흙벽과 같은 흙 계열로 보이게 R ×1.06·B ×0.9 (밝기 74, 무른 흙벽보다 어두움) |
+| ✅ | `ore_vein_wall.png` | 32×32 | 광맥벽. 희귀 광석 색(5장 `rare_ore` = 청록+금, 코드 `COLOR_ORE_VEIN_STREAK`)에 맞춰 금 대신 청록 결. pixen job `0dcf32c3-f4d7-47a3-a3f4-b00ec4179168` (`dark purple-gray rock wall with diagonal veins of glittering deep-teal crystal ore (RGB 120,230,210) running through it, small gold flecks (RGB 240,190,90) along the veins, faint sparkle, muted dark rock`). 청록 결(72,189,216)이 숨 하늘색에 가까워 파랑 우세 픽셀만 색상 −22° (→ 72,216,190), 흰 반짝임 2픽셀은 연한 금(240,214,140) |
+| ✅ | `ore_chunk.png` | 32×32 (화면 64×64 반복) | 광석 덩어리. 방마다 56×56·56×140·64×72로 크기가 달라서 G1 벽처럼 **이어지는 텍스처**로 채움 (`BREAKABLE_TEXTURE`). pixen job `93065603-0013-4bb6-9898-52673a4a6305` (G1 텍스처 문구 + `rough gray-brown rock studded with several shiny gold ore nuggets (RGB 240,190,90), nuggets embedded in the stone at random spots, muted low-saturation dark rock`), 첫 판. 진한 주황 그림자(181,93,0)는 금빛 갈색으로(G = R×0.62), 흰 반짝임 7픽셀은 연한 금(240,214,140). 남은 횟수 점 대신 친 뒤부터 코드 금(`draw_crack`)을 더함 — 어두운 틈과 섞여 잘 안 보이지만 칠 때마다 광석·효과가 나와서 둠 |
+| ✅ | `break_floor.png` | 32×12 (화면 높이 24) | 깨지는 바닥. 방의 바닥이 200·220×24라 32×12로 자르고 `BREAKABLE_TEXTURE`로 가로 반복. pixen job `791a7e19-877e-4227-9fed-42dafb53f912` 32×32 (`thin cracked gray-brown stone floor slab seen from the side, a light flat top edge, many jagged dark cracks and fissures running down through it, looks like it could cave in`), 첫 판의 위 12줄. 밝은 윗면 띠(190,183,166)는 ×0.86 |
+| ✅ | `air_crystal.png` | 40×56 × 1프레임 | 결정 숨주머니. 방의 크기(40×56) 그대로 뽑아 **1배**로 아래 가운데 맞춤 (`AIR_CRYSTAL_IMAGE`), 공기 방울은 코드가 위에 그림. 깨지면 바로 사라지고 공기 분출 효과가 나와서 '깨짐' 프레임은 뺌. pixen job `678c4211-f70d-4d77-b6e6-8556b0769472` (`A tall upright cluster of pale translucent crystal pillars with pale sky-blue air (RGB 120,200,240) trapped inside, sitting on the ground, flat side view, muted cave colors, no white`, selective outline), 첫 판. 흰빛 58픽셀은 (170,222,238)로, 밝은 하늘색은 HLS 밝기 0.45 위를 ×0.55 |
+| ✅ | `thorn_vine_wall.png` | 24×64 (화면 폭 48) | 가시 덩굴벽. 방의 벽이 24×496이라 가운데 24칸만 잘라 `TILE_SCALE`배로 벽 가운데에 맞춰 위에서부터 세로 반복 (`THORN_VINE_IMAGE`, 가시는 벽 양옆으로 12px씩 내밂). pixen job `a5ed77ed-b688-47ea-a3ae-e62a88b7ecf0` 32×64 (`A vertical strip of thick twisted dark green thorny vines climbing straight up the center of the canvas, sharp brown thorns sticking out to the left and right ... Must tile seamlessly top and bottom.`), 첫 판 그대로 |
 
 ### 4.2 문 · 스위치
 
 | 상태 | 파일 | 크기 | 프롬프트 |
 |---|---|---|---|
 | ✅ | `lever_gate.png` | 32×64 | 녹슨 철창 (막대 4개 + 가로 띠 2개 + 리벳). 레버문·아레나 문 겸용, **1배**로 그림(플레이어와 같은 픽셀 크기), 문 왼쪽 위부터 반복. 가로 문(구덩이 뚜껑)은 90° 돌린 `lever_gate_h.png`. pixen `cd6dc40a…`는 돌 테두리·풀이 붙은 문 한 짝이라 세로로 안 이어져서 **직접 그림** |
-| ⬜ | `one_way.png` | 48×64 | `A section of a thick wooden plank door reinforced with iron bands, with a heavy bolt on one side only.` (한쪽 문 · 숏컷) |
-| ⬜ | `shadow_curtain.png` | 48×64 × 3프레임 | `A section of a curtain of drifting black shadow mist.` → 3프레임 느린 일렁임 (그림자 장막) |
-| ⬜ | `seal_door.png` | 192×256 | `A massive sealed ancient royal gate of golden-ochre stone, carved rune circle in the center with three empty round sockets for cores.` (봉인문, 크기 고정) |
+| ✅ | `one_way.png` | 48×64 (+ 좌우 뒤집은 `one_way_l.png`) | 한쪽 문 · 숏컷. 방의 문이 48×200·48×300이라 철창처럼 **1배**로 위에서부터 세로 반복 (`config.ONE_WAY_TEXTURE`), 빗장이 `open_from` 쪽에 오게 `open_from: left`면 `_l`. 열리는 쪽 밝은 띠(코드)는 그대로. pixen job `a9881e90-1293-46d3-8eed-cbb78767223b` (`A vertical section of an old wooden plank door filling the whole canvas edge to edge: warm medium brown wooden planks (RGB 130,90,55) ... two horizontal dark gray iron bands with round rivets, a heavy iron bolt latch on the right side only ... Must tile seamlessly top and bottom.`, lineless). 첫 판(`d6a5ef69…`)은 나무가 거의 검은 남색이라 버림. 위아래 끝의 짧은 판자 조각이 이어지지 않아서 줄을 다시 붙임: 띠 → 빗장 판자 → 띠 → 민 판자(오른쪽 판자는 빗장 없는 줄로) = 64줄 |
+| ✅ | `shadow_curtain.png` | 48×36 × 3프레임 (가로 시트 144×36) | 그림자 장막. 방의 장막이 폭 32·40·48이라 **1배**로 왼쪽 위부터 반복 (`config.SHADOW_CURTAIN_IMAGE`, `tiles.fill`의 `frames`·`frame`), `SHADOW_CURTAIN.frame` 0.35초마다 다음 칸. pixen job `c53d1a2b-a306-4448-84a3-b9a71364d471` 48×64 (`A vertical section of a hanging curtain of drifting black shadow mist filling the whole canvas edge to edge: wispy vertical strands and tendrils of very dark navy and deep violet smoke (RGB 25,20,45 and 90,70,140) ...`, lineless). 아래쪽에 밑단이 있어 위 46줄만 쓰고, 위 10줄을 크로스페이드해 36줄 세로 반복, 밝기 ×0.7, 불투명도 225. 프레임은 스크립트로 12줄씩 아래로 굴림 (흘러내림) |
+| ✅ | `seal_door.png` | 200×64 | 봉인문. 하나뿐인 봉인문(R1_08 → R6 묘실)이 200×64 **가로 바닥 문**이라 그 크기로 뽑아 **1배**로 문에 맞춰 그림 (`config.SEAL_IMAGE`). pixen job `802efb0c-f3e2-433e-b8cd-c605d25503b1` (`A massive horizontal sealed ancient royal stone gate slab filling the whole canvas edge to edge, golden-ochre carved stone (RGB 150,115,55) with a raised darker carved border frame, a long engraved band of ancient rune carvings running along the middle, three evenly spaced round carved ring frames in the center row ...`, single color outline, medium detail), 첫 판 그대로 (흰빛·빨강 0). 링 중심 x 56·100·143에 맞춰 `SEAL` slot_gap 64→44, slot_r 18→13. 그림이 있으면 빈 홈은 그림의 링이고, 끼운 핵만 코드가 링 안에 그림 |
 | ⬜ | `lever.png` | 48×64 × 2프레임 | `A simple iron wall lever on a stone base.` 1프레임 손잡이 왼쪽, 2프레임 오른쪽 |
 | ⬜ | `crystal_switch.png` | 40×180 × 2프레임 | `A tall violet crystal pillar switch with facets.` 1프레임 어둡게, 2프레임 안에서 빛남 (수정 스위치, 40×180으로 뽑음) |
 | ⬜ | `bolt_trap.png` | 56×96 | `A wall-mounted ancient crossbow trap in a stone housing, the bolt slot facing right.` (쇠뇌 함정) |

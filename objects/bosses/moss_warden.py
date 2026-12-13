@@ -56,6 +56,7 @@ class MossWarden(BossBase):
     # B2 이끼 수문장 — 수문을 버티는 석상 (11.4)
     # 1~: 내려찍기(흰) · 회전 베기(빨강, 2칸) · 돌진 찌르기(흰)
     # 2페이즈(50%): 이끼 갑옷이 벗겨지고 균열 + 내려찍기·충격파(흰 → 빨강) · 도약 내려찍기(흰)
+    sprite_key = 'moss_warden'   # 한 장 그림 (config.ENEMY_SPRITES, 최소판 빠른 에셋)
     boss_key = 'moss_warden'
 
     def __init__(self, x, y, player, platforms):

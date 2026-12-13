@@ -6,6 +6,7 @@ from pico2d import *
 import config
 import game_framework
 from modes import play_mode
+from objects.sprite import sprite_image
 from objects import effect
 from systems import camera, sound, world
 from ui import font
@@ -118,6 +119,11 @@ def draw_glyph(progress):
         # 봉인 핵 (B4 신전 핵, B5 둥지 핵): 핵마다 다른 빛 원판 + 테두리
         effect.draw_ring(cx, cy, half, half, 16, bar * 1.5, color)
         effect.draw_disc(cx, cy, half * 0.55, config.COLOR_CORE_CARD[rune])
+        return
+    icon = sprite_image(config.RUNE_ICON[rune]) if rune in config.RUNE_ICON else None
+    if icon is not None:
+        sx, sy = camera.to_screen(cx, cy)
+        icon.draw(sx, sy, half * 2, half * 2)
         return
     effect.draw_ring(cx, cy, half, half, 16, bar * 1.5, color)
     camera.draw_rect(cx - bar / 2, cy - half * 0.7, cx + bar / 2, cy + half * 0.7, *color, filled=True)

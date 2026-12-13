@@ -13,6 +13,7 @@ STATS = config.THORN_FLOWER
 class ThornFlower(EnemyBase):
     # 가시꽃 (10.2, ← v2 궁수): 제자리에 고정된 채 플레이어를 조준해 가시 발사 (흰색 예고, 반사 해금 후 반사 가능)
     # 행동은 v2 궁수 그대로이고 이동만 뺐다 (keep_distance 후퇴·접근 없음)
+    sprite_key = 'thorn_flower'   # 한 장 그림 (config.ENEMY_SPRITES, 최소판 빠른 에셋)
     def __init__(self, x, y, player, platforms):
         # 근접 공격이 없으므로 attack_range는 사거리, 공격 쿨타임은 발사 쿨타임으로 쓴다
         super().__init__(x, y, dict(STATS, attack_range=STATS['shoot_range'], attack_cooldown=STATS['cooldown']),

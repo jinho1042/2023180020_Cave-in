@@ -53,6 +53,7 @@ class Npc:
         return abs(player.x - self.x) <= config.NPC_TALK_RADIUS and abs(player.y - self.y) <= self.h
 
     def draw(self):
+        self.draw_prop()
         if self.kind in ('tablet', 'warning_tablet'):
             self.draw_tablet()
         elif self.kind == 'carver':
@@ -68,8 +69,31 @@ class Npc:
         if game_world.show_hitbox:
             camera.draw_rect(*self.get_bb(), *config.COLOR_TALK_PROMPT)
 
+    def draw_prop(self):
+        # NPC 옆 소품 (새김터 작업대·보름 캠프·하르 대장간). 몸보다 먼저 그려 뒤에 놓는다. 그림이 없으면 안 그림
+        prop = config.NPC_PROP.get(self.id) if self.kind in ('npc', 'carver') else None
+        image = sprite_image(prop[0]) if prop else None
+        if image is None:
+            return
+        k = config.TILE_SCALE
+        sx, sy = camera.to_screen(self.x + prop[1] - image.w * k / 2, self.y)
+        image.draw_to_origin(int(sx), int(sy), image.w * k, image.h * k)
+
+    def draw_image(self, key):
+        # 한 장 그림 (config.NPC_IMAGE). 있으면 True
+        path = config.NPC_IMAGE.get(key)
+        image = sprite_image(path) if path else None
+        if image is None:
+            return False
+        cell = config.NPC_IMAGE_CELL
+        sx, sy = camera.to_screen(self.x, self.y)
+        image.draw(round(sx), round(sy) + cell // 2, cell, cell)
+        return True
+
     def draw_npc(self):
         # 몸 사각형 + 헬멧 랜턴 (14.5 도형 규칙의 광부 모양)
+        if self.draw_image(self.id):
+            return
         l, b, r, t = self.get_bb()
         camera.draw_rect(l, b, r, t, *config.COLOR_NPC.get(self.id, config.COLOR_NPC_DEFAULT), filled=True)
         lamp = config.NPC_LAMP / 2
@@ -77,6 +101,8 @@ class Npc:
 
     def draw_miner(self):
         # 실종 광부: 광부 모양이지만 랜턴이 꺼져 있다. 구출 전에는 주저앉아 있다 (키 절반)
+        if self.draw_image('miner'):
+            return
         l, b, r, t = self.get_bb()
         if self.kind == 'miner':
             t = b + self.h / 2
@@ -87,6 +113,8 @@ class Npc:
 
     def draw_carver(self):
         # 몸 절반이 돌이 된 룬지기 (2.5): 아래 절반은 돌 색, 위는 몸 색
+        if self.draw_image(self.id):
+            return
         l, b, r, t = self.get_bb()
         mid = (b + t) / 2
         camera.draw_rect(l, b, r, mid, *config.COLOR_CARVER_STONE, filled=True)

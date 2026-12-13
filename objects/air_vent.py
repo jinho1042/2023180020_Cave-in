@@ -2,6 +2,7 @@ import config
 import game_framework
 import game_world
 from objects import effect
+from objects.sprite import sprite_image
 from systems import camera
 
 
@@ -31,6 +32,10 @@ class AirVent:
         if not camera.visible(self.get_bb()):
             return
         color = config.COLOR_AIR_VENT if self.ready() else config.COLOR_AIR_VENT_USED
+        if self.draw_image():
+            if game_world.show_hitbox:
+                camera.draw_rect(*self.get_bb(), *color)
+            return
         if self.moss:
             # 숨구멍 둘레의 이끼 덩이 (쓴 뒤에도 그대로)
             r = config.AIR_VENT_RADIUS
@@ -48,6 +53,23 @@ class AirVent:
                 camera.draw_rect(self.x - half, y - half, self.x + half, y + half, *color, filled=True)
         if game_world.show_hitbox:
             camera.draw_rect(*self.get_bb(), *color)
+
+    def draw_image(self):
+        # 바위 틈 그림: 쓸 수 있으면 공기가 흔들리는 3프레임, 쿨다운 중이면 공기 없는 칸. 그림이 없으면 False
+        info = config.AIR_VENT_IMAGE
+        image = sprite_image(info['moss' if self.moss else 'normal'])
+        if image is None:
+            return False
+        if self.ready():
+            order = info['order']
+            frame = order[int(self.time / info['frame_time']) % len(order)]
+        else:
+            frame = info['used']
+        k = config.TILE_SCALE
+        cw = image.w // info['cells']
+        sx, sy = camera.to_screen(self.x - cw * k / 2, self.y - info['rock_cy'] * k)
+        image.clip_draw_to_origin(frame * cw, 0, cw, image.h, int(sx), int(sy), cw * k, image.h * k)
+        return True
 
     def get_bb(self):
         r = config.AIR_VENT_RADIUS
