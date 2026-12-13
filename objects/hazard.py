@@ -260,7 +260,15 @@ class BoltTrap(Hazard):
 
     def draw(self):
         l, b, r, t = self.get_bb()
-        camera.draw_rect(l, b, r, t, *config.COLOR_BOLT_TRAP, filled=True)
+        image = sprite_image(config.BOLT_TRAP_IMAGE)
+        if image is None:
+            camera.draw_rect(l, b, r, t, *config.COLOR_BOLT_TRAP, filled=True)
+        else:
+            # 몸 높이에 맞춰 줄이고 가운데. 쏘는 쪽이 왼쪽이면 뒤집는다
+            h = t - b
+            w = image.w * h / image.h
+            sx, sy = camera.to_screen((l + r) / 2, (b + t) / 2)
+            image.composite_draw(0, '' if self.dir_x > 0 else 'h', round(sx), round(sy), round(w), round(h))
         # 활: 쏘는 쪽 면에 세로 막대, 예고 중이면 흰색으로 깜빡인다
         bow_w = max(4, self.w / 4)
         color = config.COLOR_BOLT_TRAP_BOW

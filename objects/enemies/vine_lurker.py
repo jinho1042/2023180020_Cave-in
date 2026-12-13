@@ -15,6 +15,7 @@ class VineLurker(EnemyBase):
     # 덩굴 매복충 (10.2, 10.3): 땅속 또는 천장에 숨어 있다 (hitbox 없음, 흙 무더기·늘어진 덩굴로 위치 힌트)
     # 가로 ambush_dist 안에 오면 빨간 예고 → 튀어나와 물기(패링 불가) → 이후 접근해 할퀴기 (흰 예고)
     # 천장 매복: spawn 자리 바로 아래에 바닥이 없으면. 몸 윗면이 천장에 붙어 있다가 떨어지며 문다
+    sprite_key = 'vine_lurker'   # 한 장 그림 (config.ENEMY_SPRITES, 최소판 빠른 에셋)
     def __init__(self, x, y, player, platforms):
         super().__init__(x, y, STATS, player, platforms)
         self.bite = Attack('bite', False, STATS['telegraph'], STATS['bite_windup'], STATS['bite_active'],
@@ -89,6 +90,12 @@ class VineLurker(EnemyBase):
             cy = self.y + self.h / 2
             return self.x - w / 2, cy - h / 2, self.x + w / 2, cy + h / 2
         return super().get_attack_bb()
+
+    def sprite_anim(self):
+        # 숨어 있는 동안은 도형의 위치 힌트(흙 무더기·덩굴)를 그린다
+        if self.state == HIDDEN or (self.state in (TELEGRAPH, WINDUP) and self.attack is self.bite):
+            return None
+        return super().sprite_anim()
 
     def draw_body(self):
         if self.state == HIDDEN:

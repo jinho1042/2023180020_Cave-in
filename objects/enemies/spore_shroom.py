@@ -11,6 +11,7 @@ STATS = config.SPORE_SHROOM
 class SporeShroom(EnemyBase):
     # 포자 버섯 (10.2, 10.3): 제자리에 고정. 플레이어가 trigger_dist 안에 오면 부풀어(빨간 예고, 패링 불가)
     # 자기 자리에 포자 구름(objects/spore_cloud.py)을 남긴다. 죽을 때도 구름. 원거리·포고로 처리하도록 유도
+    sprite_key = 'spore_shroom'   # 한 장 그림 (config.ENEMY_SPRITES, 최소판 빠른 에셋)
     def __init__(self, x, y, player, platforms):
         super().__init__(x, y, STATS, player, platforms)
         self.puff = Attack('puff', False, STATS['telegraph'], STATS['windup'], 0,

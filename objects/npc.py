@@ -79,8 +79,21 @@ class Npc:
         sx, sy = camera.to_screen(self.x + prop[1] - image.w * k / 2, self.y)
         image.draw_to_origin(int(sx), int(sy), image.w * k, image.h * k)
 
+    def draw_image(self, key):
+        # 한 장 그림 (config.NPC_IMAGE). 있으면 True
+        path = config.NPC_IMAGE.get(key)
+        image = sprite_image(path) if path else None
+        if image is None:
+            return False
+        cell = config.NPC_IMAGE_CELL
+        sx, sy = camera.to_screen(self.x, self.y)
+        image.draw(round(sx), round(sy) + cell // 2, cell, cell)
+        return True
+
     def draw_npc(self):
         # 몸 사각형 + 헬멧 랜턴 (14.5 도형 규칙의 광부 모양)
+        if self.draw_image(self.id):
+            return
         l, b, r, t = self.get_bb()
         camera.draw_rect(l, b, r, t, *config.COLOR_NPC.get(self.id, config.COLOR_NPC_DEFAULT), filled=True)
         lamp = config.NPC_LAMP / 2
@@ -88,6 +101,8 @@ class Npc:
 
     def draw_miner(self):
         # 실종 광부: 광부 모양이지만 랜턴이 꺼져 있다. 구출 전에는 주저앉아 있다 (키 절반)
+        if self.draw_image('miner'):
+            return
         l, b, r, t = self.get_bb()
         if self.kind == 'miner':
             t = b + self.h / 2
@@ -98,6 +113,8 @@ class Npc:
 
     def draw_carver(self):
         # 몸 절반이 돌이 된 룬지기 (2.5): 아래 절반은 돌 색, 위는 몸 색
+        if self.draw_image(self.id):
+            return
         l, b, r, t = self.get_bb()
         mid = (b + t) / 2
         camera.draw_rect(l, b, r, mid, *config.COLOR_CARVER_STONE, filled=True)

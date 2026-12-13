@@ -501,6 +501,8 @@ CAMERA_FALL_LOOKAHEAD = 120
 CAMERA_CULL_MARGIN = 100   # px, 화면 밖 이만큼까지는 그린다 (5.3)
 
 # ===== 룬 (T30. 레벨별 효과는 8장) =====
+RUNE_ICON = {r: f'assets/images/icon/rune_{r}.png' for r in ('breath', 'burrow', 'brace')}   # 룬 획득 연출 문양 (없으면 도형)
+TITLE_BG = 'assets/images/ui/title_bg.png'   # 타이틀 배경 1280×720
 RUNE_MAX_LEVEL = dict(breath=5, burrow=3, brace=3, crystal=3, breakthrough=3, shadow=3)
 ABILITY_RUNE = dict(      # 능력 → (룬, 필요 레벨). player.can(능력)이 본다 (6.2, 8.2 표)
     dash=('burrow', 1), rockfall=('burrow', 2), hard_soil=('burrow', 3),
@@ -708,6 +710,11 @@ ENEMY_SPRITES = {
                  #   쓰러진 뒤 마지막 장면을 hold초 남긴다 (boss_base.fall)
                  groggy=dict(path='assets/images/king/groggy.png', durations=[0.2] * 4),
                  dead=dict(path='assets/images/king/dead.png', durations=[0.2, 0.25, 0.25, 0.3, 0.3, 0.2], hold=3.0)),
+    # 최소판 빠른 에셋 (2026-12-13, 사용자 요청 '어색해도 빠르게'): 움직임 없는 한 장(tools/static_sprite.py).
+    # walk 한 장을 모든 상태에 쓴다 (예고 번쩍임·'!'는 draw_sprite가 덧그림). 동작 시트를 만들면 바꾼다
+    **{key: dict(cell=cell, walk=dict(path=f'assets/images/{key}/idle.png', durations=[1.0]))
+       for key, cell in (('thorn_flower', 96), ('spore_shroom', 96), ('vine_lurker', 96), ('shell_captain', 192),
+                         ('borer', 256), ('moss_warden', 256), ('statue', 128))},
 }
 # 동굴 박쥐 (← v2 플라잉 몹): 플레이어 머리 위 hover_height에 떠 있다가 급강하. dive_time 동안(착지하면 즉시) 몸 전체가 공격 판정
 BAT = dict(hp=10, speed=150, dive_speed=600, damage=1, telegraph=0.5, ore=3,
@@ -729,7 +736,7 @@ THORN_FLOWER = dict(hp=15, thorn_speed=500, damage=1, telegraph=0.6, cooldown=2.
                     windup=0.2, active=0.05, recover=0.4)
 COLOR_THORN_BUD = (200, 90, 130)
 # 투사체 (가시 등). size는 정사각 hitbox 한 변, length는 그림 길이
-ARROW = dict(size=14, length=36, color=(240, 230, 200))
+ARROW = dict(size=14, length=36, color=(240, 230, 200), image='assets/images/projectile/thorn.png')
 COLOR_REFLECTED = (120, 255, 255)  # 반사되어 플레이어 소유가 된 투사체
 DISC_STEP = 3              # px, 원형 투사체를 가로 띠로 나눠 그리는 간격
 # 포자 버섯 (T47, 10.3): 제자리 고정. 플레이어가 trigger_dist 안이면 부풂(빨간 예고) → 자기 자리에 포자 구름
@@ -837,8 +844,10 @@ STATUE_SPARK = dict(count=5, color=(150, 150, 155))   # 곡괭이로 쳤을 때 
 #   화살은 흰색(패링 가능). 반사 해금 전 패링 = 튕겨 사라짐, 해금 후 = 반사. 패링 숨 0 (owner = 함정, kind 'hazard')
 TRAP_BOLT = dict(speed=600, interval=1.5, damage=1, telegraph=0.4,   # 함정: 패링 숨 0
                  range=700, band=160,
-                 size=14, length=40, color=(230, 225, 205))   # 화살 (projectile spec)
+                 size=14, length=40, color=(230, 225, 205),   # 화살 (projectile spec)
+                 image='assets/images/projectile/trap_bolt.png')
 COLOR_BOLT_TRAP = (110, 95, 80)
+BOLT_TRAP_IMAGE = 'assets/images/gimmick/bolt_trap.png'   # 쇠뇌 몸통 (몸 높이에 맞춰 줄여 가운데. 쏘는 쪽 = 그림 오른쪽)
 COLOR_BOLT_TRAP_BOW = (160, 140, 110)
 # 쇠뇌 과녁 (T48, 9.5): objects ["target", x, y, id] (x, y = 아래쪽 중심). 반사 해금 뒤에만 나타나는 연습용 쇠뇌
 #   face 쪽(플레이어 쪽)으로 interval마다 흰 예고 → 화살. 반사한 화살이 과녁에 hits_to_break번 맞으면 부서지며 광석 (영구)
@@ -933,6 +942,10 @@ TABLET_IMAGE = 'assets/images/env/tablet.png'   # 석판·경고 석판 (TILE_SC
 NPC_PROP = dict(oram=('assets/images/env/carver_altar.png', -110),   # NPC id → (소품 그림, 가운데 x 오프셋 px). TILE_SCALE배,
                 borum=('assets/images/env/camp.png', -150),          # 바닥 = NPC 발. 새김터 작업대·보름 캠프·하르 대장간 (보름 R0는 없음)
                 har=('assets/images/env/forge.png', 80))
+# NPC·실종 광부 한 장 그림 (셀 128, 발 = 셀 맨 아래 가운데, 1배. 최소판 빠른 에셋). 키 = NPC id, 'miner' = 실종 광부·캠프 광부
+NPC_IMAGE = dict(borum='assets/images/npc/borum.png', borum_mine='assets/images/npc/borum.png',
+                 har='assets/images/npc/har.png', oram='assets/images/npc/oram.png', miner='assets/images/npc/miner.png')
+NPC_IMAGE_CELL = 128
 SEAT_IMAGE = dict(off='assets/images/env/seat.png', lit='assets/images/env/seat_lit.png')   # 안전지대 앉는 자리 (TILE_SCALE배, lit = 마지막으로 앉은 자리)
 HAZARD_IMAGE = dict(spike='assets/images/env/spike.png', acid='assets/images/env/acid.png')   # 가시·산성 (32×12, 영역 높이에 맞춰 늘려 가로 반복)
 SAFE_ZONE_IMAGE = dict(glow='assets/images/env/safe_glow.png',   # 영역 전체에 늘려 그리는 초록 공기 빛
@@ -1269,6 +1282,7 @@ COLOR_CARD_SELECTED = (255, 220, 120)
 
 # HUD (가장자리에만 배치, 좌표는 화면 가장자리로부터 px)
 HUD_MARGIN = 20
+HP_ICON = dict(full='assets/images/icon/hp_full.png', empty='assets/images/icon/hp_empty.png')   # 체력 칸 그림 (칸 크기로 늘림)
 HP_CELL = 26               # px, 체력 한 칸 (T31: 바 → 칸). 최대 체력만큼 칸 틀을 그린다
 HP_CELL_GAP = 8            # px
 HP_BAR_BORDER = 3          # px, HUD 틀 두께 (체력 칸·보스 바·아이콘 공통)
@@ -1362,6 +1376,9 @@ ITEM_HOVER = 12            # px, 바닥에서 띄우는 높이
 ITEM_BOB = (6, 1.6)        # 위아래 흔들림 (진폭 px, 주기 s)
 ITEM_GLOW = 10             # px, 뒤쪽 빛 테두리
 COLOR_ITEM = dict(rare_ore=(170, 120, 220), engraving=(120, 200, 230), map_stone=(170, 150, 110))
+ITEM_IMAGE = dict(rare_ore='assets/images/item/rare_ore.png', engraving='assets/images/item/engraving.png',   # 1배, 몸 가운데
+                  map_stone='assets/images/item/map_stone.png')
+ORE_PIECE_IMAGE = 'assets/images/item/ore.png'   # 광석 조각 (조각 크기에 맞춰 늘림)
 COLOR_ITEM_GLOW = (255, 220, 120)
 ITEM_GET_SPARK = dict(count=10, speed=(80, 220), life=0.4, size=5)   # 주울 때. 색은 COLOR_ITEM
 # 대장간 하르 (T62, 13.3). (보관 광석, 희귀 광석). 인덱스 0 = Lv1→2. 목록은 상점과 같은 카드 화면 (data/dialog/har.json의 forge)

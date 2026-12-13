@@ -57,6 +57,7 @@ class RockshellBorer(BossBase):
     # B1 바위껍질 굴착충 — 공기를 쫓은 것 (11.4)
     # 돌진(흰) · 꼬리 휘두르기(흰) · 잠행 돌격(빨강) · 낙석(빨강) + 2페이즈 연속 돌진(흰)
     # 등장: 아레나 왼쪽 벽을 뚫고 나온다 (잠들어 있는 동안은 보이지 않음)
+    sprite_key = 'borer'   # 한 장 그림 (config.ENEMY_SPRITES, 최소판 빠른 에셋)
     boss_key = 'borer'
 
     def __init__(self, x, y, player, platforms):
@@ -274,6 +275,12 @@ class RockshellBorer(BossBase):
             if self.dig_progress() >= 1:
                 return
         super().draw()
+
+    def sprite_anim(self):
+        # 땅으로 파고들거나 솟는 중·그로기는 도형으로 (가라앉는 몸·드러난 약점)
+        if self.is_underground() or self.state == GROGGY:
+            return None
+        return super().sprite_anim()
 
     def draw_burrow_warning(self):
         # 솟구칠 자리에 균열 + 빨간 예고 (예고가 끝날수록 진해짐)

@@ -17,6 +17,7 @@ GOLEM = config.ELITE_TEMPLE_GOLEM
 class ShellCaptain(BossBase):
     # 갑각 대장 (R2 반격의 시련): 3연베기(흰) · 도약 내려찍기(흰) · 방패 돌진(빨강). 투사체 없음
     # → 반사 없이 패링·곡괭이로 공정하게 이길 수 있다. 처치하면 반사 해금 + 각인 2개
+    sprite_key = 'shell_captain'   # 한 장 그림 (config.ENEMY_SPRITES, 최소판 빠른 에셋)
     kind = 'elite'
     boss_key = 'shell_captain'   # HUD 이름 (config.ELITE_NAME)
 
