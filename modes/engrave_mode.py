@@ -5,7 +5,7 @@ import game_framework
 from modes import play_mode
 from objects import effect
 from systems import engravings, sound
-from ui import font
+from ui import font, hud
 
 # 각인 새기기 (8.4). 안전지대에 앉아 X로 push (13.1). 월드·숨 정지
 # 왼쪽: 곡괭이·가진 룬과 그 홈. ↑↓ 대상, ←→ 홈, X 고르기, Z·Esc 닫기 (바꾼 것이 있으면 저장)
@@ -227,7 +227,9 @@ def draw_list(text_font, small_font):
             small_font.draw(x, y, font.text('— 비우기', '— Clear'),
                             config.COLOR_CARD_SELECTED if selected else config.COLOR_TEXT_DIM)
             continue
-        small_font.draw(x, y, engravings.item_name(eid), config.COLOR_CARD_SELECTED if selected else config.COLOR_TEXT)
+        hud.draw_engraving_icon(eid, x + config.ENGRAVING_ICON_SIZE / 2, y)
+        small_font.draw(x + config.ENGRAVING_ICON_SIZE + 4, y, engravings.item_name(eid),
+                        config.COLOR_CARD_SELECTED if selected else config.COLOR_TEXT)
         where = engravings.where(eid)
         if where:
             small_font.draw(ui['right_x'] + ui['right_w'] / 2, y, engravings.target_name(where),

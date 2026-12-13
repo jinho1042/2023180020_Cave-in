@@ -29,6 +29,14 @@ def finish():
     font = None
 
 
+def draw_engraving_icon(eid, x, y):
+    # 각인 아이콘을 (x, y) 가운데에 (목록 이름 왼쪽). 그림이 없으면 안 그림
+    icon = sprite_image(config.ENGRAVING_ICON.format(eid))
+    if icon is not None:
+        size = config.ENGRAVING_ICON_SIZE
+        icon.draw(x, y, size, size)
+
+
 def draw_hp_cells(player):
     # 좌상단 체력 칸 (6.7): 최대 체력만큼 틀, 남은 체력만큼 채움. 1칸 남으면 경고색
     size, edge = config.HP_CELL, config.HP_BAR_BORDER

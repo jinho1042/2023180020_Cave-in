@@ -597,6 +597,8 @@ COLOR_ENGRAVE_SLOT = (55, 55, 70)
 COLOR_ENGRAVE_SET = (140, 180, 220)      # 다른 홈에 끼워진 각인 표시
 COLOR_ENGRAVE_LOCKED = (110, 110, 125)
 # 인벤토리 (T44, inventory_mode, I). 왼쪽 = 룬·장비·수집품, 오른쪽 = 보유 각인
+ENGRAVING_ICON = 'assets/images/icon/{}.png'   # 각인 아이콘 (각인 id). 없으면 이름만
+ENGRAVING_ICON_SIZE = 24   # px, 목록에 그리는 크기
 INVENTORY_UI = dict(title_y=680, top=620, left_x=60, right_x=640, set_x=260, line_h=30, list_rows=12, desc_y=150, help_y=30)
 
 # ===== 디버그 메뉴 (T34, F4 방 이동 · F7 개별 지급) =====

@@ -6,7 +6,7 @@ import game_framework
 from modes import play_mode
 from objects import effect
 from systems import economy, engravings, runes, sound, world
-from ui import font
+from ui import font, hud
 
 # 인벤토리 (I, 6.1): 룬·장비·수집품과 보유 각인을 본다 (바꾸기는 안전지대 각인 화면). 월드·숨 정지
 # ↑↓ 각인 선택 (아래에 설명), I·Z·Esc 닫기
@@ -95,6 +95,7 @@ def draw_engravings(text_font, small_font):
     for k, eid in enumerate(owned[list_top:list_top + ui['list_rows']]):
         y = ui['top'] - (k + 1) * ui['line_h']
         selected = list_top + k == pick
+        hud.draw_engraving_icon(eid, ui['right_x'] - config.ENGRAVING_ICON_SIZE / 2 - 4, y)
         small_font.draw(ui['right_x'], y, ('▶ ' if selected else '  ') + engravings.item_name(eid),
                         config.COLOR_CARD_SELECTED if selected else config.COLOR_TEXT)
         where = engravings.where(eid)
