@@ -67,6 +67,9 @@ underground buried ancient kingdom ruins, muted low-saturation colors, no text, 
 | ⬜ | 6. 아이콘 | 0 / 34 | |
 | ⬜ | 7. UI 화면 | 0 / 3 | |
 
+> **2026-12-13 최소판 빠른 에셋 (사용자 요청 '첫 라운드 에셋을 어색해도 최대한 빠르게', 브랜치 `feat/min-quick-assets`)**: 아래 표의 순서와 별개로 최소판(R0~R2)에 보이는 것만 한 장씩 뽑아 넣었다 (pixen 1회, 다시 뽑기 없음). 표의 ⬜는 그대로 두고, 제대로 만들 때 덮어쓴다.
+> `gimmick/bolt_trap.png` · `item/` `ore` `rare_ore` `engraving` `map_stone` · `icon/` `hp_full` `hp_empty` · 룬 `rune_breath` `rune_burrow` `rune_brace` · 각인 12개(`parry_breath` `third_strike` `wind_step` `sharp_counter` `thorn_shell` `counter_wave` `breath_echo` `compass` `ore_magnet` `deep_lung` `long_handle` `stone_skin`) · `ui/title_bg.png`. 최소판에 안 나오는 `lever` `crystal_switch` `chest`, 핵·숫돌, 지도 아이콘, 엔딩(T20 전)은 안 함. 알려진 문제: 룬 아이콘 3개의 배경판이 제각각, `rune_brace`는 풀 덮인 흙 블록, 나침반 아이콘에 빨간 선
+
 **묶음 (세션 단위)**
 
 | 상태 | 묶음 | 파일 |
